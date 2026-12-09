@@ -1,0 +1,2 @@
+case_id,student_id,instruction,machine_word,expected_pc,expected_rd,expected_data,expected_wb_count,expected_store_count,expected_program_done,expected_fault
+A01,2024218356,"ADDI.W r3,r0,356",0x02859003,0x00001000,3,0x00000164,1,0,1,0
