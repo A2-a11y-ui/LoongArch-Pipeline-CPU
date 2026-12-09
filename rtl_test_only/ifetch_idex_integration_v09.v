@@ -47,7 +47,7 @@ module ifetch_idex_integration_v09 (
     output wire [31:0] ex_imm,
     output wire [3:0] ex_alu_op,
     output wire        ex_alu_src_imm,
-    output wire [2:0] ex_branch_type,
+    output wire [3:0] ex_branch_type,
     output wire [1:0] ex_wb_sel,
     output wire        ex_reg_write,
     output wire        ex_mem_read,
@@ -97,7 +97,7 @@ module ifetch_idex_integration_v09 (
     wire [31:0] mock_imm      = {16'b0, id_inst[15:0]};
     wire [3:0]  mock_alu_op   = id_inst[19:16];
     wire        mock_alu_src_imm = id_inst[20];
-    wire [2:0]  mock_branch_type = id_inst[23:21];
+    wire [3:0]  mock_branch_type = {id_inst[29], id_inst[23:21]};
     wire [1:0]  mock_wb_sel   = id_inst[25:24];
     wire        mock_reg_write = id_inst[26];
     wire        mock_mem_read  = id_inst[27];

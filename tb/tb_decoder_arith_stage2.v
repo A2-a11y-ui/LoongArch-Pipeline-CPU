@@ -8,7 +8,8 @@ module tb_decoder_arith_stage2;
     wire [4:0]  rs1_addr, rs2_addr, rd_addr;
     wire        rs1_used, rs2_used;
     wire [3:0]  alu_op;
-    wire [2:0]  imm_sel, branch_type;
+    wire [2:0] imm_sel;
+    wire [3:0] branch_type;
     wire        alu_src_imm, reg_write, mem_read, mem_write;
     wire        wb_sel_mem, valid;
     wire [1:0]  wb_sel;
@@ -57,7 +58,7 @@ module tb_decoder_arith_stage2;
                        alu_op === expected_alu && imm_sel === 3'd0 &&
                        alu_src_imm === 1'b0 && reg_write === 1'b1 &&
                        mem_read === 1'b0 && mem_write === 1'b0 &&
-                       branch_type === 3'd0 && wb_sel === 2'b00 &&
+                       branch_type === 4'd0 && wb_sel === 2'b00 &&
                        wb_sel_mem === 1'b0, case_name);
         end
     endtask
@@ -80,7 +81,7 @@ module tb_decoder_arith_stage2;
                        alu_op === expected_alu && imm_sel === 3'd1 &&
                        alu_src_imm === 1'b1 && reg_write === 1'b1 &&
                        mem_read === 1'b0 && mem_write === 1'b0 &&
-                       branch_type === 3'd0 && wb_sel === 2'b00 &&
+                       branch_type === 4'd0 && wb_sel === 2'b00 &&
                        wb_sel_mem === 1'b0, case_name);
         end
     endtask
@@ -143,28 +144,28 @@ module tb_decoder_arith_stage2;
 
         inst = (32'h16 << 26) | (32'd4 << 10) | (32'd7 << 5) | 32'd8;
         #1;
-        check_case(valid === 1'b1 && branch_type === 3'd1 &&
+        check_case(valid === 1'b1 && branch_type === 4'd1 &&
                    imm_sel === 3'd5 && rs1_addr === 5'd7 &&
                    rs2_addr === 5'd8 && reg_write === 1'b0,
                    "BEQ regression");
 
         inst = (32'h17 << 26) | (32'd4 << 10) | (32'd7 << 5) | 32'd8;
         #1;
-        check_case(valid === 1'b1 && branch_type === 3'd2 &&
+        check_case(valid === 1'b1 && branch_type === 4'd2 &&
                    imm_sel === 3'd5 && rs1_addr === 5'd7 &&
                    rs2_addr === 5'd8 && reg_write === 1'b0,
                    "BNE regression");
 
         inst = (32'h15 << 26) | 32'h0000_0004;
         #1;
-        check_case(valid === 1'b1 && branch_type === 3'd4 &&
+        check_case(valid === 1'b1 && branch_type === 4'd4 &&
                    imm_sel === 3'd6 && reg_write === 1'b1 &&
                    rd_addr === 5'd1 && wb_sel === 2'd2,
                    "BL regression");
 
         inst = (32'h13 << 26) | (32'hFFC << 10) | (32'd5 << 5) | 32'd8;
         #1;
-        check_case(valid === 1'b1 && branch_type === 3'd5 &&
+        check_case(valid === 1'b1 && branch_type === 4'd5 &&
                    imm_sel === 3'd5 && rs1_addr === 5'd5 &&
                    rd_addr === 5'd8 && reg_write === 1'b1 &&
                    wb_sel === 2'd2, "JIRL regression");
@@ -172,7 +173,7 @@ module tb_decoder_arith_stage2;
         inst = 32'hFFFF_FFFF;
         #1;
         check_case(valid === 1'b0 && reg_write === 1'b0 &&
-                   mem_write === 1'b0 && branch_type === 3'd0 &&
+                   mem_write === 1'b0 && branch_type === 4'd0 &&
                    wb_sel === 2'd0, "Invalid opcode");
 
         $display("--------------------------------");

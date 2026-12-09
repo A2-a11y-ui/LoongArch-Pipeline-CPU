@@ -18,13 +18,13 @@ module decoder (
     output reg        mem_write,
     output wire       wb_sel_mem, // backward-compatible alias (only true for LD.W)
     output reg        valid,
-    output reg  [2:0] branch_type,
+    output reg  [3:0] branch_type,
     output reg  [1:0] wb_sel
 );
     localparam [31:0] MASK_3R=32'hFFFF8000;
     localparam [31:0] MASK_I12=32'hFFC00000;
     localparam [31:0] MASK_U20=32'hFE000000;
-	
+
 	// Team A arithmetic instructions
 localparam [31:0] OP_ADD_W  = 32'h00100000;
 localparam [31:0] OP_SUB_W  = 32'h00110000;
@@ -59,8 +59,24 @@ localparam [31:0] OP_SRA_W = 32'h00180000;
     localparam [5:0] OP_BEQ  =6'h16;
     localparam [5:0] OP_BNE  =6'h17;
 
-    localparam [2:0] BR_NONE=3'd0, BR_BEQ=3'd1, BR_BNE=3'd2,
-                     BR_B=3'd3, BR_BL=3'd4, BR_JIRL=3'd5;
+    localparam [5:0] OP_BLT  =6'h18;
+    localparam [5:0] OP_BGE  =6'h19;
+    localparam [5:0] OP_BLTU =6'h1A;
+    localparam [5:0] OP_BGEU =6'h1B;
+
+
+
+    localparam [3:0] BR_NONE = `CPU_BR_NONE,
+                     BR_BEQ  = `CPU_BR_BEQ,
+                     BR_BNE  = `CPU_BR_BNE,
+                     BR_B    = `CPU_BR_B,
+                     BR_BL   = `CPU_BR_BL,
+                     BR_JIRL = `CPU_BR_JIRL,
+                     BR_BLT  = `CPU_BR_BLT,
+                     BR_BGE  = `CPU_BR_BGE,
+                     BR_BLTU = `CPU_BR_BLTU,
+                     BR_BGEU = `CPU_BR_BGEU;
+
     localparam [1:0] WB_ALU=2'b00, WB_MEM=2'b01, WB_PC4=2'b10;
 
     // Old users can still connect wb_sel_mem without changing their code.
@@ -81,8 +97,8 @@ localparam [31:0] OP_SRA_W = 32'h00180000;
         valid = 1'b0;
         branch_type = BR_NONE;
         wb_sel = WB_ALU;
-		
-		
+
+
         // ADD.W rd, rj, rk
         if ((inst & MASK_3R) == OP_ADD_W) begin
             valid       = 1'b1;
@@ -110,8 +126,8 @@ localparam [31:0] OP_SRA_W = 32'h00180000;
             rs1_used    = 1'b1;
             reg_write   = 1'b1;
         end
-		
-		
+
+
         // SLT rd, rj, rk: signed comparison
         else if ((inst & MASK_3R) == OP_SLT) begin
             valid     = 1'b1;
@@ -218,6 +234,29 @@ localparam [31:0] OP_SRA_W = 32'h00180000;
                     valid=1; branch_type=BR_BNE; imm_sel=5;
                     rs1_used=1; rs2_used=1;
                 end
+
+                // Team A: signed comparison branches.
+                OP_BLT: begin
+                    valid=1; branch_type=BR_BLT; imm_sel=3'd5;
+                    rs1_used=1; rs2_used=1;
+                end
+
+                OP_BGE: begin
+                    valid=1; branch_type=BR_BGE; imm_sel=3'd5;
+                    rs1_used=1; rs2_used=1;
+                end
+
+                // Team A: unsigned comparison branches.
+                OP_BLTU: begin
+                    valid=1; branch_type=BR_BLTU; imm_sel=3'd5;
+                    rs1_used=1; rs2_used=1;
+                end
+
+                OP_BGEU: begin
+                    valid=1; branch_type=BR_BGEU; imm_sel=3'd5;
+                    rs1_used=1; rs2_used=1;
+                end
+
                 OP_B: begin
                     valid=1; branch_type=BR_B; imm_sel=6;
                 end
@@ -236,11 +275,19 @@ localparam [31:0] OP_SRA_W = 32'h00180000;
         if (valid) begin
             if (rs1_used) rs1_addr = inst[9:5];
             if (rs2_used) begin
-                // ST.W and BEQ/BNE use rd field as the second source.
-                if (mem_write || branch_type==BR_BEQ || branch_type==BR_BNE)
+
+                // Stores and conditional branches use rd as source 2.
+                if (mem_write ||
+                    branch_type==BR_BEQ  ||
+                    branch_type==BR_BNE  ||
+                    branch_type==BR_BLT  ||
+                    branch_type==BR_BGE  ||
+                    branch_type==BR_BLTU ||
+                    branch_type==BR_BGEU)
                     rs2_addr = inst[4:0];
                 else
                     rs2_addr = inst[14:10];
+
             end
             if (reg_write) begin
                 if (branch_type==BR_BL) rd_addr=5'd1;

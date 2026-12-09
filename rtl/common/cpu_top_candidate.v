@@ -73,7 +73,7 @@ module cpu_top_candidate (
     );
 
     branch_unit u_branch_unit (
-        .branch_type(fetch_addr_valid && base_valid ? branch_type : 3'd0),
+        .branch_type(fetch_addr_valid && base_valid ? {1'b0, branch_type} : 4'd0),
         .pc(pc), .rs1_data(rs1_data), .rs2_data(rs2_data),
         .branch_imm(imm),
         .redirect(branch_redirect), .target_pc(branch_target_pc)

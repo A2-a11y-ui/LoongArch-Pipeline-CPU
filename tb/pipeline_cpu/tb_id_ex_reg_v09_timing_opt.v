@@ -14,7 +14,7 @@ module tb_id_ex_reg_v09_timing_opt;
     reg [31:0] id_imm;
     reg [3:0] id_alu_op;
     reg id_alu_src_imm;
-    reg [2:0] id_branch_type;
+    reg [3:0] id_branch_type;
     reg [1:0] id_wb_sel;
     reg id_reg_write, id_mem_read, id_mem_write;
 
@@ -26,7 +26,7 @@ module tb_id_ex_reg_v09_timing_opt;
     wire [31:0] ex_imm;
     wire [3:0] ex_alu_op;
     wire ex_alu_src_imm;
-    wire [2:0] ex_branch_type;
+    wire [3:0] ex_branch_type;
     wire [1:0] ex_wb_sel;
     wire ex_reg_write, ex_mem_read, ex_mem_write;
 
@@ -99,7 +99,7 @@ module tb_id_ex_reg_v09_timing_opt;
               ex_rs1_data === 32'd0 && ex_imm === 32'd0,
               "reset clears representative payload fields");
         check(ex_reg_write === 1'b0 && ex_mem_read === 1'b0 &&
-              ex_mem_write === 1'b0 && ex_branch_type === 3'd0,
+              ex_mem_write === 1'b0 && ex_branch_type === 4'd0,
               "reset clears side-effect control fields");
 
         // 2. Normal capture.
@@ -110,7 +110,7 @@ module tb_id_ex_reg_v09_timing_opt;
         id_rs1_data=32'h11223344; id_rs2_data=32'h55667788;
         id_rs1_used=1; id_rs2_used=1;
         id_imm=32'h00000020; id_alu_op=4'h3;
-        id_alu_src_imm=1; id_branch_type=3'd0;
+        id_alu_src_imm=1; id_branch_type=4'd0;
         id_wb_sel=2'd0; id_reg_write=1;
         id_mem_read=0; id_mem_write=0;
         tick();
@@ -128,13 +128,13 @@ module tb_id_ex_reg_v09_timing_opt;
         flush=1; id_valid=1;
         id_pc=32'h00002000; id_inst=32'h58000000;
         id_rs1_data=32'hA5A5A5A5; id_imm=32'h00000100;
-        id_branch_type=3'd1; id_reg_write=0;
+        id_branch_type=4'd1; id_reg_write=0;
         tick();
         check(ex_valid === 1'b0, "flush clears ex_valid");
         check(ex_pc === 32'h00002000 && ex_inst === 32'h58000000 &&
               ex_rs1_data === 32'hA5A5A5A5 && ex_imm === 32'h00000100,
               "flush does not reset wide payload bank");
-        check(ex_branch_type === 3'd1 && ex_reg_write === 1'b0,
+        check(ex_branch_type === 4'd1 && ex_reg_write === 1'b0,
               "flushed payload remains invalid and has no write enable");
 
         // 4. Stall holds payload and the invalid valid-bit.

@@ -31,6 +31,10 @@ module branch_cpu_stage5 (
     wire base_alu_src_imm, base_reg_write, base_mem_read;
     wire base_mem_write, base_wb_sel_mem, base_valid;
 
+    wire base_decode_valid;
+    wire [3:0] base_branch_type;
+    assign base_valid = base_decode_valid && (base_branch_type <= 4'd5);
+
     // New temporary five-branch decoder.
     wire branch_valid;
     wire [2:0] branch_type, branch_imm_sel;
@@ -57,7 +61,7 @@ module branch_cpu_stage5 (
         .alu_src_imm(base_alu_src_imm),
         .reg_write(base_reg_write), .mem_read(base_mem_read),
         .mem_write(base_mem_write), .wb_sel_mem(base_wb_sel_mem),
-        .valid(base_valid)
+        .valid(base_decode_valid), .branch_type(base_branch_type)
     );
 
     branch_decode_stage5 u_branch_decoder (
@@ -95,7 +99,7 @@ module branch_cpu_stage5 (
     );
 
     branch_unit u_branch_unit (
-        .branch_type(fetch_addr_valid && branch_valid ? branch_type : 3'd0),
+        .branch_type(fetch_addr_valid && branch_valid ? {1'b0, branch_type} : 4'd0),
         .pc(pc), .rs1_data(rs1_data), .rs2_data(rs2_data),
         .branch_imm(imm),
         .redirect(branch_redirect), .target_pc(branch_target_pc)

@@ -26,7 +26,7 @@ module tb_v09_idex_flush_sideeffects;
     reg [31:0] id_imm;
     reg [3:0] id_alu_op;
     reg id_alu_src_imm;
-    reg [2:0] id_branch_type;
+    reg [3:0] id_branch_type;
     reg [1:0] id_wb_sel;
     reg id_reg_write, id_mem_read, id_mem_write;
 
@@ -38,19 +38,19 @@ module tb_v09_idex_flush_sideeffects;
     wire [31:0] ex_imm;
     wire [3:0] ex_alu_op;
     wire ex_alu_src_imm;
-    wire [2:0] ex_branch_type;
+    wire [3:0] ex_branch_type;
     wire [1:0] ex_wb_sel;
     wire ex_reg_write, ex_mem_read, ex_mem_write;
 
     // The packing verifies *every* payload field, not just PC and flags.
-    wire [221:0] id_payload = {
+    wire [222:0] id_payload = {
         id_pc, id_pc_plus4, id_inst,
         id_rs1_addr, id_rs2_addr, id_rd_addr,
         id_rs1_data, id_rs2_data, id_rs1_used, id_rs2_used,
         id_imm, id_alu_op, id_alu_src_imm, id_branch_type,
         id_wb_sel, id_reg_write, id_mem_read, id_mem_write
     };
-    wire [221:0] ex_payload = {
+    wire [222:0] ex_payload = {
         ex_pc, ex_pc_plus4, ex_inst,
         ex_rs1_addr, ex_rs2_addr, ex_rd_addr,
         ex_rs1_data, ex_rs2_data, ex_rs1_used, ex_rs2_used,
@@ -106,7 +106,7 @@ module tb_v09_idex_flush_sideeffects;
     wire mem_store_eligible = mem_valid && mem_mem_write;
 
     integer checks, errors, scenarios, cycles, i;
-    reg [221:0] snapshot;
+    reg [222:0] snapshot;
 
     task check;
         input condition;
@@ -154,7 +154,7 @@ module tb_v09_idex_flush_sideeffects;
             id_rs2_data=seed ^ 32'h2468ACE0;
             id_rs1_used=1; id_rs2_used=1;
             id_imm=seed+32'h124; id_alu_op=4'hA;
-            id_alu_src_imm=1; id_branch_type=3'd4;
+            id_alu_src_imm=1; id_branch_type=4'd9; // Exercise the new high bit in the raw payload.
             id_wb_sel=2'd2;
             id_reg_write=1; id_mem_read=0; id_mem_write=1;
             id_valid=1;
@@ -167,7 +167,7 @@ module tb_v09_idex_flush_sideeffects;
             rst=1;
             tick();
             check(ex_valid === 1'b0, "reset clears ID/EX valid");
-            check(ex_payload === 222'd0, "reset clears ALL ID/EX payload fields");
+            check(ex_payload === 223'd0, "reset clears ALL ID/EX payload fields");
             check(mem_valid === 1'b0, "reset clears EX/MEM valid");
             check(mem_reg_write === 1'b0 && mem_mem_write === 1'b0,
                   "reset clears EX/MEM write controls");
@@ -261,7 +261,7 @@ module tb_v09_idex_flush_sideeffects;
         rst=1; flush=1; stall=1; downstream_stall=1; downstream_flush=1;
         tick();
         check(ex_valid === 1'b0, "Reset overrides Flush and Stall for valid");
-        check(ex_payload === 222'd0, "Reset clears all payload despite Flush+Stall");
+        check(ex_payload === 223'd0, "Reset clears all payload despite Flush+Stall");
         check(mem_valid === 1'b0 && mem_reg_write === 1'b0 && mem_mem_write === 1'b0,
               "Reset clears downstream state despite its Flush+Stall");
         rst=0; flush=0; stall=0; downstream_stall=0; downstream_flush=0;

@@ -6,7 +6,7 @@ module tb_cpu27_unified;
   reg clk, rst, step_en;
   wire [31:0] pc, inst;
   wire fetch_addr_valid, instr_valid;
-  wire [2:0] dbg_branch_type;
+  wire [3:0] dbg_branch_type;
   wire [31:0] dbg_branch_imm, dbg_target_pc, dbg_next_pc;
   wire dbg_redirect, dbg_reg_we, dbg_mem_we;
   wire [4:0] dbg_waddr;
@@ -14,7 +14,7 @@ module tb_cpu27_unified;
   integer checks, errors, committed, k;
   reg [31:0] exp_pc [0:63], exp_inst [0:63], exp_next [0:63], exp_wb [0:63], exp_bimm [0:63];
   reg [4:0]  exp_dest [0:63];
-  reg [2:0]  exp_branch [0:63];
+  reg [3:0]  exp_branch [0:63];
   reg exp_redir [0:63], exp_we [0:63], exp_mwe [0:63], exp_valid [0:63];
   cpu_top dut (
     .clk(clk), .rst(rst), .step_en(step_en), .pc(pc), .inst(inst),
@@ -538,7 +538,7 @@ module tb_cpu27_unified;
       eq32("machine word",inst,exp_inst[k]);
       eq32("fetch address valid",{31'b0,fetch_addr_valid},32'd1);
       eq32("decoded valid",{31'b0,instr_valid},{31'b0,exp_valid[k]});
-      eq32("branch type",{29'b0,dbg_branch_type},{29'b0,exp_branch[k]});
+      eq32("branch type",{28'b0,dbg_branch_type},{28'b0,exp_branch[k]});
       eq32("branch immediate",dbg_branch_imm,exp_bimm[k]);
       eq32("redirect",{31'b0,dbg_redirect},{31'b0,exp_redir[k]});
       eq32("next PC",dbg_next_pc,exp_next[k]);

@@ -7,7 +7,8 @@ module tb_branch_decode_redirect_v04;
     wire rs1_used, rs2_used, alu_src_imm, reg_write, mem_read, mem_write;
     wire wb_sel_mem, valid;
     wire [3:0] alu_op;
-    wire [2:0] imm_sel, branch_type;
+    wire [2:0] imm_sel;
+    wire [3:0] branch_type;
     wire [1:0] wb_sel;
     wire [31:0] imm;
     wire redirect;
@@ -24,7 +25,7 @@ module tb_branch_decode_redirect_v04;
     );
     imm_gen u_imm (.inst(inst), .imm_sel(imm_sel), .imm(imm));
     branch_unit u_branch (
-        .branch_type(valid ? branch_type : 3'd0),
+        .branch_type(valid ? branch_type : 4'd0),
         .pc(pc), .rs1_data(rs1_data), .rs2_data(rs2_data),
         .branch_imm(imm), .redirect(redirect), .target_pc(target_pc)
     );
@@ -70,7 +71,7 @@ module tb_branch_decode_redirect_v04;
         input [8*60-1:0] name;
         input [31:0] instruction, at_pc, a, b, expected_imm, expected_target;
         input expected_valid;
-        input [2:0] expected_type;
+        input [3:0] expected_type;
         input expected_redirect;
         input [4:0] expected_rs1, expected_rs2, expected_rd;
         input expected_rs1_used, expected_rs2_used, expected_reg_write;
@@ -83,7 +84,7 @@ module tb_branch_decode_redirect_v04;
             #1;
             cases = cases + 1;
             check("decode valid", {31'd0,valid}, {31'd0,expected_valid});
-            check("branch type", {29'd0,branch_type}, {29'd0,expected_type});
+            check("branch type", {28'd0,branch_type}, {28'd0,expected_type});
             check("branch immediate", imm, expected_imm);
             check("branch redirect", {31'd0,redirect}, {31'd0,expected_redirect});
             check("target pc", target_pc, expected_target);

@@ -22,7 +22,7 @@ module id_ex_reg (
     input  wire [31:0] id_imm,
     input  wire [3:0]  id_alu_op,
     input  wire        id_alu_src_imm,
-    input  wire [2:0]  id_branch_type,
+    input  wire [3:0]  id_branch_type,
 
     input  wire [1:0]  id_wb_sel,
     input  wire        id_reg_write,
@@ -47,7 +47,7 @@ module id_ex_reg (
     output reg  [31:0] ex_imm,
     output reg  [3:0]  ex_alu_op,
     output reg         ex_alu_src_imm,
-    output reg  [2:0]  ex_branch_type,
+    output reg  [3:0]  ex_branch_type,
 
     output reg  [1:0]  ex_wb_sel,
     output reg         ex_reg_write,
@@ -101,7 +101,7 @@ module id_ex_reg (
             ex_imm         <= 32'd0;
             ex_alu_op      <= 4'd0;
             ex_alu_src_imm <= 1'b0;
-            ex_branch_type <= 3'd0;
+            ex_branch_type <= 4'd0;
 
             ex_wb_sel      <= 2'd0;
             ex_reg_write   <= 1'b0;

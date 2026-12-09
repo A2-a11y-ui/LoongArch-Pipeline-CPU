@@ -17,7 +17,7 @@ module tb_ifetch_idex_integration_v09;
     wire [31:0] req_addr_debug, resp_pc_debug;
     wire [31:0] cache_hits, cache_misses, cache_refills, backing_transactions;
 
-    // ID/EX 19-field reference model (223 bits total).
+    // ID/EX 19-field reference model (224 bits total).
     wire idex_stall_effective;
     wire ex_valid;
     wire [31:0] ex_pc;
@@ -33,13 +33,13 @@ module tb_ifetch_idex_integration_v09;
     wire [31:0] ex_imm;
     wire [3:0] ex_alu_op;
     wire ex_alu_src_imm;
-    wire [2:0] ex_branch_type;
+    wire [3:0] ex_branch_type;
     wire [1:0] ex_wb_sel;
     wire ex_reg_write;
     wire ex_mem_read;
     wire ex_mem_write;
-    reg [222:0] expected_ex_bundle;
-    wire [222:0] actual_ex_bundle = {
+    reg [223:0] expected_ex_bundle;
+    wire [223:0] actual_ex_bundle = {
         ex_valid,
         ex_pc,
         ex_pc_plus4,
@@ -177,20 +177,21 @@ module tb_ifetch_idex_integration_v09;
             end
         end
         // Compute expected ID/EX state using PRE-edge IF/ID values.
-        // Reset/Flush override the downstream stall; a load-use bubble
-        // clears ID/EX while retaining IF/ID.
-        if (rst || idex_flush)
-            expected_ex_bundle = 223'd0;
+        // V0.9: reset clears all fields; stall holds payload; flush
+        // independently invalidates the slot, including a load-use bubble.
+        if (rst)
+            expected_ex_bundle = 224'd0;
         else if (!idex_stall_effective)
             expected_ex_bundle = {
                 id_valid, id_pc, id_pc + 32'd4, id_inst,
                 id_inst[9:5], id_inst[14:10], id_inst[4:0],
                 (id_inst ^ 32'h13579BDF), (id_inst ^ 32'h2468ACE0),
                 id_inst[15], id_inst[16], {16'b0, id_inst[15:0]},
-                id_inst[19:16], id_inst[20], id_inst[23:21],
+                id_inst[19:16], id_inst[20], {id_inst[29], id_inst[23:21]},
                 id_inst[25:24], id_inst[26], id_inst[27], id_inst[28]
             };
-        // else: downstream stall holds the entire 223-bit record.
+        // Payload holds under downstream stall. FLUSH overrides valid only.
+        if (idex_flush) expected_ex_bundle[223] = 1'b0;
 
         #1;
         verify(actual_ex_bundle === expected_ex_bundle,
@@ -323,7 +324,7 @@ module tb_ifetch_idex_integration_v09;
         delivered_total=0; errors_seen=0; req_total=0; resp_total=0;
         tracked_request=0; tracked_pc=0; expected_next_pc=0;
         expected_id_valid=0; expected_id_pc=0; expected_id_inst=0;
-        expected_ex_bundle=223'd0;
+        expected_ex_bundle=224'd0;
 
         $display("CASE 1: sequential 3+ instruction fetch, Miss then Hits");
         reset_to_pc(32'h00000000);
@@ -633,8 +634,9 @@ module tb_ifetch_idex_integration_v09;
         verify(ifid_stall && idex_flush && !id_can_advance_effective,
                "hazard asserts IF/ID stall and ID/EX bubble");
         @(posedge clk); #2;
-        verify(!ex_valid && ex_pc==0 && ex_pc_plus4==0,
-               "ID/EX bubble clears valid and PC fields");
+        verify(ex_valid === 1'b0 && ex_pc === held_pc &&
+               ex_pc_plus4 === (held_pc + 32'd4) && ex_inst === held_inst,
+               "ID/EX bubble invalidates while capturing held ID payload");
         verify(id_valid && id_pc===held_pc && id_inst===held_inst,
                "IF/ID held original instruction during bubble");
         @(negedge clk); load_use_hazard=0;
@@ -651,8 +653,8 @@ module tb_ifetch_idex_integration_v09;
         verify(ifid_flush_ctrl && idex_flush && !ifid_stall,
                "redirect overrides load-use and issues both flushes");
         @(posedge clk); #2;
-        verify(!id_valid && !ex_valid && ex_pc_plus4==0,
-               "redirect removes younger IF/ID and ID/EX records");
+        verify(id_valid === 1'b0 && ex_valid === 1'b0,
+               "redirect invalidates younger IF/ID and ID/EX slots");
         @(negedge clk); redirect=0; load_use_hazard=0;
         wait_ex_valid("redirect target ultimately reaches ID/EX");
         verify(ex_pc===32'h00000200 && ex_pc_plus4===32'h00000204,
