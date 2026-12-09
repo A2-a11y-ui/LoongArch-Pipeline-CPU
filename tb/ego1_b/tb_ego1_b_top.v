@@ -193,11 +193,11 @@ module tb_ego1_b_top;
                 if (dut.u_validation.store_valid) begin
                     store_seen = store_seen + 1;
                     store_total = store_total + 1;
-                    verify(dut.u_validation.store_pc != 32'h1024, "wrong-path Store cannot commit");
+                    verify(dut.u_validation.store_pc != 32'h1020, "wrong-path Store cannot commit");
                 end
                 if (dut.u_validation.branch_valid) begin
                     branch_seen = branch_seen + 1;
-                    verify(dut.u_validation.branch_taken && dut.u_validation.branch_target == 32'h1028,
+                    verify(dut.u_validation.branch_taken && dut.u_validation.branch_target == 32'h1024,
                            "taken branch redirects over poison Store");
                 end
                 if (dut.u_validation.dmem_req) req_seen = req_seen + 1;

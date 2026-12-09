@@ -32,7 +32,7 @@ module ego1_b_golden (
                     9'd2: wb_expected = {32'h1008, 5'd2, 32'd369};
                     9'd3: wb_expected = {32'h100C, 5'd3, 32'd139};
                     9'd4: wb_expected = {32'h1010, 5'd4, 32'd1};
-                    9'd5: wb_expected = {32'h101C, 5'd6, 32'd1};
+                    9'd5: wb_expected = {32'h1018, 5'd6, 32'd1};
                     9'd6: wb_expected = {32'h1028, 5'd5, 32'h78A70101};
                     9'd7: wb_expected = {32'h102C, 5'd7, 32'd1};
                     9'd8: wb_expected = {32'h1030, 5'd8, 32'd1};
@@ -40,11 +40,11 @@ module ego1_b_golden (
                 endcase
                 case (store_index)
                     9'd0: store_expected = {32'h1014, 32'd0, 32'h78A71F01};
-                    9'd1: store_expected = {32'h1018, 32'd1, 32'd1};
+                    9'd1: store_expected = {32'h1024, 32'd1, 32'd1};
                     default: begin end
                 endcase
                 if (branch_index == 0)
-                    branch_expected = {1'b1, 32'h1028};
+                    branch_expected = {1'b1, 32'h1024};
             end
             default: begin end
         endcase

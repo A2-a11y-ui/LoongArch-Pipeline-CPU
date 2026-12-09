@@ -11,7 +11,7 @@
 | 0 | 临时 A ADD.W/V0 | 0 | 5 / 8 字 | `00001014` | 4 / 1 / 0 / 2 / 0 | `000001D5` |
 | 75 | B AND/V0 | 8 | 13 / 16 字 | `00001034` | 9 / 2 / 1 / 4 / 0 | `00000001` |
 
-ID 0 是临时联调用例。它执行 `356 + 113 = 469` 后写入地址 0，再读回验证。B 用例复用既有 B25 学号和操作数，`369 & 139 = 1`。它先用真实指令将学号 `78A71F01` 写入地址 0，再将 AND 结果写入第 1 字节。整字读回应为 `78A70101`，接着用 LD.BU 读回 `01`，并与 AND 的结果再次做 AND。被 BEQ 跳过的 `ST.W` 位于 `1024`，若提交会产生额外 Store 和 DMEM 事件，也会破坏读回值。两个程序都自行初始化地址 0，支持复位中止和同 ID 重跑。
+ID 0 是临时联调用例。它执行 `356 + 113 = 469` 后写入地址 0，再读回验证。B 用例复用既有 B25 学号和操作数，`369 & 139 = 1`。它先用真实指令将学号 `78A71F01` 写入地址 0，再将 AND 结果写入第 1 字节。整字读回应为 `78A70101`，接着用 LD.BU 读回 `01`，并与 AND 的结果再次做 AND。BEQ 位于 Cache Line 末字 `101C`，顺序取指从 `1020` 开始回填。Adapter 收到重定向后排空原请求，再从 `1024` 交付 ST.B。`1020` 的 ST.W 若提交会产生额外 Store 和 DMEM 事件，也会破坏读回值。两个程序都自行初始化地址 0，支持复位中止和同 ID 重跑。
 
 | PC | ID 0 临时机器码 | ID 75 机器码 |
 | --- | --- | --- |
@@ -21,10 +21,10 @@ ID 0 是临时联调用例。它执行 `356 + 113 = 469` 后写入地址 0，再
 | `100C` | `29800004` | `02822C03` |
 | `1010` | `28800005` | `00148C44` |
 | `1014` | | `29800001` |
-| `1018` | | `29000404` |
-| `101C` | | `02800406` |
-| `1020` | | `58000886` |
-| `1024` | | `29800000` |
+| `1018` | | `02800406` |
+| `101C` | | `58000886` |
+| `1020` | | `29800000` |
+| `1024` | | `29000404` |
 | `1028` | | `28800005` |
 | `102C` | | `2A000407` |
 | `1030` | | `00149C88` |
@@ -37,6 +37,7 @@ ID 0 是临时联调用例。它执行 `356 + 113 = 469` 后写入地址 0，再
 - B 只用 `active_case_id` 响应。A 在 PREP 先保持 `case_req=0` 并采到 `case_ready=0`，随后拉高请求直到响应或取消。B 从首次采到高请求到采样响应共四个上升沿，available 在 ready 之前一拍准备。低请求取消所有未握手工作。同 ID 新请求独立。只在可用响应沿、CPU 复位有效时更新 Bank。
 - A 在响应后提供至少四个 ARM 复位沿。首沿给 `check_init`，同时完成旧结果清除。之后 RUN 和 CHECK 都保持 `run_enable=1`、`cpu_rst=0`。RUN 收到 `program_done` 后，CHECK 首沿给单拍 `check_finish`。在没有新事件时，A 最早在 finish 后第三个采样沿看到 `check_done`。正式控制器建议使用规范默认的 4096 周期 CHECK 超时。
 - Wrapper 复用稳定 Core、I-Cache、DMEM。各轮 ARM 清理 PC、Cache 和未完成存储事务。DMEM 内容跨 CPU 复位保留。Checker 同时对照 WB 的 PC、rd、32 位数据与 Store 的 PC、地址、32 位数据。窄写实际效果由整字读回确认。还核对分支方向和目标、DMEM/MDU 事件数及顺序、Fault 和正确终点。稳定 Core 未导出分支 PC 和 Store 写掩码，当前两个用例用唯一分支及整字读回来覆盖。
+- Core 解析分支的边沿阻断 IF 握手，后一拍由 Wrapper 向 PC 和 Adapter 交付已寄存的重定向。Adapter 保持 Cache 回填握手，仅丢弃重定向前的响应。ROM 的组内两位地址直接保留，只在 Cache Line 粒度计算 Bank 偏移。
 - Checker 将事件采集、排空、结算分开，允许 finish 沿及之后的有效事件结算。CPU reset 保留已发布结果，系统 reset 或下一轮 init 清除结果。未发布的结算在运行中止时取消。`TEST_INJECT=1` 破坏第一条 WB Golden，`2` 选择错误物理 Bank。正常板级配置为 0。
 
 ## 板级与显示
@@ -50,14 +51,20 @@ ID 0 是临时联调用例。它执行 `356 + 113 = 469` 后写入地址 0，再
 | 2 期望值 | 8 位十六进制，有效的相符 Checker 快照 |
 | 3 诊断 | `DrEEvvvv`，`r` 为控制器结果原因，`EE` 为 Checker 错误，失败时 `vvvv` 为诊断 PC 低 16 位，其余结果显示 RUN 周期低 16 位 |
 
-LED[7:0] 指示当前状态对应 ID，忙时为运行 ID，有结果时为结果 ID，否则为待选 ID。LED[8] busy、[9] result_valid、[10] PASS、[11] FAIL、[12] 可见 Checker 快照、[13] 待选人员 B、[14] 结果原因非零、[15] 心跳。原因 0/1 且 ID 对应本轮 Checker 才能显示实际值与期望值。原因 2–6 的数据页熄灭。Checker 错误码为 01 元数据、02 WB、03 Store、04 分支、05 DMEM、06 MDU、07 计数、08 终点，10–14 为 Fault 类别。
+LED[7:0] 指示当前状态对应 ID，忙时为运行 ID，有结果时为结果 ID，否则为待选 ID。LED[8] busy、[9] result_valid、[10] PASS、[11] FAIL、[12] 可见 Checker 快照、[13] 待选人员 B、[14] 结果原因非零、[15] 心跳。原因 0/1 且 ID 对应本轮 Checker 才能显示实际值与期望值。启动后失效的数据帧在下一拍熄灭，直到装载新帧。原因 2–6 的数据页熄灭。Checker 错误码为 01 元数据、02 WB、03 Store、04 分支、05 DMEM、06 MDU、07 计数、08 终点，10–14 为 Fault 类别。
 
 ## 复跑
 
 ```powershell
 .\scripts\ego1_b\run.ps1 -VivadoBin 'D:/Xilinx/Vivado/2019.1/bin'
-.\scripts\ego1_b\run.ps1 -Mode Sim -Only bank,checker,joint
-.\scripts\ego1_b\run.ps1 -Mode Implementation
+.\scripts\ego1_b\run.ps1 -Mode Sim -Only bank,checker,joint,stress
+.\scripts\ego1_b\run.ps1 -Mode Netlist
+.\scripts\ego1_b\run.ps1 -Mode Implementation -Strategy Default -Bitstream
+.\scripts\ego1_b\run.ps1 -Mode Implementation -Strategy Retiming -Bitstream
 ```
 
-脚本从自身目录定位 checkout。每次在 `build/ego1_b/` 新建带时间的运行目录，保存 XSim 编译、展开与运行日志、输入 SHA-256、源码基线、事件 CSV、综合与实现报告、时钟及 CDC 检查、DCP。旧测试沿用既有 Golden 和断言。时序未满足时脚本以失败退出，并保留完整报告。结果以 [验证记录](evidence/README.md) 为准。
+脚本从自身目录定位 checkout。每次在 `build/ego1_b/` 新建带时间的运行目录，保存 XSim 编译、展开与运行日志、输入 SHA-256、源码基线、事件 CSV、综合与实现报告、引脚、时钟及 CDC 检查、DCP。旧测试沿用既有 Golden 和断言。`Netlist` 分别运行 RTL 与综合后功能网表的引脚级 Golden，并比较完整输出轨迹的 SHA-256。该仿真缩短了整形与扫描周期。时序满足时，`-Bitstream` 才调用 Vivado 的 DRC 和 bitstream 生成。
+
+正式 A 源码加入集成 checkout 后，`-Mode Implementation -AControllerRtl @('相对路径1.v','相对路径2.v','相对路径3.v')` 会纳入这些文件并设置 `USE_MOCK_A=0`。现有行为和网表套件运行 Mock A。加入 A 的正式程序及独立 Golden 后再跑正式联合用例。
+
+实跑结果见 [本轮复审和验证](evidence/followup/README.md) 与 [首轮 B 侧记录](evidence/README.md)。

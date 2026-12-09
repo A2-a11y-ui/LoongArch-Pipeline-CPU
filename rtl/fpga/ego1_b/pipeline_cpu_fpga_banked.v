@@ -30,10 +30,18 @@ module pipeline_cpu_fpga_banked #(
     wire [31:0] next_pc;
     wire in_window = next_pc[31:12] == PC_BASE[31:12] &&
                      next_pc[1:0] == 0 && next_pc[11:2] < {1'b0, case_words};
+    // Stop both IF handshakes on the resolving edge. The registered pulse
+    // then moves the PC and drains the adapter without a Core-to-PC data path.
+    reg redirect_q;
+    reg [31:0] redirect_pc_q;
+    always @(posedge clk) begin
+        redirect_q <= !rst && branch_taken;
+        redirect_pc_q <= branch_target;
+    end
     pc_if_controller #(.RESET_PC(PC_BASE)) u_pc (
-        .clk(clk), .rst(rst), .redirect(branch_taken), .redirect_pc(branch_target),
+        .clk(clk), .rst(rst), .redirect(redirect_q), .redirect_pc(redirect_pc_q),
         .if_req_valid(pc_valid), .if_req_addr(next_pc),
-        .if_req_ready(in_window && cache_req_ready)
+        .if_req_ready(in_window && cache_req_ready && !branch_taken)
     );
 
     wire cache_busy, cache_valid, cache_error, core_ready;
@@ -44,11 +52,11 @@ module pipeline_cpu_fpga_banked #(
     // Core ready already includes Load-use, downstream hold and redirect.
     icache_if_adapter u_adapter (
         .clk(clk), .rst(rst),
-        .if_req_valid(pc_valid && in_window),
+        .if_req_valid(pc_valid && in_window && !branch_taken),
         .if_req_addr({20'b0, next_pc[11:0]}), .if_req_ready(cache_req_ready),
         .if_resp_valid(cache_valid), .if_resp_ready(core_ready),
         .if_resp_pc(cache_pc), .if_resp_inst(cache_inst), .if_resp_error(cache_error),
-        .redirect(branch_taken), .busy(cache_busy),
+        .redirect(redirect_q), .busy(cache_busy),
         .mem_req(rom_req), .mem_addr(rom_addr), .mem_ready(rom_ready),
         .mem_rdata(rom_data), .mem_addr_valid(rom_addr_valid),
         .cache_hit_count(), .cache_miss_count(), .cache_refill_words()
@@ -125,7 +133,7 @@ module pipeline_cpu_fpga_banked #(
             stop_pc <= 0;
             fault_sticky <= 0;
         end else begin
-            fetch_busy_q <= in_window || cache_busy;
+            fetch_busy_q <= in_window || cache_busy || branch_taken || redirect_q;
             core_busy_q <= !core_ready || mdu_busy || mdu_done;
             event_q <= branch_valid || wb_valid || store_valid ||
                        dmem_req || dmem_resp || fault_valid;

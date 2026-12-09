@@ -14,7 +14,10 @@ module personal_test_rom (
     `include "ego1_b_layout.vh"
     localparam [31:0] NOP = 32'h02800000;
     wire [8:0] word_offset = {1'b0, mem_addr[9:2]};
-    wire [10:0] padded_words = ({2'b00, case_words} + 11'd3) & 11'h7FC;
+    wire [8:0] last_word = case_words - 9'd1;
+    // Both banks start on a line boundary. Within-line bits bypass the
+    // address adder, and the final line can be read through its padding.
+    wire [13:0] image_line = rom_base_word[15:2] + {7'b0, word_offset[8:2]};
     wire layout_ok = (rom_base_word == TEMP_A_BASE && case_words == TEMP_A_WORDS) ||
                      (rom_base_word == B_AND_BASE && case_words == B_AND_WORDS);
     reg pending, pending_legal, pending_padding;
@@ -34,10 +37,10 @@ module personal_test_rom (
             16'd11: image_word = 32'h02822C03; // addi.w r3,r0,139
             16'd12: image_word = 32'h00148C44; // and r4,r2,r3
             16'd13: image_word = 32'h29800001; // st.w r1,r0,0
-            16'd14: image_word = 32'h29000404; // st.b r4,r0,1
-            16'd15: image_word = 32'h02800406; // addi.w r6,r0,1
-            16'd16: image_word = 32'h58000886; // beq r4,r6,0x1028
-            16'd17: image_word = 32'h29800000; // st.w r0,r0,0 (wrong path)
+            16'd14: image_word = 32'h02800406; // addi.w r6,r0,1
+            16'd15: image_word = 32'h58000886; // beq r4,r6,0x1024 (last word in line)
+            16'd16: image_word = 32'h29800000; // st.w r0,r0,0 (wrong path, next line)
+            16'd17: image_word = 32'h29000404; // st.b r4,r0,1
             16'd18: image_word = 32'h28800005; // ld.w r5,r0,0
             16'd19: image_word = 32'h2A000407; // ld.bu r7,r0,1
             16'd20: image_word = 32'h00149C88; // and r8,r4,r7
@@ -65,9 +68,9 @@ module personal_test_rom (
                 pending <= 1;
                 pending_legal <= bank_valid && layout_ok &&
                                  mem_addr[31:10] == 0 && mem_addr[1:0] == 0 &&
-                                 {2'b00, word_offset} < padded_words;
+                                 word_offset[8:2] <= last_word[8:2];
                 pending_padding <= word_offset >= case_words;
-                pending_word <= rom_base_word + {7'b0, word_offset};
+                pending_word <= {image_line, word_offset[1:0]};
             end
         end
     end

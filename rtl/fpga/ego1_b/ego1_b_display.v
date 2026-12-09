@@ -68,7 +68,8 @@ module ego1_b_display #(
     reg [SCAN_BITS-1:0] scan_count;
     reg [2:0] scan_index;
     reg [31:0] frame;
-    reg frame_visible;
+    reg frame_visible, frame_data_page;
+    wire expire_data_frame = frame_data_page && !show_snapshot;
     wire [3:0] nibble = frame[{scan_index, 2'b00} +: 4];
     always @(posedge clk) begin
         if (rst) begin
@@ -78,6 +79,7 @@ module ego1_b_display #(
             scan_index <= 7;
             frame <= 0;
             frame_visible <= 0;
+            frame_data_page <= 0;
             seg0 <= 0;
             seg1 <= 0;
             digit <= 0;
@@ -93,6 +95,7 @@ module ego1_b_display #(
                 if (scan_index == 7) begin
                     frame <= next_frame;
                     frame_visible <= next_visible;
+                    frame_data_page <= display_page == 1 || display_page == 2;
                 end
             end else begin
                 scan_count <= scan_count + 1'b1;
@@ -102,6 +105,12 @@ module ego1_b_display #(
                 end
                 if (scan_count == 1)
                     digit <= frame_visible ? (8'b1 << scan_index) : 8'b0;
+            end
+            // A new request can finish within one scan frame. Once a saved
+            // data page loses its verdict, keep it blank until a new frame.
+            if (expire_data_frame && !(scan_count == LAST_CLOCK && scan_index == 7)) begin
+                frame_visible <= 0;
+                digit <= 0;
             end
         end
     end

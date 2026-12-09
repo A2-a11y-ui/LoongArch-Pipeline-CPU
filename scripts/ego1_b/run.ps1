@@ -1,10 +1,12 @@
 param(
-    [ValidateSet('Full', 'Sim', 'Implementation')]
+    [ValidateSet('Full', 'Sim', 'Implementation', 'Netlist')]
     [string]$Mode = 'Full',
     [string]$VivadoBin = 'D:/Xilinx/Vivado/2019.1/bin',
-    [ValidateSet('Default', 'Retiming')]
+    [ValidateSet('Default', 'Explore', 'Retiming')]
     [string]$Strategy = 'Default',
-    [string[]]$Only = @()
+    [string[]]$Only = @(),
+    [switch]$Bitstream,
+    [string[]]$AControllerRtl = @()
 )
 $ErrorActionPreference = 'Stop'
 $VivadoBin = (Resolve-Path -LiteralPath $VivadoBin).Path
@@ -32,11 +34,19 @@ function Run-Tool([string]$Tool, [string[]]$Arguments, [string]$Log) {
 function New-Case($File, $Inputs = @{}, $Generic = @()) {
     @{ File = $File; Inputs = $Inputs; Generic = $Generic }
 }
+function Test-SimPass([int]$Code, [string]$Output) {
+    return ($Code -eq 0 -and
+        $Output -match '(?m)^\s*ALL TESTS PASSED\b' -and
+        $Output -notmatch '(?im)^\s*(FAIL\b|FATAL\b|ERROR:)' -and
+        $Output -notmatch '(?i)errors\s*=\s*[1-9][0-9]*')
+}
 $b25 = 'tb/personal_b/programs'
 $cases = [ordered]@{
     bank = New-Case 'tb/ego1_b/tb_ego1_b_bank.v'
     checker = New-Case 'tb/ego1_b/tb_ego1_b_checker.v'
     joint = New-Case 'tb/ego1_b/tb_ego1_b_top.v'
+    stress = New-Case 'tb/ego1_b/tb_ego1_b_stress.v'
+    pins = New-Case 'tb/ego1_b/tb_ego1_b_pins.v'
     isa45 = New-Case 'tb/personal_a/tb_v09_isa45_full.v' @{
         'v09_isa45_full.mem' = 'tb/personal_a/programs/v09_isa45_full.mem'
     }
@@ -54,9 +64,14 @@ $cases = [ordered]@{
         'fpga_demo.mem' = 'rtl/fpga/fpga_demo.mem'
     }
 }
-$doSim = $Mode -ne 'Implementation'
-$doImpl = $Mode -ne 'Sim'
+$doSim = $Mode -in @('Full', 'Sim')
+$doImpl = $Mode -in @('Full', 'Implementation')
+$doNetlist = $Mode -eq 'Netlist'
 if ($Only.Count -gt 0 -and -not $doSim) { throw '-Only requires simulation' }
+if ($Bitstream -and -not $doImpl) { throw '-Bitstream requires implementation' }
+if ($AControllerRtl.Count -gt 0 -and $Mode -ne 'Implementation') {
+    throw '-AControllerRtl requires Implementation mode'
+}
 $tests = @($cases.Keys | Where-Object { $Only.Count -eq 0 -or $_ -in $Only })
 foreach ($name in $Only) {
     if ($name -notin $tests) { throw "Unknown test $name" }
@@ -64,7 +79,9 @@ foreach ($name in $Only) {
 $inputs = @($rtl + 'rtl/common/cpu_defs.vh' + 'rtl/fpga/ego1_b/ego1_b_layout.vh' +
     'rtl/fpga/ego1_b/ego1_b_counter.vh' +
     'rtl/fpga/ego1_b/ego1_b_pins.xdc' + 'scripts/ego1_b/implement.tcl' +
-    'scripts/ego1_b/run.ps1' + 'scripts/ego1_b/sources.txt')
+    'scripts/ego1_b/run.ps1' + 'scripts/ego1_b/sources.txt' +
+    'scripts/ego1_b/read_sources.tcl' + 'scripts/ego1_b/audit_board.tcl')
+$inputs += $AControllerRtl
 $simRtl = $rtl + @('rtl/fpga/imem_bram.v', 'rtl/fpga/pipeline_cpu_fpga.v',
     'tb/pipeline_cpu/v09_commit_scoreboard.v')
 if ($doSim) {
@@ -73,9 +90,14 @@ if ($doSim) {
         $inputs += @($cases[$name].File) + @($cases[$name].Inputs.Values)
     }
 }
+if ($doNetlist) { $inputs += @($cases.pins.File, 'scripts/ego1_b/synth_pins.tcl') }
 $files = @{}
 foreach ($rel in ($inputs | Sort-Object -Unique)) {
     $files[$rel] = (Resolve-Path -LiteralPath (Join-Path $repo $rel)).Path
+}
+foreach ($rel in $AControllerRtl) {
+    if (-not $files[$rel].StartsWith($repo + [IO.Path]::DirectorySeparatorChar,
+        [StringComparison]::OrdinalIgnoreCase)) { throw "A source is outside the checkout: $rel" }
 }
 New-Item -ItemType Directory -Path $run | Out-Null
 Write-Host "Evidence directory $run"
@@ -88,10 +110,10 @@ try {
     $files.Keys | Sort-Object | ForEach-Object {
         [pscustomobject]@{ File = $_; SHA256 = (Get-FileHash -LiteralPath $files[$_]).Hash }
     } | Export-Csv -NoTypeInformation -Encoding utf8 'sources.csv'
+    $includeArgs = @()
+    foreach ($dir in $includes) { $includeArgs += @('-i', (Join-Path $repo $dir)) }
     if ($doSim) {
-        $xvlogArgs = @()
-        foreach ($dir in $includes) { $xvlogArgs += @('-i', (Join-Path $repo $dir)) }
-        $xvlogArgs += @($simRtl | ForEach-Object { $files[$_] })
+        $xvlogArgs = $includeArgs + @($simRtl | ForEach-Object { $files[$_] })
         foreach ($name in $tests) {
             $test = $cases[$name]
             foreach ($target in $test.Inputs.Keys) {
@@ -114,20 +136,58 @@ try {
                 $output = Get-Content -Raw -LiteralPath "$name.sim.txt"
                 $summary = @($output -split '\r?\n' |
                     Where-Object { $_ -match '(?i)errors\s*=|\btotal checks\s*=' }) -join ' | '
-                $status = if ($code -eq 0 -and
-                    $output -match '(?m)^\s*ALL TESTS PASSED\b' -and
-                    $output -notmatch '(?im)^\s*(FAIL\b|FATAL\b|ERROR:)' -and
-                    $output -notmatch '(?i)errors\s*=\s*[1-9][0-9]*') { 'PASS' } else { 'FAIL' }
+                $status = if (Test-SimPass $code $output) { 'PASS' } else { 'FAIL' }
             }
             $results += [pscustomobject]@{ Test = $name; Status = $status; Summary = $summary }
         }
         $results | Export-Csv -NoTypeInformation -Encoding utf8 'sim_summary.csv'
         $results | Format-Table -AutoSize -Wrap | Out-Host
     }
+    if ($doNetlist) {
+        $synth = $files['scripts/ego1_b/synth_pins.tcl']
+        $netlist = Join-Path $run 'ego1_b_top_funcsim.v'
+        $glbl = Join-Path (Split-Path -Parent $VivadoBin) 'data/verilog/src/glbl.v'
+        $pinBench = $files[$cases.pins.File]
+        if ((Run-Tool 'vivado' @('-mode', 'batch', '-source', $synth, '-tclargs', $repo) 'synth_console.txt') -ne 0 -or
+            -not (Test-Path -LiteralPath $netlist -PathType Leaf)) { throw 'Functional netlist synthesis failed' }
+        Get-FileHash -LiteralPath @($glbl, $netlist) | Export-Csv -NoTypeInformation -Encoding utf8 'netlist_inputs.csv'
+        $traces = @{}
+        foreach ($model in @('rtl', 'netlist')) {
+            $folder = Join-Path $run $model
+            New-Item -Path $folder -ItemType Directory | Out-Null
+            Push-Location -LiteralPath $folder
+            try {
+                $compile = $includeArgs + @($rtl | ForEach-Object { $files[$_] }) + @($pinBench)
+                $elaborate = @('tb_ego1_b_pins', '-s', 'pin_test', '-mt', '2', '-timescale', '1ns/1ps')
+                if ($model -eq 'netlist') {
+                    $compile = @('-d', 'EGO1_NETLIST', $netlist, $glbl, $pinBench)
+                    $elaborate += @('glbl', '-L', 'unisims_ver', '-L', 'unimacro_ver', '-L', 'secureip')
+                }
+                if ((Run-Tool 'xvlog' $compile 'compile.txt') -ne 0) { throw "$model pin compile failed" }
+                if ((Run-Tool 'xelab' $elaborate 'pins.elab.txt') -ne 0) { throw "$model pin elaboration failed" }
+                $code = Run-Tool 'xsim' @('pin_test', '-runall') 'pins.sim.txt'
+                $output = Get-Content -Raw -LiteralPath 'pins.sim.txt'
+                if (-not (Test-SimPass $code $output)) { throw "$model pin simulation failed" }
+                $traces[$model] = Get-FileHash -LiteralPath (Join-Path $folder 'pin_trace.csv')
+            } finally {
+                Pop-Location
+            }
+        }
+        $traces.Values | Export-Csv -NoTypeInformation -Encoding utf8 'pin_trace_hashes.csv'
+        if ($traces.rtl.Hash -ne $traces.netlist.Hash) {
+            throw 'RTL and functional netlist pin traces differ'
+        }
+        $samples = (Get-Content -LiteralPath $traces.rtl.Path).Count - 1
+        $match = "EGO1 NETLIST TRACE PASS SAMPLES=$samples SHA256=$($traces.rtl.Hash)"
+        $match | Set-Content -Encoding ascii 'netlist_summary.txt'
+        Write-Host $match
+    }
     if ($doImpl) {
         $impl = Join-Path $PSScriptRoot 'implement.tcl'
-        $code = Run-Tool 'vivado' @('-mode', 'batch', '-source', $impl,
-            '-tclargs', $repo, $Strategy) 'implementation_console.txt'
+        $bitgen = if ($Bitstream) { 'Bitstream' } else { 'Reports' }
+        $arguments = @('-mode', 'batch', '-source', $impl, '-tclargs', $repo, $Strategy, $bitgen)
+        $arguments += @($AControllerRtl | ForEach-Object { $files[$_] })
+        $code = Run-Tool 'vivado' $arguments 'implementation_console.txt'
         $implementationPassed = $code -eq 0 -and
             [bool](Select-String -LiteralPath 'implementation_console.txt' -SimpleMatch 'EGO1 IMPLEMENTATION PASSED')
         if ($implementationPassed) { Write-Host 'Implementation PASS' }
