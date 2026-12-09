@@ -1,0 +1,39 @@
+source tb_a_compare_branch_full.tcl
+# set curr_wave [current_wave_config]
+# if { [string length $curr_wave] == 0 } {
+#   if { [llength [get_objects]] > 0} {
+#     add_wave /
+#     set_property needs_save false [current_wave_config]
+#   } else {
+#      send_msg_id Add_Wave-1 WARNING "No top level signals found. Simulator will start without a wave window. If you want to open a wave window go to 'File->New Waveform Configuration' or type 'create_wave_config' in the TCL console."
+#   }
+# }
+# run 1000ns
+PASS BLT_signed_diff pc=00001020 taken=1 target=0000102c
+INFO: [USF-XSim-96] XSim completed. Design snapshot 'tb_a_compare_branch_full_behav' loaded.
+INFO: [USF-XSim-97] XSim simulation ran for 1000ns
+launch_simulation: Time (s): cpu = 00:00:03 ; elapsed = 00:00:09 . Memory (MB): peak = 1150.363 ; gain = 0.000
+run all
+PASS BLT_reverse pc=00001030 taken=0 target=00000000
+PASS BLT_equal pc=0000103c taken=0 target=00000000
+PASS BGE_signed_diff pc=00001048 taken=0 target=00000000
+PASS BGE_reverse pc=00001054 taken=1 target=00001060
+PASS BGE_equal pc=00001064 taken=1 target=00001070
+PASS BLTU_signed_diff pc=00001074 taken=0 target=00000000
+PASS BLTU_reverse pc=00001080 taken=1 target=0000108c
+PASS BLTU_equal pc=00001090 taken=0 target=00000000
+PASS BGEU_signed_diff pc=0000109c taken=1 target=000010a8
+PASS BGEU_reverse pc=000010ac taken=0 target=00000000
+PASS BGEU_equal pc=000010b8 taken=1 target=000010c4
+PASS BLT_boundary pc=000010c8 taken=1 target=000010d4
+PASS BGE_boundary pc=000010d8 taken=1 target=000010e4
+PASS BLTU_boundary pc=000010e8 taken=1 target=000010f4
+PASS BGEU_boundary pc=000010f8 taken=1 target=00001104
+PASS BLT_loop_1 pc=00001114 taken=1 target=00001110
+PASS BLT_loop_2 pc=00001114 taken=1 target=00001110
+PASS BLT_loop_exit pc=00001114 taken=0 target=00000000
+PASS BGE_load_dependency pc=0000111c taken=1 target=00001128
+V09 SB RESULT WB=37/37 STORE=1/1 ERRORS=0
+COMPARE BRANCH FULL RESULT BR=20/20 BR_OK=20 REDIRECT=13/13 WB=37/37 STORE=1/1 DMEM_REQ=2/2 DMEM_RESP=2/2 DONE=1 FAULT=0 SB_ERRORS=0 OTHER_ERRORS=0 RAW_DIAG_CYCLES=4 LOAD_USE=0 MEM_STALL=21
+ALL TESTS PASSED (compare branch real FPGA CPU)
+$finish called at time : 6550 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_a/tb_a_compare_branch_full.v" Line 282

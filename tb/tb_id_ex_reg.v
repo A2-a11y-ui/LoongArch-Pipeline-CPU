@@ -13,7 +13,7 @@ module tb_id_ex_reg;
     reg [31:0] id_imm;
     reg [3:0] id_alu_op;
     reg id_alu_src_imm;
-    reg [2:0] id_branch_type;
+    reg [3:0] id_branch_type;
     reg [1:0] id_wb_sel;
     reg id_reg_write, id_mem_read, id_mem_write;
 
@@ -25,7 +25,7 @@ module tb_id_ex_reg;
     wire [31:0] ex_imm;
     wire [3:0] ex_alu_op;
     wire ex_alu_src_imm;
-    wire [2:0] ex_branch_type;
+    wire [3:0] ex_branch_type;
     wire [1:0] ex_wb_sel;
     wire ex_reg_write, ex_mem_read, ex_mem_write;
 
@@ -38,7 +38,7 @@ module tb_id_ex_reg;
     reg [31:0] eimm;
     reg [3:0] ealu_op;
     reg ealu_src_imm;
-    reg [2:0] ebranch_type;
+    reg [3:0] ebranch_type;
     reg [1:0] ewb_sel;
     reg ereg_write, emem_read, emem_write;
 
@@ -202,10 +202,10 @@ module tb_id_ex_reg;
         begin
             #2;
 
-            // Reference model priority:
-            // reset > flush > stall > capture
+            // V0.9 contract: valid uses reset > flush > stall > capture.
+            // Payload uses reset > stall > capture, independent of flush.
 
-            if (rst || flush) begin
+            if (rst) begin
                 {
                     ev, epc, epc4, einst,
                     ers1_addr, ers2_addr, erd_addr,
@@ -214,7 +214,7 @@ module tb_id_ex_reg;
                     eimm, ealu_op, ealu_src_imm,
                     ebranch_type, ewb_sel,
                     ereg_write, emem_read, emem_write
-                } = 223'd0;
+                } = 224'd0;
             end
 
             else if (!stall) begin
@@ -237,7 +237,9 @@ module tb_id_ex_reg;
                 };
             end
 
-            // stall=1: expected values remain unchanged.
+            // FLUSH invalidates the slot even if payload is stalled.
+            if (flush) ev = 1'b0;
+            // Payload remains unchanged only when stalled (without reset).
 
             clk = 1;
             #1;
@@ -369,15 +371,15 @@ module tb_id_ex_reg;
         drive(7);
         step("08 stall holds prior values");
 
-        // Case 09: Flush overrides stall
+        // Case 09: Flush overrides stall for valid; payload holds
         flush = 1;
         drive(8);
         step("09 flush wins over stall");
 
-        // Case 10: Stall keeps the bubble
+        // Case 10: Stall keeps the invalid slot and retained payload
         flush = 0;
         drive(9);
-        step("10 stall holds cleared bubble");
+        step("10 stall holds invalid slot and payload");
 
         // Case 11: Resume
         stall = 0;
@@ -403,11 +405,11 @@ module tb_id_ex_reg;
         drive(13);
         step("14 reset flush stall together");
 
-        // Case 15: Flush alone
+        // Case 15: Flush alone invalidates while payload captures
         rst = 0;
         stall = 0;
         drive(14);
-        step("15 flush alone clears fields");
+        step("15 flush invalidates and captures payload");
 
         // Case 16: Capture after flush
         flush = 0;
@@ -432,6 +434,11 @@ module tb_id_ex_reg;
         drive(19);
         step("20 final field capture");
 
+        // Case 21: Observe bit 3 of the expanded branch control.
+        drive(3);
+        id_branch_type = 4'd9;
+        step("21 BGEU four-bit branch field capture");
+
         $display("----------------------------------------");
 
         $display(
@@ -439,9 +446,9 @@ module tb_id_ex_reg;
             cases, checks, errors
         );
 
-        if (cases == 20 && checks == 380 && errors == 0)
+        if (cases == 21 && checks == 399 && errors == 0)
             $display(
-                "ALL TESTS PASSED (20 cases, 380 field checks)"
+                "ALL TESTS PASSED (21 cases, 399 field checks)"
             );
         else
             $display("TESTS FAILED");

@@ -25,7 +25,7 @@ module tb_branch_flush_control_v04;
     wire ex_rs1_used, ex_rs2_used;
     wire [3:0] ex_alu_op;
     wire ex_alu_src_imm;
-    wire [2:0] ex_branch_type;
+    wire [3:0] ex_branch_type;
     wire [1:0] ex_wb_sel;
     wire ex_reg_write, ex_mem_read, ex_mem_write;
     wire mem_valid, mem_mem_read, mem_mem_write, mem_reg_write;
@@ -61,7 +61,7 @@ module tb_branch_flush_control_v04;
         .id_rs1_data(32'd7), .id_rs2_data(32'd11),
         .id_rs1_used(1'b1), .id_rs2_used(1'b1),
         .id_imm(32'd0), .id_alu_op(4'd0), .id_alu_src_imm(1'b0),
-        .id_branch_type(3'd0), .id_wb_sel(2'd0),
+        .id_branch_type(4'd0), .id_wb_sel(2'd0),
         .id_reg_write(id_valid), .id_mem_read(1'b0), .id_mem_write(1'b0),
         .ex_valid(ex_valid), .ex_pc(ex_pc), .ex_pc_plus4(ex_pc_plus4),
         .ex_inst(ex_inst),

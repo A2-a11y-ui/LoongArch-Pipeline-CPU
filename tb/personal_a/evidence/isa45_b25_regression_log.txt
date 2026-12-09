@@ -1,0 +1,1782 @@
+PS D:\CPU_Project\LoongArch-Pipeline-CPU> git status --short --branch
+## feature/isa-compare-branches
+ M rtl/alu_branch/branch_unit.v
+ M rtl/common/branch_cpu_stage5.v
+ M rtl/common/cpu_defs.vh
+ M rtl/common/cpu_top.v
+ M rtl/common/cpu_top_arith_test.v
+ M rtl/common/cpu_top_candidate.v
+ M rtl/common/decoder.v
+ M rtl/common/id_ex_reg.v
+ M rtl_test_only/branch_resolve_v04.v
+ M rtl_test_only/ifetch_idex_integration_v09.v
+ M rtl_test_only/pipeline_cpu_core_v01.v
+ M rtl_test_only/pipeline_cpu_core_v02.v
+ M rtl_test_only/pipeline_cpu_core_v03.v
+ M rtl_test_only/pipeline_cpu_core_v04.v
+ M rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v
+ M rtl_test_only/pipeline_cpu_core_v08_mdu_datapath.v
+ M tb/personal_a/tb_a_sltui_decode.v
+ M tb/pipeline_cpu/tb_branch_decode_redirect_v04.v
+ M tb/pipeline_cpu/tb_branch_flush_control_v04.v
+ M tb/pipeline_cpu/tb_id_ex_reg_v09_timing_opt.v
+ M tb/pipeline_cpu/tb_load_use_control_v03.v
+ M tb/pipeline_cpu/tb_v09_decode_inventory.v
+ M tb/pipeline_cpu/tb_v09_idex_flush_sideeffects.v
+ M tb/tb_13_instructions.v
+ M tb/tb_branch_unit.v
+ M tb/tb_cpu27_arith9.v
+ M tb/tb_cpu27_branch_regression.v
+ M tb/tb_cpu27_unified.v
+ M tb/tb_cpu_arith_9_instructions.v
+ M tb/tb_cpu_arith_regression.v
+ M tb/tb_cpu_top_smoke.v
+ M tb/tb_decoder_arith_stage1.v
+ M tb/tb_decoder_arith_stage2.v
+ M tb/tb_decoder_arith_stage3.v
+ M tb/tb_id_ex_reg.v
+ M tb/tb_ifetch_idex_integration_v09.v
+?? tb/personal_a/README_compare_branch_full.md
+?? tb/personal_a/evidence/compare_branch_full_log.txt
+?? tb/personal_a/evidence/compare_branch_full_pass.png
+?? tb/personal_a/evidence/compare_branch_unit_274checks.png
+?? tb/personal_a/evidence/compare_branch_unit_log.txt
+?? tb/personal_a/evidence/results_a_compare_branch.csv
+?? tb/personal_a/golden_a_compare_branch.csv
+?? tb/personal_a/programs/a_compare_branch_full.mem
+?? tb/personal_a/programs/a_compare_branch_listing.csv
+?? tb/personal_a/results_a_compare_branch.csv
+?? tb/personal_a/tb_a_compare_branch_full.v
+?? tb/personal_a/tb_a_compare_branch_unit.v
+PS D:\CPU_Project\LoongArch-Pipeline-CPU> .\tb\personal_b\run_xsim.ps1 -Suite All -VivadoBin 'D:\Vivado\2019.1\bin'
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/pc_if_controller.v" into library work
+INFO: [VRFC 10-311] analyzing module pc_if_controller
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/pipeline_control_unit.v" into library work
+INFO: [VRFC 10-311] analyzing module pipeline_control_unit
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/if_id_reg.v" into library work
+INFO: [VRFC 10-311] analyzing module if_id_reg
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/id_ex_reg.v" into library work
+INFO: [VRFC 10-311] analyzing module id_ex_reg
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/ex_mem_reg.v" into library work
+INFO: [VRFC 10-311] analyzing module ex_mem_reg
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/mem_wb_reg.v" into library work
+INFO: [VRFC 10-311] analyzing module mem_wb_reg
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/decoder.v" into library work
+INFO: [VRFC 10-311] analyzing module decoder
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/load_store_decode_b25.v" into library work
+INFO: [VRFC 10-311] analyzing module load_store_decode_b25
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/regfile.v" into library work
+INFO: [VRFC 10-311] analyzing module regfile
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/forwarding_unit.v" into library work
+INFO: [VRFC 10-311] analyzing module forwarding_unit
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/common/load_use_hazard_unit.v" into library work
+INFO: [VRFC 10-311] analyzing module load_use_hazard_unit
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/memory_cache/imm_gen.v" into library work
+INFO: [VRFC 10-311] analyzing module imm_gen
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/memory_cache/dmem_latency.v" into library work
+INFO: [VRFC 10-311] analyzing module dmem_latency
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/memory_cache/dmem.v" into library work
+INFO: [VRFC 10-311] analyzing module dmem
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/memory_cache/icache_if_adapter.v" into library work
+INFO: [VRFC 10-311] analyzing module icache_if_adapter
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/memory_cache/icache_2way_latency.v" into library work
+INFO: [VRFC 10-311] analyzing module icache_2way_latency
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/memory_cache/imem_latency.v" into library work
+INFO: [VRFC 10-311] analyzing module imem_latency
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/alu_branch/alu.v" into library work
+INFO: [VRFC 10-311] analyzing module alu
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/alu_branch/mdu_iterative.v" into library work
+INFO: [VRFC 10-311] analyzing module mdu_iterative
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/branch_resolve_v04.v" into library work
+INFO: [VRFC 10-311] analyzing module branch_resolve_v04
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/mdu_decode_v08.v" into library work
+INFO: [VRFC 10-311] analyzing module mdu_decode_v08
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v03.v" into library work
+INFO: [VRFC 10-311] analyzing module pipeline_cpu_core_v03
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v" into library work
+INFO: [VRFC 10-311] analyzing module pipeline_cpu_core_v07_mem_datapath
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem.v" into library work
+INFO: [VRFC 10-311] analyzing module pipeline_cpu_core_v07_mem
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v08_mdu_datapath.v" into library work
+INFO: [VRFC 10-311] analyzing module pipeline_cpu_core_v08_mdu_datapath
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v08_mdu.v" into library work
+INFO: [VRFC 10-311] analyzing module pipeline_cpu_core_v08_mdu
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/fpga/imem_bram.v" into library work
+INFO: [VRFC 10-311] analyzing module imem_bram
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/fpga/pipeline_cpu_fpga.v" into library work
+INFO: [VRFC 10-311] analyzing module pipeline_cpu_fpga
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/v09_commit_scoreboard.v" into library work
+INFO: [VRFC 10-311] analyzing module v09_commit_scoreboard
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_width_unit.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_personal_b_width_unit
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_fpga.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_personal_b_fpga
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_stream.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_personal_b_stream
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/tb_dmem.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_dmem
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/memory/tb_dmem_latency.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_dmem_latency
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/tb_ex_mem_reg.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_ex_mem_reg
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_loadstore_independent_v03.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_loadstore_independent_v03
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_basic.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v07_mem_basic
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_stress.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v07_mem_stress
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_datapath_stress.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v07_mem_datapath_stress
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_reset_abort.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v07_mem_reset_abort
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_fault.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v07_mem_fault
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_mdu_iterative.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_mdu_iterative
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_legacy_v07_regression.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v08_legacy_v07_regression
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_basic.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v08_mdu_basic
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_stress.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v08_mdu_stress
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_datapath_loaduse_stress.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v08_mdu_datapath_loaduse_stress
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_store_wait_stress.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v08_mdu_store_wait_stress
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_reset_abort.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v08_mdu_reset_abort
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v09_fpga_smoke.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_pipeline_cpu_v09_fpga_smoke
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_v09_stage3_fpga_cpu.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_v09_stage3_fpga_cpu
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_v09_isa34_full.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_v09_isa34_full
+Running ldb_unit (tb_personal_b_width_unit)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_personal_b_width_unit -s ldb_unit -mt 2 -timescale 1ns/1ps -log ldb_unit.elab.log
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.load_store_decode_b25
+Compiling module work.dmem_latency(WRITE_LATENCY=4,WOR...
+Compiling module work.tb_personal_b_width_unit
+Built simulation snapshot ldb_unit
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/ldb_unit/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:03:11 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/ldb_unit/xsim_script.tcl
+# xsim {ldb_unit} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+B25 WIDTH UNIT CHECKS=118 ERRORS=0 REQ=13 RESP=12 STORE=1
+ALL TESTS PASSED (B25 width unit)
+$finish called at time : 726 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_width_unit.v" Line 278
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:03:16 2026...
+PASS ldb_unit
+Running ldb_fpga (tb_personal_b_fpga)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_personal_b_fpga -s ldb_fpga -mt 2 -timescale 1ns/1ps -log ldb_fpga.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/programs/ldb.mem -generic_top GOLDEN_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/programs/ldb.golden
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'id_raw_hazard' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_fpga.v:23]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_bram(INIT_FILE="D:/CPU_Proj...
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=8,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.pipeline_cpu_fpga(PROGRAM_WORDS=...
+Compiling module work.v09_commit_scoreboard(MAX_WB=256...
+Compiling module work.tb_personal_b_fpga(MEM_FILE="D:/...
+Built simulation snapshot ldb_fpga
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/ldb_fpga/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:03:19 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/ldb_fpga/xsim_script.tcl
+# xsim {ldb_fpga} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V09 SB RESULT WB=9/9 STORE=3/3 ERRORS=0
+B25 FPGA CHECKS=855 ERRORS=0 SB_ERRORS=0 EX=12/12 WB=9 STORE=3 REQ=6 RESP=6 FAULT=0 STICKY=0
+B25 FPGA CONTROL MDU=0/0 BRANCH=0 MEM_STALL=63 LOAD_USE=0 IF_HOLD=33 HIT=9 MISS=3
+ALL TESTS PASSED (B25 FPGA CPU)
+$finish called at time : 2580 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_fpga.v" Line 242
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:03:23 2026...
+PASS ldb_fpga
+Running width_unit (tb_personal_b_width_unit)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_personal_b_width_unit -s width_unit -mt 2 -timescale 1ns/1ps -log width_unit.elab.log -generic_top FULL_WIDTHS=1
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.load_store_decode_b25
+Compiling module work.dmem_latency(WRITE_LATENCY=4,WOR...
+Compiling module work.tb_personal_b_width_unit(FULL_WI...
+Built simulation snapshot width_unit
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/width_unit/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:03:25 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/width_unit/xsim_script.tcl
+# xsim {width_unit} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+B25 WIDTH UNIT CHECKS=353 ERRORS=0 REQ=33 RESP=30 STORE=8
+ALL TESTS PASSED (B25 width unit)
+$finish called at time : 2076 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_width_unit.v" Line 278
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:03:29 2026...
+PASS width_unit
+Running personal_b25 (tb_personal_b_fpga)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_personal_b_fpga -s personal_b25 -mt 2 -timescale 1ns/1ps -log personal_b25.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/programs/personal_b25.mem -generic_top PROGRAM_WORDS=97 -generic_top GOLDEN_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/programs/personal_b25.golden
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'id_raw_hazard' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_fpga.v:23]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_bram(INIT_FILE="D:/CPU_Proj...
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=8,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.pipeline_cpu_fpga(PROGRAM_WORDS=...
+Compiling module work.v09_commit_scoreboard(MAX_WB=256...
+Compiling module work.tb_personal_b_fpga(MEM_FILE="D:/...
+Built simulation snapshot personal_b25
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/personal_b25/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:03:32 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/personal_b25/xsim_script.tcl
+# xsim {personal_b25} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V09 SB RESULT WB=66/66 STORE=16/16 ERRORS=0
+B25 FPGA CHECKS=4864 ERRORS=0 SB_ERRORS=0 EX=95/95 WB=66 STORE=16 REQ=54 RESP=54 FAULT=10 STICKY=1
+B25 FPGA CONTROL MDU=8/8 BRANCH=2 MEM_STALL=546 LOAD_USE=0 IF_HOLD=635 HIT=71 MISS=25
+ALL TESTS PASSED (B25 FPGA CPU)
+$finish called at time : 13950 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_fpga.v" Line 242
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:03:36 2026...
+PASS personal_b25
+Running subword_stream (tb_personal_b_stream)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_personal_b_stream -s subword_stream -mt 2 -timescale 1ns/1ps -log subword_stream.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/programs/subword_stream.mem
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'branch_resolve_valid' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_stream.v:23]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=5,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.v09_commit_scoreboard
+Compiling module work.tb_personal_b_stream(MEM_FILE="D...
+Built simulation snapshot subword_stream
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/subword_stream/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:03:39 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/subword_stream/xsim_script.tcl
+# xsim {subword_stream} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+B25 ABORT pc=00001014 response_pending=0 req=2 resp=1 older_stores=1 RAM[0]=78a71f01
+B25 ABORT pc=00001018 response_pending=1 req=3 resp=2 older_stores=1 RAM[0]=78a71f01
+B25 ABORT pc=00001020 response_pending=0 req=5 resp=4 older_stores=2 RAM[0]=78a7a701
+V09 SB RESULT WB=13/13 STORE=6/6 ERRORS=0
+B25 STREAM CHECKS=739 ERRORS=0 SB_ERRORS=0 ABORT=3 WB=13 STORE=6 REQ=13 RESP=13 LOAD_USE=6 IF_HOLD=76 MDU=1/1
+ALL TESTS PASSED (B25 subword Load-use and Reset-Abort)
+$finish called at time : 2980 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_stream.v" Line 250
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:03:43 2026...
+PASS subword_stream
+Running dmem (tb_dmem)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_dmem -s dmem -mt 2 -timescale 1ns/1ps -log dmem.elab.log
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.dmem
+Compiling module work.tb_dmem
+Built simulation snapshot dmem
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/dmem/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:03:45 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/dmem/xsim_script.tcl
+# xsim {dmem} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+================================
+       DMEM TEST START
+================================
+[PASS] addr=00000004 data=12345678
+[PASS] addr=00000004 data=12345678
+[PASS] addr=00000008 data=aaaaaaaa
+[PASS] addr=0000000c data=55555555
+[PASS] addr=00000010 data=0f0f0f0f
+[PASS] addr=00000004 data=12345678
+[PASS] addr=00000004 data=12345678
+[PASS] addr=00000004 data=deadbeef
+[PASS] addr=00000000 data=0badf00d
+[PASS] addr=000003fc data=c001d00d
+[PASS] addr=00000004 data=deadbeef
+[PASS] addr=00000008 data=aaaaaaaa
+[PASS] addr=0000000c data=55555555
+[PASS] addr=00000010 data=0f0f0f0f
+================================
+Total errors: 0
+ALL TESTS PASSED
+================================
+$finish called at time : 102 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/tb_dmem.v" Line 143
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:03:49 2026...
+PASS dmem
+Running dmem_latency (tb_dmem_latency)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_dmem_latency -s dmem_latency -mt 2 -timescale 1ns/1ps -log dmem_latency.elab.log
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'req_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/tb/memory/tb_dmem_latency.v:37]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.dmem_latency(WRITE_LATENCY=4)
+Compiling module work.tb_dmem_latency
+Built simulation snapshot dmem_latency
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/dmem_latency/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:03:52 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/dmem_latency/xsim_script.tcl
+# xsim {dmem_latency} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+------------------------------------------------
+V0.7-MEM MULTI-CYCLE DATA MEMORY UNIT TEST
+READ_LATENCY = 3, WRITE_LATENCY = 4
+Total checks = 104
+Total errors = 0
+Accepted requests = 8
+Consumed responses = 6
+Reset-aborted requests = 2
+Store commit events = 1
+ALL TESTS PASSED
+------------------------------------------------
+$finish called at time : 551 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/memory/tb_dmem_latency.v" Line 356
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:03:56 2026...
+PASS dmem_latency
+Running ex_mem (tb_ex_mem_reg)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_ex_mem_reg -s ex_mem -mt 2 -timescale 1ns/1ps -log ex_mem.elab.log
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'ex_mem_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/tb/tb_ex_mem_reg.v:33]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.ex_mem_reg
+Compiling module work.tb_ex_mem_reg
+Built simulation snapshot ex_mem
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/ex_mem/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:03:58 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/ex_mem/xsim_script.tcl
+# xsim {ex_mem} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+PASS [1] 01 reset only
+PASS [2] 02 ALU result capture
+PASS [3] 03 LD.W address and controls
+PASS [4] 04 ST.W data and source
+PASS [5] 05 BL PC+4 and link register
+PASS [6] 06 JIRL PC+4 and destination
+PASS [7] 07 stall retains JIRL values
+PASS [8] 08 flush overrides stall
+PASS [9] 09 flush without stall
+PASS [10] 10 stall retains bubble
+PASS [11] 11 resume capture
+PASS [12] 12 reset overrides stall
+PASS [13] 13 reset with flush
+PASS [14] 14 reset flush stall together
+PASS [15] 15 load after reset
+PASS [16] 16 invalid instruction payload
+PASS [17] 17 PC+4 wraparound storage
+PASS [18] 18 hold wraparound values
+PASS [19] 19 flush cancels store control
+PASS [20] 20 final normal capture
+----------------------------------------
+Total cases = 20, field checks = 220, errors = 0
+ALL TESTS PASSED (20 cases, 220 field checks)
+$finish called at time : 100 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/tb_ex_mem_reg.v" Line 347
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:04:02 2026...
+PASS ex_mem
+Running loadstore_v03 (tb_pipeline_loadstore_independent_v03)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_loadstore_independent_v03 -s loadstore_v03 -mt 2 -timescale 1ns/1ps -log loadstore_v03.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/load_store_v03_independent.mem
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'ex_mem_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v03.v:185]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.if_id_reg
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.ex_mem_reg
+Compiling module work.dmem
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v03
+Compiling module work.tb_pipeline_loadstore_independen...
+Built simulation snapshot loadstore_v03
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/loadstore_v03/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:04:05 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/loadstore_v03/xsim_script.tcl
+# xsim {loadstore_v03} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+CPU V0.3 INDEPENDENT READY/VALID + LOAD/STORE REGRESSION
+Input words=60 expected WB=43 expected STORE=14
+RESULT: words=60 issued=60 WB=43/43 STORE=14/14 unsupported=2 stalls=14 errors=0
+COVERAGE: raw=50 stall_checks=14 store_data_stall=1 store_base_stall=1 store_fwd=12
+ALL TESTS PASSED (V0.3 independent full CPU)
+$finish called at time : 891 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_loadstore_independent_v03.v" Line 344
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:04:09 2026...
+PASS loadstore_v03
+Running v07_basic (tb_pipeline_cpu_v07_mem_basic)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v07_mem_basic -s v07_basic -mt 2 -timescale 1ns/1ps -log v07_basic.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/v07_mem_basic.mem
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'ex_mem_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v:266]
+WARNING: [VRFC 10-3645] port 'req_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v:304]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_latency(INIT_FILE="D:/CPU_P...
+Compiling module work.if_id_reg
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=4,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v07_mem_datapa...
+Compiling module work.pipeline_cpu_core_v07_mem(PROGRA...
+Compiling module work.tb_pipeline_cpu_v07_mem_basic
+Built simulation snapshot v07_basic
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v07_basic/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:04:11 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v07_basic/xsim_script.tcl
+# xsim {v07_basic} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.7 BASIC RESULT WB=10/10 STORE=3/3 BR=1 MEM_REQ=7 MEM_RESP=7 MEM_STALL_CYCLES=38 IF_RESP_HELD=28 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.7 multi-cycle DMEM basic CPU integration)
+$finish called at time : 2425 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_basic.v" Line 209
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:04:15 2026...
+PASS v07_basic
+Running v07_stress (tb_pipeline_cpu_v07_mem_stress)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v07_mem_stress -s v07_stress -mt 2 -timescale 1ns/1ps -log v07_stress.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/v07_mem_stress.mem
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'ex_mem_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v:266]
+WARNING: [VRFC 10-3645] port 'req_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v:304]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_latency(INIT_FILE="D:/CPU_P...
+Compiling module work.if_id_reg
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=32,WRI...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v07_mem_datapa...
+Compiling module work.pipeline_cpu_core_v07_mem(PROGRA...
+Compiling module work.tb_pipeline_cpu_v07_mem_stress
+Built simulation snapshot v07_stress
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v07_stress/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:04:18 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v07_stress/xsim_script.tcl
+# xsim {v07_stress} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.7 STRESS RESULT:
+WB=8/8 STORE=3/3 DMEM_REQ=6 DMEM_RESP=6
+BRANCH=1 BRANCH_RESPONSE_HELD_DURING_LOAD=33
+LOAD_USE_EVENTS_OBSERVED=0 LOAD_USE_HIGH_CYCLES=0 (see datapath test for natural hazard coverage)
+MEM_STALL_CYCLES=210 IF_RESP_HELD=168 IF_RESP_HELD_DURING_MEM=168
+CACHE_HITS=10 CACHE_MISSES=4 REFILL_WORDS=16 BACKING_TXNS=16
+UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.7 independent MEM stress regression)
+$finish called at time : 3565 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_stress.v" Line 342
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:04:22 2026...
+PASS v07_stress
+Running v07_datapath (tb_pipeline_cpu_v07_mem_datapath_stress)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v07_mem_datapath_stress -s v07_datapath -mt 2 -timescale 1ns/1ps -log v07_datapath.elab.log
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'ex_mem_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v:266]
+WARNING: [VRFC 10-3645] port 'req_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v:304]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.if_id_reg
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=24,WRI...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v07_mem_datapa...
+Compiling module work.tb_pipeline_cpu_v07_mem_datapath...
+Built simulation snapshot v07_datapath
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v07_datapath/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:04:25 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v07_datapath/xsim_script.tcl
+# xsim {v07_datapath} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+LOAD_USE_EVENT[1] @95000
+LOAD_USE_EVENT[2] @975000
+V0.7 DATAPATH STRESS RESULT:
+WB=8/8 STORE=3/3 DMEM_REQ=6 DMEM_RESP=6
+BRANCH=1 BRANCH_WAIT_CYCLES=25
+LOAD_USE_EVENTS=2 LOAD_USE_HIGH_CYCLES=60
+MEM_STALL_CYCLES=162 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.7 datapath-level stress regression)
+$finish called at time : 2235 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_datapath_stress.v" Line 279
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:04:29 2026...
+PASS v07_datapath
+Running v07_abort (tb_pipeline_cpu_v07_mem_reset_abort)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v07_mem_reset_abort -s v07_abort -mt 2 -timescale 1ns/1ps -log v07_abort.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/v07_mem_basic.mem
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'ex_mem_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v:266]
+WARNING: [VRFC 10-3645] port 'req_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v:304]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_latency(INIT_FILE="D:/CPU_P...
+Compiling module work.if_id_reg
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=9,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v07_mem_datapa...
+Compiling module work.pipeline_cpu_core_v07_mem(PROGRA...
+Compiling module work.tb_pipeline_cpu_v07_mem_reset_ab...
+Built simulation snapshot v07_abort
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v07_abort/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:04:32 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v07_abort/xsim_script.tcl
+# xsim {v07_abort} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+RESET-ABORT SCENARIO A: abort accepted Store before response
+PASS STORE_ABORT: pending Store canceled, RAM[1]=0
+RESET-ABORT SCENARIO B: commit Store, abort subsequent Load
+PASS LOAD_ABORT: Load canceled, RAM[1] retained committed 10
+RESET-ABORT SCENARIO C: full CPU restart and scoreboard
+V0.7 RESET-ABORT RESULT STORE_ABORT=1 LOAD_ABORT=1 RESTART=1 WB=10/10 STORE=3/3 BR=1 DMEM_REQ=7 DMEM_RESP=7 STALL=76 ERRORS=0
+ALL TESTS PASSED (V0.7 reset-abort CPU integration)
+$finish called at time : 3675 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_reset_abort.v" Line 343
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:04:35 2026...
+PASS v07_abort
+Running v07_fault (tb_pipeline_cpu_v07_mem_fault)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v07_mem_fault -s v07_fault -mt 2 -timescale 1ns/1ps -log v07_fault.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/v07_mem_fault_basic.mem
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'ex_mem_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v:266]
+WARNING: [VRFC 10-3645] port 'req_size' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/rtl_test_only/pipeline_cpu_core_v07_mem_datapath.v:304]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_latency(INIT_FILE="D:/CPU_P...
+Compiling module work.if_id_reg
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=6,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v07_mem_datapa...
+Compiling module work.pipeline_cpu_core_v07_mem(PROGRA...
+Compiling module work.tb_pipeline_cpu_v07_mem_fault
+Built simulation snapshot v07_fault
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v07_fault/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:04:38 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v07_fault/xsim_script.tcl
+# xsim {v07_fault} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+COVERAGE FAULT pc=0000100c addr=00000002 store=0
+COVERAGE FAULT pc=00001014 addr=00000040 store=0
+COVERAGE FAULT pc=00001018 addr=00000006 store=1
+COVERAGE FAULT pc=0000101c addr=00000040 store=1
+V0.7 MEM FAULT RESULT WB=10/10 STORE=2/2 FAULT=4/4 LOAD_ERROR=2 STORE_ERROR=2 REQ=8/8 RESP=8/8 BR=1 STALL=60 IF_RESP_HELD=38 ERRORS=0
+ALL TESTS PASSED (V0.7 multi-cycle DMEM error response CPU regression)
+$finish called at time : 2925 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_fault.v" Line 302
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:04:42 2026...
+PASS v07_fault
+Running v08_mdu (tb_mdu_iterative)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_mdu_iterative -s v08_mdu -mt 2 -timescale 1ns/1ps -log v08_mdu.elab.log
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.mdu_iterative
+Compiling module work.tb_mdu_iterative
+Built simulation snapshot v08_mdu
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v08_mdu/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:04:44 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v08_mdu/xsim_script.tcl
+# xsim {v08_mdu} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+==============================================
+V0.8 ITERATIVE MDU MODULE REGRESSION
+==============================================
+CASE 1: MUL.W positive
+PASS [1] @46000: operation enters busy state
+PASS [2] @366000: operation eventually asserts done
+PASS [3] @366000: operation has exact iterative latency
+PASS [4] @366000: done is valid and busy is low
+PASS [5] @366000: result matches expected value
+PASS [6] @366000: div_zero matches expected status
+PASS [7] @376000: result and status held under backpressure
+PASS [8] @386000: result and status held under backpressure
+PASS [9] @396000: result and status held under backpressure
+PASS [10] @406000: result handshake releases MDU
+CASE 2: MUL.W negative
+PASS [11] @416000: operation enters busy state
+PASS [12] @736000: operation eventually asserts done
+PASS [13] @736000: operation has exact iterative latency
+PASS [14] @736000: done is valid and busy is low
+PASS [15] @736000: result matches expected value
+PASS [16] @736000: div_zero matches expected status
+PASS [17] @746000: result and status held under backpressure
+PASS [18] @756000: result and status held under backpressure
+PASS [19] @766000: result and status held under backpressure
+PASS [20] @776000: result handshake releases MDU
+CASE 3: MUL.W low overflow
+PASS [21] @786000: operation enters busy state
+PASS [22] @1106000: operation eventually asserts done
+PASS [23] @1106000: operation has exact iterative latency
+PASS [24] @1106000: done is valid and busy is low
+PASS [25] @1106000: result matches expected value
+PASS [26] @1106000: div_zero matches expected status
+PASS [27] @1116000: result and status held under backpressure
+PASS [28] @1126000: result and status held under backpressure
+PASS [29] @1136000: result and status held under backpressure
+PASS [30] @1146000: result handshake releases MDU
+CASE 4: MULH.W negative
+PASS [31] @1156000: operation enters busy state
+PASS [32] @1476000: operation eventually asserts done
+PASS [33] @1476000: operation has exact iterative latency
+PASS [34] @1476000: done is valid and busy is low
+PASS [35] @1476000: result matches expected value
+PASS [36] @1476000: div_zero matches expected status
+PASS [37] @1486000: result and status held under backpressure
+PASS [38] @1496000: result and status held under backpressure
+PASS [39] @1506000: result and status held under backpressure
+PASS [40] @1516000: result handshake releases MDU
+CASE 5: MULH.W positive
+PASS [41] @1526000: operation enters busy state
+PASS [42] @1846000: operation eventually asserts done
+PASS [43] @1846000: operation has exact iterative latency
+PASS [44] @1846000: done is valid and busy is low
+PASS [45] @1846000: result matches expected value
+PASS [46] @1846000: div_zero matches expected status
+PASS [47] @1856000: result and status held under backpressure
+PASS [48] @1866000: result and status held under backpressure
+PASS [49] @1876000: result and status held under backpressure
+PASS [50] @1886000: result handshake releases MDU
+CASE 6: MULH.WU unsigned
+PASS [51] @1896000: operation enters busy state
+PASS [52] @2216000: operation eventually asserts done
+PASS [53] @2216000: operation has exact iterative latency
+PASS [54] @2216000: done is valid and busy is low
+PASS [55] @2216000: result matches expected value
+PASS [56] @2216000: div_zero matches expected status
+PASS [57] @2226000: result and status held under backpressure
+PASS [58] @2236000: result and status held under backpressure
+PASS [59] @2246000: result and status held under backpressure
+PASS [60] @2256000: result handshake releases MDU
+CASE 7: DIV.W negative dividend
+PASS [61] @2266000: operation enters busy state
+PASS [62] @2586000: operation eventually asserts done
+PASS [63] @2586000: operation has exact iterative latency
+PASS [64] @2586000: done is valid and busy is low
+PASS [65] @2586000: result matches expected value
+PASS [66] @2586000: div_zero matches expected status
+PASS [67] @2596000: result and status held under backpressure
+PASS [68] @2606000: result and status held under backpressure
+PASS [69] @2616000: result and status held under backpressure
+PASS [70] @2626000: result handshake releases MDU
+CASE 8: DIV.W negative divisor
+PASS [71] @2636000: operation enters busy state
+PASS [72] @2956000: operation eventually asserts done
+PASS [73] @2956000: operation has exact iterative latency
+PASS [74] @2956000: done is valid and busy is low
+PASS [75] @2956000: result matches expected value
+PASS [76] @2956000: div_zero matches expected status
+PASS [77] @2966000: result and status held under backpressure
+PASS [78] @2976000: result and status held under backpressure
+PASS [79] @2986000: result and status held under backpressure
+PASS [80] @2996000: result handshake releases MDU
+CASE 9: DIV.WU basic
+PASS [81] @3006000: operation enters busy state
+PASS [82] @3326000: operation eventually asserts done
+PASS [83] @3326000: operation has exact iterative latency
+PASS [84] @3326000: done is valid and busy is low
+PASS [85] @3326000: result matches expected value
+PASS [86] @3326000: div_zero matches expected status
+PASS [87] @3336000: result and status held under backpressure
+PASS [88] @3346000: result and status held under backpressure
+PASS [89] @3356000: result and status held under backpressure
+PASS [90] @3366000: result handshake releases MDU
+CASE 10: DIV.WU large
+PASS [91] @3376000: operation enters busy state
+PASS [92] @3696000: operation eventually asserts done
+PASS [93] @3696000: operation has exact iterative latency
+PASS [94] @3696000: done is valid and busy is low
+PASS [95] @3696000: result matches expected value
+PASS [96] @3696000: div_zero matches expected status
+PASS [97] @3706000: result and status held under backpressure
+PASS [98] @3716000: result and status held under backpressure
+PASS [99] @3726000: result and status held under backpressure
+PASS [100] @3736000: result handshake releases MDU
+CASE 11: MOD.W negative dividend
+PASS [101] @3746000: operation enters busy state
+PASS [102] @4066000: operation eventually asserts done
+PASS [103] @4066000: operation has exact iterative latency
+PASS [104] @4066000: done is valid and busy is low
+PASS [105] @4066000: result matches expected value
+PASS [106] @4066000: div_zero matches expected status
+PASS [107] @4076000: result and status held under backpressure
+PASS [108] @4086000: result and status held under backpressure
+PASS [109] @4096000: result and status held under backpressure
+PASS [110] @4106000: result handshake releases MDU
+CASE 12: MOD.W negative divisor
+PASS [111] @4116000: operation enters busy state
+PASS [112] @4436000: operation eventually asserts done
+PASS [113] @4436000: operation has exact iterative latency
+PASS [114] @4436000: done is valid and busy is low
+PASS [115] @4436000: result matches expected value
+PASS [116] @4436000: div_zero matches expected status
+PASS [117] @4446000: result and status held under backpressure
+PASS [118] @4456000: result and status held under backpressure
+PASS [119] @4466000: result and status held under backpressure
+PASS [120] @4476000: result handshake releases MDU
+CASE 13: MOD.WU basic
+PASS [121] @4486000: operation enters busy state
+PASS [122] @4806000: operation eventually asserts done
+PASS [123] @4806000: operation has exact iterative latency
+PASS [124] @4806000: done is valid and busy is low
+PASS [125] @4806000: result matches expected value
+PASS [126] @4806000: div_zero matches expected status
+PASS [127] @4816000: result and status held under backpressure
+PASS [128] @4826000: result and status held under backpressure
+PASS [129] @4836000: result and status held under backpressure
+PASS [130] @4846000: result handshake releases MDU
+CASE 14: DIV.W divide by zero
+PASS [131] @4856000: operation completes on acceptance edge
+PASS [132] @4856000: done is valid and busy is low
+PASS [133] @4856000: result matches expected value
+PASS [134] @4856000: div_zero matches expected status
+PASS [135] @4866000: result and status held under backpressure
+PASS [136] @4876000: result and status held under backpressure
+PASS [137] @4886000: result and status held under backpressure
+PASS [138] @4896000: result handshake releases MDU
+CASE 15: MOD.WU divide by zero
+PASS [139] @4906000: operation completes on acceptance edge
+PASS [140] @4906000: done is valid and busy is low
+PASS [141] @4906000: result matches expected value
+PASS [142] @4906000: div_zero matches expected status
+PASS [143] @4916000: result and status held under backpressure
+PASS [144] @4926000: result and status held under backpressure
+PASS [145] @4936000: result and status held under backpressure
+PASS [146] @4946000: result handshake releases MDU
+CASE 16: DIV.W signed overflow
+PASS [147] @4956000: operation enters busy state
+PASS [148] @5276000: operation eventually asserts done
+PASS [149] @5276000: operation has exact iterative latency
+PASS [150] @5276000: done is valid and busy is low
+PASS [151] @5276000: result matches expected value
+PASS [152] @5276000: div_zero matches expected status
+PASS [153] @5286000: result and status held under backpressure
+PASS [154] @5296000: result and status held under backpressure
+PASS [155] @5306000: result and status held under backpressure
+PASS [156] @5316000: result handshake releases MDU
+CASE 17: MOD.W signed overflow
+PASS [157] @5326000: operation enters busy state
+PASS [158] @5646000: operation eventually asserts done
+PASS [159] @5646000: operation has exact iterative latency
+PASS [160] @5646000: done is valid and busy is low
+PASS [161] @5646000: result matches expected value
+PASS [162] @5646000: div_zero matches expected status
+PASS [163] @5656000: result and status held under backpressure
+PASS [164] @5666000: result and status held under backpressure
+PASS [165] @5676000: result and status held under backpressure
+PASS [166] @5686000: result handshake releases MDU
+CASE 18: DIV.W zero dividend
+PASS [167] @5696000: operation enters busy state
+PASS [168] @6016000: operation eventually asserts done
+PASS [169] @6016000: operation has exact iterative latency
+PASS [170] @6016000: done is valid and busy is low
+PASS [171] @6016000: result matches expected value
+PASS [172] @6016000: div_zero matches expected status
+PASS [173] @6026000: result and status held under backpressure
+PASS [174] @6036000: result and status held under backpressure
+PASS [175] @6046000: result and status held under backpressure
+PASS [176] @6056000: result handshake releases MDU
+CASE 19: DIV.WU divisor larger
+PASS [177] @6066000: operation enters busy state
+PASS [178] @6386000: operation eventually asserts done
+PASS [179] @6386000: operation has exact iterative latency
+PASS [180] @6386000: done is valid and busy is low
+PASS [181] @6386000: result matches expected value
+PASS [182] @6386000: div_zero matches expected status
+PASS [183] @6396000: result and status held under backpressure
+PASS [184] @6406000: result and status held under backpressure
+PASS [185] @6416000: result and status held under backpressure
+PASS [186] @6426000: result handshake releases MDU
+CASE 20: MOD.WU divisor larger
+PASS [187] @6436000: operation enters busy state
+PASS [188] @6756000: operation eventually asserts done
+PASS [189] @6756000: operation has exact iterative latency
+PASS [190] @6756000: done is valid and busy is low
+PASS [191] @6756000: result matches expected value
+PASS [192] @6756000: div_zero matches expected status
+PASS [193] @6766000: result and status held under backpressure
+PASS [194] @6776000: result and status held under backpressure
+PASS [195] @6786000: result and status held under backpressure
+PASS [196] @6796000: result handshake releases MDU
+CASE 21: Reserved op
+PASS [197] @6806000: operation completes on acceptance edge
+PASS [198] @6806000: done is valid and busy is low
+PASS [199] @6806000: result matches expected value
+PASS [200] @6806000: div_zero matches expected status
+PASS [201] @6816000: result and status held under backpressure
+PASS [202] @6826000: result and status held under backpressure
+PASS [203] @6836000: result and status held under backpressure
+PASS [204] @6846000: result handshake releases MDU
+PASS [205] @6856000: busy-start test launches first request
+PASS [206] @6866000: start while busy is ignored; original operation continues
+PASS [207] @6876000: start while busy is ignored; original operation continues
+PASS [208] @6886000: start while busy is ignored; original operation continues
+PASS [209] @6896000: start while busy is ignored; original operation continues
+PASS [210] @6906000: start while busy is ignored; original operation continues
+PASS [211] @7176000: ignored busy starts do not corrupt original MUL result
+PASS [212] @7186000: busy-start test result is consumed
+PASS [213] @7196000: reset-abort test starts a DIV
+PASS [214] @7256000: DIV remains active before reset
+PASS [215] @7266000: synchronous reset cancels active MDU operation
+PASS [216] @7286000: divide-by-zero creates a pending completed result
+PASS [217] @7296000: reset discards a completed but unconsumed result
+CASE 22: post-reset MUL.W
+PASS [218] @7316000: operation enters busy state
+PASS [219] @7636000: operation eventually asserts done
+PASS [220] @7636000: operation has exact iterative latency
+PASS [221] @7636000: done is valid and busy is low
+PASS [222] @7636000: result matches expected value
+PASS [223] @7636000: div_zero matches expected status
+PASS [224] @7646000: result and status held under backpressure
+PASS [225] @7656000: result and status held under backpressure
+PASS [226] @7666000: result and status held under backpressure
+PASS [227] @7676000: result handshake releases MDU
+----------------------------------------------
+MDU CASES=22 CHECKS=227 ERRORS=0
+ALL TESTS PASSED (V0.8 iterative MDU module)
+$finish called at time : 7676 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_mdu_iterative.v" Line 308
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:04:48 2026...
+PASS v08_mdu
+Running v08_legacy (tb_pipeline_cpu_v08_legacy_v07_regression)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v08_legacy_v07_regression -s v08_legacy -mt 2 -timescale 1ns/1ps -log v08_legacy.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/v07_mem_basic.mem
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'mdu_start_fire' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_legacy_v07_regression.v:27]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_latency(INIT_FILE="D:/CPU_P...
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=4,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.pipeline_cpu_core_v08_mdu(PROGRA...
+Compiling module work.tb_pipeline_cpu_v08_legacy_v07_r...
+Built simulation snapshot v08_legacy
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v08_legacy/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:04:51 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v08_legacy/xsim_script.tcl
+# xsim {v08_legacy} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.7 BASIC RESULT WB=10/10 STORE=3/3 BR=1 MEM_REQ=7 MEM_RESP=7 MEM_STALL_CYCLES=38 IF_RESP_HELD=28 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.7 multi-cycle DMEM basic CPU integration)
+$finish called at time : 2425 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_legacy_v07_regression.v" Line 209
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:04:55 2026...
+PASS v08_legacy
+Running v08_basic (tb_pipeline_cpu_v08_mdu_basic)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v08_mdu_basic -s v08_basic -mt 2 -timescale 1ns/1ps -log v08_basic.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/v08_mdu_basic.mem
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_latency(INIT_FILE="D:/CPU_P...
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=8,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.pipeline_cpu_core_v08_mdu(PROGRA...
+Compiling module work.tb_pipeline_cpu_v08_mdu_basic
+Built simulation snapshot v08_basic
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v08_basic/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:04:58 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v08_basic/xsim_script.tcl
+# xsim {v08_basic} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.8 MDU BASIC RESULT WB=23/23 STORE=2/2 MDU_START=15 MDU_DONE=15 BR=1 DMEM_REQ=4 RESP=4 MDU_BUSY_CYCLES=480 MEM_STALL_CYCLES=42 IF_HELD=441 ERRORS=0
+ALL TESTS PASSED (V0.8 MDU + DMEM + I-Cache CPU basic regression)
+$finish called at time : 7765 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_basic.v" Line 240
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:05:02 2026...
+PASS v08_basic
+Running v08_stress (tb_pipeline_cpu_v08_mdu_stress)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v08_mdu_stress -s v08_stress -mt 2 -timescale 1ns/1ps -log v08_stress.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/v08_mdu_stress.mem
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_latency(INIT_FILE="D:/CPU_P...
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=8,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.pipeline_cpu_core_v08_mdu(PROGRA...
+Compiling module work.tb_pipeline_cpu_v08_mdu_stress
+Built simulation snapshot v08_stress
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v08_stress/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:05:05 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v08_stress/xsim_script.tcl
+# xsim {v08_stress} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+PASS: MDU Done/result held for four cycles and released for one transfer
+LOAD_USE_DEBUG: stall_cycles=0 episodes=0 raw_hazard_cycles=16
+LOAD_USE_NOTE: full I-Cache integration path observed 0 stall cycles / 0 episodes; see datapath-level test for forced back-to-back coverage
+STORE_MDU_WAIT_NOTE: full serialized I-Cache path observed 0 EX-wait cycles; directed direct-datapath test checks forced Store/MDU overlap
+V0.8 MDU STRESS RESULT WB=31/31 STORE=7/7 MDU_START=13 DONE=13 RESULT=13 DMEM_REQ=14 RESP=14 BRANCH=1 LOAD_USE=0 MDU_WAIT_MEM=0 MDU_BUSY=416 MDU_DONE_HOLD=4 IF_HOLD=486 IF_HOLD_DURING_MDU=374 MEM_STALL=151 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.8 integrated MDU stress regression)
+$finish called at time : 9225 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_stress.v" Line 552
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:05:09 2026...
+PASS v08_stress
+Running v08_loaduse (tb_pipeline_cpu_v08_mdu_datapath_loaduse_stress)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v08_mdu_datapath_loaduse_stress -s v08_loaduse -mt 2 -timescale 1ns/1ps -log v08_loaduse.elab.log
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=8,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.tb_pipeline_cpu_v08_mdu_datapath...
+Built simulation snapshot v08_loaduse
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v08_loaduse/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:05:12 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v08_loaduse/xsim_script.tcl
+# xsim {v08_loaduse} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+LOAD_USE_BUBBLE[1] @195000 ID_PC=00001010 ID_INST=001c0864 EX_PC=0000100c EX_INST=28800023 EX_RD=3
+LOAD_USE_BUBBLE[2] @645000 ID_PC=00001018 ID_INST=002008a6 EX_PC=00001014 EX_INST=28800025 EX_RD=5
+LOAD_USE_BUBBLE[3] @1095000 ID_PC=00001020 ID_INST=028004e8 EX_PC=0000101c EX_INST=28800027 EX_RD=7
+LOAD_USE_BUBBLE[4] @1215000 ID_PC=00001028 ID_INST=0010092a EX_PC=00001024 EX_INST=28800029 EX_RD=9
+V0.8 DATAPATH LOAD-USE STRESS RESULT:
+WB=10/10 STORE=5/5 DMEM_REQ=9 DMEM_RESP=9
+MDU_START=2 MDU_DONE=2 MDU_RESULT=2
+LOAD_USE_BUBBLE_EPISODES=4 LOAD_USE_BUBBLE_CYCLES=4 RAW_HAZARD_HIGH_CYCLES=14
+MEM_STALL_CYCLES=86 MDU_BUSY_CYCLES=64 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.8 datapath-level Load-use stress)
+$finish called at time : 1965 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_datapath_loaduse_stress.v" Line 357
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:05:16 2026...
+PASS v08_loaduse
+Running v08_store_wait (tb_pipeline_cpu_v08_mdu_store_wait_stress)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v08_mdu_store_wait_stress -s v08_store_wait -mt 2 -timescale 1ns/1ps -log v08_store_wait.elab.log
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=8,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.tb_pipeline_cpu_v08_mdu_store_wa...
+Built simulation snapshot v08_store_wait
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v08_store_wait/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:05:18 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v08_store_wait/xsim_script.tcl
+# xsim {v08_store_wait} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.8 STORE/MDU WAIT RESULT:
+WB=4/4 STORE=1/1 DMEM_REQ=1 DMEM_RESP=1
+MDU_START=1 MDU_DONE=1 MDU_RESULT=1
+STORE_MDU_WAIT_CYCLES=13 MEM_STALL_CYCLES=13 MDU_BUSY_CYCLES=32 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.8 directed Store->MDU wait regression)
+$finish called at time : 695 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_store_wait_stress.v" Line 274
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:05:22 2026...
+PASS v08_store_wait
+Running v08_abort (tb_pipeline_cpu_v08_mdu_reset_abort)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v08_mdu_reset_abort -s v08_abort -mt 2 -timescale 1ns/1ps -log v08_abort.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/v08_mdu_reset_abort.mem
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_latency(INIT_FILE="D:/CPU_P...
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=8,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.pipeline_cpu_core_v08_mdu(PROGRA...
+Compiling module work.tb_pipeline_cpu_v08_mdu_reset_ab...
+Built simulation snapshot v08_abort
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v08_abort/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:05:25 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v08_abort/xsim_script.tcl
+# xsim {v08_abort} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+SCENARIO A: reset during active MUL.W at PC 0x100c
+PASS: active MUL.W canceled; no pending result survived reset
+SCENARIO B: reset during active DIV.W at PC 0x1014
+PASS: active DIV.W canceled; no pending quotient survived reset
+SCENARIO C: reset while MUL.W Done is pending under injected MEM backpressure
+PASS: completed MUL.W result canceled before result_ready handshake
+SCENARIO D: full restart with ordered WB/Store/MDU scoreboards
+V0.8 MDU RESET-ABORT RESULT ACTIVE_MUL_ABORT=1 ACTIVE_DIV_ABORT=1 PENDING_DONE_ABORT=1 WB=7/7 STORE=1/1 MDU_START=2 MDU_RESULT=2 DMEM_REQ=3 DMEM_RESP=3 MDU_BUSY_CYCLES=64 MEM_STALL_CYCLES=30 IF_RESP_HELD=64 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.8 MDU reset-abort CPU integration)
+$finish called at time : 4495 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_reset_abort.v" Line 420
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:05:29 2026...
+PASS v08_abort
+Running v09_smoke (tb_pipeline_cpu_v09_fpga_smoke)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_pipeline_cpu_v09_fpga_smoke -s v09_smoke -mt 2 -timescale 1ns/1ps -log v09_smoke.elab.log -generic_top IMEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/rtl/fpga/fpga_demo.mem
+Using 2 slave threads.
+Starting static elaboration
+WARNING: [VRFC 10-3645] port 'branch_resolve_valid' remains unconnected for this instance [D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v09_fpga_smoke.v:46]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_bram(INIT_FILE="D:/CPU_Proj...
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=8,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.pipeline_cpu_fpga(IMEM_FILE="D:/...
+Compiling module work.tb_pipeline_cpu_v09_fpga_smoke(I...
+Built simulation snapshot v09_smoke
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v09_smoke/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:05:32 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v09_smoke/xsim_script.tcl
+# xsim {v09_smoke} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.9 FPGA SMOKE RESULT WB=23/23 STORE=2/2 BR=1 MDU=15/15 DMEM=4/4 CACHE_HIT=20 CACHE_MISS=8 IF_HOLD=465 ERRORS=0
+ALL TESTS PASSED (V0.9 FPGA wrapper + BRAM I-Mem + I-Cache + V0.8 CPU)
+$finish called at time : 7865 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v09_fpga_smoke.v" Line 278
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:05:36 2026...
+PASS v09_smoke
+Running v09_stage3 (tb_v09_stage3_fpga_cpu)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_v09_stage3_fpga_cpu -s v09_stage3 -mt 2 -timescale 1ns/1ps -log v09_stage3.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/v09_stage3_hazard_mdu.mem
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_bram(INIT_FILE="D:/CPU_Proj...
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=8,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.pipeline_cpu_fpga(PROGRAM_WORDS=...
+Compiling module work.v09_commit_scoreboard(MAX_WB=64,...
+Compiling module work.tb_v09_stage3_fpga_cpu
+Built simulation snapshot v09_stage3
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v09_stage3/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:05:39 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v09_stage3/xsim_script.tcl
+# xsim {v09_stage3} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V09 SB RESULT WB=29/29 STORE=3/3 ERRORS=0
+V09 STAGE3 FPGA RESULT WB=29/29 STORE=3/3 BR=4 REDIRECT=2 MDU=14/14 DMEM=6/6 CACHE_HIT=28 CACHE_MISS=10 IF_HOLD=405 PROGRAM_DONE=1 FAULT=0 OTHER_ERRORS=0 SB_ERRORS=0
+ALL TESTS PASSED (V0.9 Stage3 program on pipeline_cpu_fpga wrapper)
+$finish called at time : 8660 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_v09_stage3_fpga_cpu.v" Line 185
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:05:43 2026...
+PASS v09_stage3
+Running v09_isa34 (tb_v09_isa34_full)
+Vivado Simulator 2019.1
+Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
+Running: D:/Vivado/2019.1/bin/unwrapped/win64.o/xelab.exe tb_v09_isa34_full -s v09_isa34 -mt 2 -timescale 1ns/1ps -log v09_isa34.elab.log -generic_top MEM_FILE=D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/programs/v09_isa34_full.mem
+Using 2 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.pc_if_controller(RESET_PC=32'b01...
+Compiling module work.pipeline_control_unit
+Compiling module work.icache_2way_latency
+Compiling module work.icache_if_adapter
+Compiling module work.imem_bram(INIT_FILE="D:/CPU_Proj...
+Compiling module work.if_id_reg
+Compiling module work.mdu_decode_v08
+Compiling module work.load_store_decode_b25
+Compiling module work.decoder
+Compiling module work.imm_gen
+Compiling module work.regfile
+Compiling module work.load_use_hazard_unit
+Compiling module work.id_ex_reg
+Compiling module work.forwarding_unit
+Compiling module work.alu
+Compiling module work.mdu_iterative
+Compiling module work.branch_resolve_v04
+Compiling module work.ex_mem_reg
+Compiling module work.dmem_latency(READ_LATENCY=8,WRIT...
+Compiling module work.mem_wb_reg
+Compiling module work.pipeline_cpu_core_v08_mdu_datapa...
+Compiling module work.pipeline_cpu_fpga(PROGRAM_WORDS=...
+Compiling module work.v09_commit_scoreboard(MAX_STORE=...
+Compiling module work.tb_v09_isa34_full
+Built simulation snapshot v09_isa34
+
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source D:/CPU_Project/LoongArch-Pipeline-CPU/build/personal_b/xsim/809d5bc958/xsim.dir/v09_isa34/webtalk/xsim_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Wed Dec  9 15:05:46 2026...
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/v09_isa34/xsim_script.tcl
+# xsim {v09_isa34} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V09 SB RESULT WB=48/48 STORE=3/3 ERRORS=0
+INFO ISA34 LOAD_USE=0: no natural load-use interlock occurred; verify load-use with a separate directed hazard regression
+--------------------------------------------------------
+V09 ISA34 RESULT TYPES=34/34 WB=48/48 STORE=3/3 BR=7/7 REDIRECT=5 MDU=7/7 DMEM=7/7 LOAD_USE=0 CACHE_HIT=45 CACHE_MISS=16 OTHER_ERRORS=0 SB_ERRORS=0
+ALL TESTS PASSED (V0.9 FPGA CPU ISA34 instruction regression; load-use directed coverage separate)
+$finish called at time : 8300 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_v09_isa34_full.v" Line 347
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 15:05:50 2026...
+PASS v09_isa34
+Evidence: D:\CPU_Project\LoongArch-Pipeline-CPU\build\personal_b\xsim\809d5bc958\logs
+Build: D:\CPU_Project\LoongArch-Pipeline-CPU\build\personal_b\xsim\809d5bc958
+PS D:\CPU_Project\LoongArch-Pipeline-CPU>

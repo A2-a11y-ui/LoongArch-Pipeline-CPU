@@ -75,7 +75,8 @@ module pipeline_cpu_core_v07_mem_datapath #(
     wire [4:0] d_rs1_addr, d_rs2_addr, d_rd_addr;
     wire d_rs1_used, d_rs2_used;
     wire [3:0] d_alu_op;
-    wire [2:0] d_imm_sel, d_branch_type;
+    wire [2:0] d_imm_sel;
+    wire [3:0] d_branch_type;
     wire d_alu_src_imm, d_reg_write, d_mem_read, d_mem_write;
     wire d_valid, d_wb_sel_mem;
     wire [1:0] d_wb_sel;
@@ -116,9 +117,9 @@ module pipeline_cpu_core_v07_mem_datapath #(
 
     // Arithmetic, LD.W/ST.W and the five decoded branch types are supported.
     wire supported_instruction = d_valid &&
-          ((d_branch_type != 3'd0 && d_branch_type <= 3'd5 &&
+          ((d_branch_type != 4'd0 && d_branch_type <= 4'd5 &&
              !d_mem_read && !d_mem_write) ||
-           (d_branch_type == 3'd0 &&
+           (d_branch_type == 4'd0 &&
            ((d_mem_read && !d_mem_write && d_reg_write && d_wb_sel==2'b01) ||
             (d_mem_write && !d_mem_read && !d_reg_write) ||
             (!d_mem_read && !d_mem_write && d_reg_write && d_wb_sel==2'b00))));
@@ -133,7 +134,7 @@ module pipeline_cpu_core_v07_mem_datapath #(
     wire [31:0] ex_pc, ex_pc_plus4, ex_inst, ex_rs1_data, ex_rs2_data, ex_imm;
     wire [4:0] ex_rs1_addr, ex_rs2_addr, ex_rd_addr;
     wire [3:0] ex_alu_op;
-    wire [2:0] ex_branch_type;
+    wire [3:0] ex_branch_type;
     wire [1:0] ex_wb_sel;
 
     // RAW against a load in EX: the younger ID instruction must wait one

@@ -13,7 +13,7 @@ module cpu_top_arith_test #(
     output wire [31:0] inst,
     output wire        fetch_addr_valid,
     output wire        instr_valid,
-    output wire [2:0]  dbg_branch_type,
+    output wire [3:0]  dbg_branch_type,
     output wire [31:0] dbg_branch_imm,
     output wire        dbg_redirect,
     output wire [31:0] dbg_target_pc,
@@ -29,7 +29,8 @@ module cpu_top_arith_test #(
     wire [4:0] rs1_addr, rs2_addr, waddr;
     wire rs1_used, rs2_used;
     wire [3:0] alu_op;
-    wire [2:0] selected_imm_sel, branch_type;
+    wire [2:0] selected_imm_sel;
+    wire [3:0] branch_type;
     wire [1:0] wb_sel;
     wire alu_src_imm, reg_write, mem_read, mem_write, base_valid;
     wire wb_sel_mem;
@@ -76,7 +77,7 @@ module cpu_top_arith_test #(
     );
 
     branch_unit u_branch_unit (
-        .branch_type(fetch_addr_valid && base_valid ? branch_type : 3'd0),
+        .branch_type(fetch_addr_valid && base_valid ? branch_type : 4'd0),
         .pc(pc), .rs1_data(rs1_data), .rs2_data(rs2_data),
         .branch_imm(imm),
         .redirect(branch_redirect), .target_pc(branch_target_pc)
@@ -100,8 +101,8 @@ module cpu_top_arith_test #(
     assign wb_data = (wb_sel == 2'b10) ? (pc + 32'd4) :
                      (wb_sel == 2'b01) ? mem_rdata : alu_result;
 
-    assign dbg_branch_type = fetch_addr_valid && base_valid ? branch_type : 3'd0;
-    assign dbg_branch_imm = (branch_type != 3'd0) ? imm : 32'd0;
+    assign dbg_branch_type = fetch_addr_valid && base_valid ? branch_type : 4'd0;
+    assign dbg_branch_imm = (branch_type != 4'd0) ? imm : 32'd0;
     assign dbg_redirect = branch_redirect;
     assign dbg_target_pc = branch_target_pc;
     assign dbg_next_pc = next_pc;

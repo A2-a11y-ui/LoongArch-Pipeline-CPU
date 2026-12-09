@@ -15,7 +15,8 @@ module tb_load_use_control_v03;
     wire rs1_used, rs2_used, alu_src_imm, reg_write, mem_read, mem_write;
     wire dec_valid, wb_sel_mem;
     wire [3:0] alu_op;
-    wire [2:0] imm_sel, branch_type;
+    wire [2:0] imm_sel;
+    wire [3:0] branch_type;
     wire [1:0] wb_sel;
     wire [31:0] imm;
     wire ex_valid, ex_mem_read;
@@ -137,9 +138,10 @@ module tb_load_use_control_v03;
         step("load in EX dependent ADD in ID",1,32'h1004,1,5'd5,1,1,1,0,1,1);
 
         // New fetch is PRESENT but must not replace stalled IF/ID entry.
+        // V0.9 bubble clears EX valid, but captures the held ADD payload.
         drive_if(1,32'h1008,inst_i(32'h02800000,5'd7,5'd0,12'd3));
         @(posedge clk); #1;
-        step("one bubble inserted and IFID held",1,32'h1004,0,5'd0,0,0,0,0,0,0);
+        step("one bubble inserted and IFID held",1,32'h1004,0,5'd6,0,0,0,0,0,0);
 
         // In a full CPU the LD.W continues into EX/MEM at the previous edge;
         // the front end must retry the held fetch as IF/ID can advance now.
@@ -165,18 +167,21 @@ module tb_load_use_control_v03;
         #1;
         step("redirect beats load-use",1,32'h2004,1,5'd9,1,1,0,1,1,0);
         @(posedge clk); #1;
-        step("redirect flush completed",0,32'd0,0,5'd0,0,0,0,1,1,0);
+        step("redirect flush completed",0,32'd0,0,5'd10,0,0,0,1,1,0);
         @(negedge clk); branch_redirect=0;
         #1;
-        step("redirect released",0,32'd0,0,5'd0,0,0,0,0,0,0);
+        step("redirect released",0,32'd0,0,5'd10,0,0,0,0,0,0);
         rst=1;
         #1;
-        step("reset priority",0,32'd0,0,5'd0,0,0,0,1,1,1);
+        // Reset is synchronous: before the edge, payload still holds.
+        step("reset priority before edge",0,32'd0,0,5'd10,0,0,0,1,1,1);
+        @(posedge clk); #1;
+        step("reset clears payload at edge",0,32'd0,0,5'd0,0,0,0,1,1,1);
 
         $display("----------------------------------------");
         $display("V0.3 LOAD-USE CONTROL AND REGISTER TEST");
         $display("phases=%0d checks=%0d errors=%0d",phases,checks,errors);
-        if (phases==13 && checks==130 && errors==0)
+        if (phases==14 && checks==140 && errors==0)
             $display("ALL TESTS PASSED");
         else
             $display("TESTS FAILED");

@@ -6,7 +6,8 @@ module tb_v09_decode_inventory;
     wire [4:0] rs1_addr,rs2_addr,rd_addr;
     wire rs1_used,rs2_used,alu_src_imm,reg_write,mem_read,mem_write,wb_sel_mem,valid;
     wire [3:0] alu_op;
-    wire [2:0] imm_sel,branch_type;
+    wire [2:0] imm_sel;
+    wire [3:0] branch_type;
     wire [1:0] wb_sel;
     wire is_mdu;
     wire [2:0] mdu_op;
@@ -33,7 +34,7 @@ module tb_v09_decode_inventory;
     task check_base;
         input [8*24-1:0] tag; input [31:0] codeword;
         input [4:0] e_s1,e_s2,e_rd; input e_u1,e_u2,e_wr,e_mr,e_mw;
-        input [3:0] e_alu; input [2:0] e_imm,e_br; input e_alsrc; input [1:0] e_wb;
+        input [3:0] e_alu; input [2:0] e_imm; input [3:0] e_br; input e_alsrc; input [1:0] e_wb;
         begin
             inst=codeword; #1; cases=cases+1;
             eq32("valid",valid,1); eq32("is_mdu",is_mdu,0);
@@ -70,7 +71,7 @@ module tb_v09_decode_inventory;
     task check_b_target;
         input [8*24-1:0] tag;
         input [31:0] codeword;
-        input [2:0] e_br;
+        input [3:0] e_br;
         input [31:0] e_offset;
         input [31:0] e_target;
         begin

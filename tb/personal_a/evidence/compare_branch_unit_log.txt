@@ -1,0 +1,40 @@
+source tb_a_compare_branch_unit.tcl
+# set curr_wave [current_wave_config]
+# if { [string length $curr_wave] == 0 } {
+#   if { [llength [get_objects]] > 0} {
+#     add_wave /
+#     set_property needs_save false [current_wave_config]
+#   } else {
+#      send_msg_id Add_Wave-1 WARNING "No top level signals found. Simulator will start without a wave window. If you want to open a wave window go to 'File->New Waveform Configuration' or type 'create_wave_config' in the TCL console."
+#   }
+# }
+# run 1000ns
+PASS BLT signed difference inst=60000c6b a=fffffe9c b=00000071 taken=1 target=0000100c
+PASS BLT reverse inst=60000c6b a=00000071 b=fffffe9c taken=0 target=00000000
+PASS BLT equal inst=60000c6b a=00000164 b=00000164 taken=0 target=00000000
+PASS BLT min backward inst=63fff46b a=80000000 b=7fffffff taken=1 target=00000ff4
+PASS BGE signed difference inst=64000c6b a=fffffe9c b=00000071 taken=0 target=00000000
+PASS BGE reverse inst=64000c6b a=00000071 b=fffffe9c taken=1 target=0000100c
+PASS BGE equal inst=64000c6b a=00000164 b=00000164 taken=1 target=0000100c
+PASS BGE max backward inst=67fff46b a=7fffffff b=80000000 taken=1 target=00000ff4
+PASS BLTU unsigned difference inst=68000c6b a=fffffe9c b=00000071 taken=0 target=00000000
+PASS BLTU reverse inst=68000c6b a=00000071 b=fffffe9c taken=1 target=0000100c
+PASS BLTU equal inst=68000c6b a=00000164 b=00000164 taken=0 target=00000000
+PASS BLTU high bit backward inst=6bfff46b a=7fffffff b=80000000 taken=1 target=00000ff4
+PASS BGEU unsigned difference inst=6c000c6b a=fffffe9c b=00000071 taken=1 target=0000100c
+PASS BGEU reverse inst=6c000c6b a=00000071 b=fffffe9c taken=0 target=00000000
+PASS BGEU equal inst=6c000c6b a=00000164 b=00000164 taken=1 target=0000100c
+PASS BGEU high bit backward inst=6ffff46b a=ffffffff b=80000000 taken=1 target=00000ff4
+PASS reset masks BGEU
+PASS invalid EX masks BGEU
+PASS NONE
+PASS reserved 10
+PASS reserved 11
+PASS reserved 15
+COMPARE BRANCH UNIT RESULT CASES=22 CHECKS=274 ERRORS=0
+ALL TESTS PASSED (compare branch decoder/imm_gen/resolver/branch_unit)
+$finish called at time : 22 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_a/tb_a_compare_branch_unit.v" Line 135
+INFO: [USF-XSim-96] XSim completed. Design snapshot 'tb_a_compare_branch_unit_behav' loaded.
+INFO: [USF-XSim-97] XSim simulation ran for 1000ns
+launch_simulation: Time (s): cpu = 00:00:05 ; elapsed = 00:00:10 . Memory (MB): peak = 997.391 ; gain = 62.094
+run all
