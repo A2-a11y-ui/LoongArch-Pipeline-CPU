@@ -1,6 +1,5 @@
 `timescale 1ns / 1ps
 // V0.8 MDU+multi-cycle DMEM datapath derived from V0.7 reference; leaves V0.7 untouched.
-// No pre-existing official RTL module has been modified.
 // Actual official registers, decoder, regfile, ALU, forwarding_unit,
 // load_use_hazard_unit and dmem are instantiated below.
 // External IF is a READY/VALID stream: IF inputs are accepted ONLY at a
@@ -13,8 +12,9 @@
 // (not an I-Cache request/response bus).
 // This datapath has a multi-cycle, handshake-based DMEM; the independent
 // V0.7 wrapper adds the official PC/IF and I-Cache subsystem.
-// Aligned LD.W/ST.W supported; error responses are consumed and observed,
-// but exception/trap handling remains out of scope for this version.
+// Team-B width extension adds byte/halfword memory operations while retaining
+// the existing single-outstanding DMEM handshake. Error responses are consumed
+// and observed, but exception/trap handling remains out of scope.
 module pipeline_cpu_core_v08_mdu_datapath #(
     parameter integer DMEM_READ_LATENCY=4,
     parameter integer DMEM_WRITE_LATENCY=5,
@@ -57,6 +57,10 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     output wire        mdu_result_fire,
     output wire        mdu_div_zero
 );
+    localparam [1:0] MEM_SIZE_BYTE = 2'b00;
+    localparam [1:0] MEM_SIZE_HALF = 2'b01;
+    localparam [1:0] MEM_SIZE_WORD = 2'b10;
+
     // IF / ID
     wire        id_valid;
     wire [31:0] id_pc, id_inst;
@@ -87,8 +91,8 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     wire [31:0] d_imm, d_rs1_data, d_rs2_data;
     wire [31:0] rf_rs1_data, rf_rs2_data;
 
-    // Stable decoder.v is unchanged.  Only this NEW datapath overlays
-    // the six EX control/source fields and reg-write for MDU opcodes.
+    // Stable decoder.v is unchanged. This datapath overlays MDU opcodes and
+    // the Team-B load/store-width opcodes in separate add-on decoders.
     wire [4:0] legacy_rs1_addr, legacy_rs2_addr, legacy_rd_addr;
     wire legacy_rs1_used, legacy_rs2_used;
     wire [3:0] legacy_alu_op;
@@ -98,8 +102,16 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     wire [1:0] legacy_wb_sel;
     wire id_is_mdu;
     wire [2:0] id_mdu_op;
+    wire id_is_ls_ext, id_ls_mem_read, id_ls_mem_write;
+    wire [1:0] id_ls_mem_size;
+    wire id_ls_load_unsigned;
     mdu_decode_v08 u_mdu_id_decode (
         .inst(id_inst), .is_mdu(id_is_mdu), .mdu_op(id_mdu_op)
+    );
+    load_store_decode_b25 u_ls_id_decode (
+        .inst(id_inst), .valid(id_is_ls_ext),
+        .mem_read(id_ls_mem_read), .mem_write(id_ls_mem_write),
+        .mem_size(id_ls_mem_size), .load_unsigned(id_ls_load_unsigned)
     );
     decoder u_decoder (
         .inst(id_inst), .rs1_addr(legacy_rs1_addr), .rs2_addr(legacy_rs2_addr),
@@ -111,20 +123,35 @@ module pipeline_cpu_core_v08_mdu_datapath #(
         .valid(legacy_valid), .branch_type(legacy_branch_type),
         .wb_sel(legacy_wb_sel)
     );
-    assign d_rs1_addr    = id_is_mdu ? id_inst[9:5]   : legacy_rs1_addr;
-    assign d_rs2_addr    = id_is_mdu ? id_inst[14:10] : legacy_rs2_addr;
-    assign d_rd_addr     = id_is_mdu ? id_inst[4:0]  : legacy_rd_addr;
-    assign d_rs1_used    = id_is_mdu ? 1'b1 : legacy_rs1_used;
-    assign d_rs2_used    = id_is_mdu ? 1'b1 : legacy_rs2_used;
-    assign d_alu_op      = id_is_mdu ? 4'd0 : legacy_alu_op;
-    assign d_imm_sel     = id_is_mdu ? 3'd0 : legacy_imm_sel;
-    assign d_branch_type = id_is_mdu ? 3'd0 : legacy_branch_type;
-    assign d_alu_src_imm = id_is_mdu ? 1'b0 : legacy_alu_src_imm;
-    assign d_reg_write   = id_is_mdu ? 1'b1 : legacy_reg_write;
-    assign d_mem_read    = id_is_mdu ? 1'b0 : legacy_mem_read;
-    assign d_mem_write   = id_is_mdu ? 1'b0 : legacy_mem_write;
-    assign d_wb_sel      = id_is_mdu ? 2'b00 : legacy_wb_sel;
-    assign d_valid       = id_is_mdu | legacy_valid;
+    assign d_rs1_addr    = (id_is_mdu || id_is_ls_ext) ? id_inst[9:5] :
+                           legacy_rs1_addr;
+    assign d_rs2_addr    = id_is_mdu ? id_inst[14:10] :
+                           id_is_ls_ext ? (id_ls_mem_write ? id_inst[4:0] : 5'd0) :
+                           legacy_rs2_addr;
+    assign d_rd_addr     = (id_is_mdu || id_is_ls_ext) ? id_inst[4:0] :
+                           legacy_rd_addr;
+    assign d_rs1_used    = (id_is_mdu || id_is_ls_ext) ? 1'b1 :
+                           legacy_rs1_used;
+    assign d_rs2_used    = id_is_mdu ? 1'b1 :
+                           id_is_ls_ext ? id_ls_mem_write : legacy_rs2_used;
+    assign d_alu_op      = (id_is_mdu || id_is_ls_ext) ? 4'd0 :
+                           legacy_alu_op;
+    assign d_imm_sel     = id_is_mdu ? 3'd0 :
+                           id_is_ls_ext ? 3'd1 : legacy_imm_sel;
+    assign d_branch_type = (id_is_mdu || id_is_ls_ext) ? 3'd0 :
+                           legacy_branch_type;
+    assign d_alu_src_imm = id_is_mdu ? 1'b0 :
+                           id_is_ls_ext ? 1'b1 : legacy_alu_src_imm;
+    assign d_reg_write   = id_is_mdu ? 1'b1 :
+                           id_is_ls_ext ? id_ls_mem_read : legacy_reg_write;
+    assign d_mem_read    = id_is_mdu ? 1'b0 :
+                           id_is_ls_ext ? id_ls_mem_read : legacy_mem_read;
+    assign d_mem_write   = id_is_mdu ? 1'b0 :
+                           id_is_ls_ext ? id_ls_mem_write : legacy_mem_write;
+    assign d_wb_sel      = id_is_mdu ? 2'b00 :
+                           id_is_ls_ext ? (id_ls_mem_read ? 2'b01 : 2'b00) :
+                           legacy_wb_sel;
+    assign d_valid       = id_is_mdu | id_is_ls_ext | legacy_valid;
 
     imm_gen u_imm_gen (.inst(id_inst), .imm_sel(d_imm_sel), .imm(d_imm));
 
@@ -149,7 +176,7 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     assign d_rs1_data = id_rs1_wb_bypass_hit ? wb_data : rf_rs1_data;
     assign d_rs2_data = id_rs2_wb_bypass_hit ? wb_data : rf_rs2_data;
 
-    // Arithmetic, LD.W/ST.W and the five decoded branch types are supported.
+    // Arithmetic, supported memory operations and decoded branches are valid.
     wire supported_instruction = d_valid &&
           ((d_branch_type != 3'd0 && d_branch_type <= 3'd5 &&
              !d_mem_read && !d_mem_write) ||
@@ -170,6 +197,20 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     wire [3:0] ex_alu_op;
     wire [2:0] ex_branch_type;
     wire [1:0] ex_wb_sel;
+    reg  [1:0] ex_mem_size;
+    reg        ex_load_unsigned;
+
+    // Match the ID/EX payload hold. Its ex_valid bit also qualifies this
+    // sideband, including on load-use bubbles and branch flushes.
+    always @(posedge clk) begin
+        if (rst) begin
+            ex_mem_size      <= MEM_SIZE_WORD;
+            ex_load_unsigned <= 1'b0;
+        end else if (!front_stall) begin
+            ex_mem_size      <= id_ls_mem_size;
+            ex_load_unsigned <= id_ls_load_unsigned;
+        end
+    end
 
     // RAW against a load in EX: the younger ID instruction must wait one
     // cycle, while the older EX load continues advancing into EX/MEM.
@@ -210,11 +251,13 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     wire [31:0] mem_pc, mem_pc_plus4, mem_alu_result, mem_store_data;
     wire [4:0] mem_store_src_addr, mem_rd_addr;
     wire [1:0] mem_wb_sel;
+    wire [1:0] mem_mem_size;
+    wire mem_load_unsigned;
 
     // EX forwarding: EX/MEM (newer) > MEM/WB (older) > ID/EX saved value.
     // Loads in EX/MEM cannot forward from ALU address; their values become
     // available in MEM/WB after the one-cycle load-use bubble.
-    // Forwarded B is ALSO the ST.W payload (not the ALU immediate operand).
+    // A Store's register payload always uses the forwarded B value.
     wire [1:0] forward_a, forward_b;
     wire wait_a, wait_b;
     // BL/JIRL produce PC+4, not their ALU address. Forward this newer link
@@ -342,11 +385,13 @@ module pipeline_cpu_core_v08_mdu_datapath #(
         .ex_alu_result(ex_effective_result), .ex_store_data(ex_forwarded_b),
         .ex_store_src_addr(ex_rs2_addr), .ex_rd_addr(ex_rd_addr),
         .ex_mem_read(ex_mem_read), .ex_mem_write(ex_mem_write),
+        .ex_mem_size(ex_mem_size), .ex_load_unsigned(ex_load_unsigned),
         .ex_reg_write(ex_reg_write), .ex_wb_sel(ex_wb_sel),
         .mem_valid(mem_valid), .mem_pc(mem_pc), .mem_pc_plus4(mem_pc_plus4),
         .mem_alu_result(mem_alu_result), .mem_store_data(mem_store_data),
         .mem_store_src_addr(mem_store_src_addr), .mem_rd_addr(mem_rd_addr),
         .mem_mem_read(mem_mem_read), .mem_mem_write(mem_mem_write),
+        .mem_mem_size(mem_mem_size), .mem_load_unsigned(mem_load_unsigned),
         .mem_reg_write(mem_reg_write), .mem_wb_sel(mem_wb_sel)
     );
 
@@ -377,12 +422,12 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     dmem_latency #(
         .READ_LATENCY(DMEM_READ_LATENCY),
         .WRITE_LATENCY(DMEM_WRITE_LATENCY),
-        .WORDS(DMEM_WORDS), .INIT_FILE(DMEM_INIT_FILE)
+        .WORDS(DMEM_WORDS), .INIT_FILE(DMEM_INIT_FILE), .ENABLE_SUBWORD(1)
     ) u_dmem (
         .clk(clk), .rst(rst),
         .req_valid(dmem_req_valid), .req_ready(dmem_req_ready),
         .req_write(mem_mem_write), .req_addr(mem_alu_result),
-        .req_wdata(mem_store_data),
+        .req_wdata(mem_store_data), .req_size(mem_mem_size),
         .resp_valid(dmem_resp_valid), .resp_ready(dmem_resp_ready),
         .resp_rdata(dmem_resp_rdata), .resp_error(dmem_resp_error)
     );
@@ -395,21 +440,37 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     wire mem_slot_complete = mem_valid && (!mem_access || dmem_resp_fire);
     wire mem_slot_writeback = mem_slot_complete && mem_reg_write &&
                                 (!mem_access || !dmem_resp_error);
+    wire [7:0] mem_load_byte =
+        dmem_resp_rdata[{mem_alu_result[1:0], 3'b000} +: 8];
+    wire [15:0] mem_load_half = mem_alu_result[1] ?
+        dmem_resp_rdata[31:16] : dmem_resp_rdata[15:0];
+    reg [31:0] mem_load_data;
+    always @(*) begin
+        case (mem_mem_size)
+            MEM_SIZE_BYTE:
+                mem_load_data = {{24{!mem_load_unsigned && mem_load_byte[7]}}, mem_load_byte};
+            MEM_SIZE_HALF:
+                mem_load_data = {{16{!mem_load_unsigned && mem_load_half[15]}}, mem_load_half};
+            default:
+                mem_load_data = dmem_resp_rdata;
+        endcase
+    end
     reg [31:0] mem_selected_wb_data;
     always @(*) begin
         case (mem_wb_sel)
             2'b00: mem_selected_wb_data = mem_alu_result;
-            2'b01: mem_selected_wb_data = dmem_resp_rdata;
+            2'b01: mem_selected_wb_data = mem_load_data;
             2'b10: mem_selected_wb_data = mem_pc_plus4;
             default: mem_selected_wb_data = 32'd0;
         endcase
     end
 
-    // The official DMEM commits ST.W only on resp_fire, not on request.
+    // DMEM writes enabled byte lanes only when the Store response is accepted.
     assign mem_store_commit_valid = dmem_resp_fire && mem_mem_write &&
                                     !dmem_resp_error && !rst;
     assign mem_store_commit_pc = mem_pc;
     assign mem_store_commit_addr = mem_alu_result;
+    // The trace reports the full register source and the unrounded byte address.
     assign mem_store_commit_data = mem_store_data;
 
     // DO NOT stall MEM/WB together with MEM.  During a long MEM wait, WB

@@ -1,0 +1,21 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:01:29 2026
+# Process ID: 17176
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/54b43639a3
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v08_basic.txt -mode tcl -source {xsim.dir/v08_basic/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v08_basic.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/54b43639a3\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v08_basic/xsim_script.tcl
+# xsim {v08_basic} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.8 MDU BASIC RESULT WB=23/23 STORE=2/2 MDU_START=15 MDU_DONE=15 BR=1 DMEM_REQ=4 RESP=4 MDU_BUSY_CYCLES=480 MEM_STALL_CYCLES=42 IF_HELD=441 ERRORS=0
+ALL TESTS PASSED (V0.8 MDU + DMEM + I-Cache CPU basic regression)
+$finish called at time : 7765 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_basic.v" Line 240
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:01:45 2026...

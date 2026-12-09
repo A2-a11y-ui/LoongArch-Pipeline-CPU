@@ -1,0 +1,26 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:01:28 2026
+# Process ID: 41312
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/1cffe84172
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v07_abort.txt -mode tcl -source {xsim.dir/v07_abort/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v07_abort.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/1cffe84172\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v07_abort/xsim_script.tcl
+# xsim {v07_abort} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+RESET-ABORT SCENARIO A: abort accepted Store before response
+PASS STORE_ABORT: pending Store canceled, RAM[1]=0
+RESET-ABORT SCENARIO B: commit Store, abort subsequent Load
+PASS LOAD_ABORT: Load canceled, RAM[1] retained committed 10
+RESET-ABORT SCENARIO C: full CPU restart and scoreboard
+V0.7 RESET-ABORT RESULT STORE_ABORT=1 LOAD_ABORT=1 RESTART=1 WB=10/10 STORE=3/3 BR=1 DMEM_REQ=7 DMEM_RESP=7 STALL=76 ERRORS=0
+ALL TESTS PASSED (V0.7 reset-abort CPU integration)
+$finish called at time : 3675 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_reset_abort.v" Line 343
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:01:45 2026...

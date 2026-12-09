@@ -35,7 +35,13 @@ module ex_mem_reg (
     output reg         mem_mem_read,
     output reg         mem_mem_write,
     output reg         mem_reg_write,
-    output reg  [1:0]  mem_wb_sel
+    output reg  [1:0]  mem_wb_sel,
+
+    // Optional subword metadata. Word-only consumers omit these ports.
+    input  wire [1:0]  ex_mem_size,
+    input  wire        ex_load_unsigned,
+    output reg  [1:0]  mem_mem_size,
+    output reg         mem_load_unsigned
 );
 
     // Synchronous pipeline register
@@ -57,6 +63,8 @@ module ex_mem_reg (
 
             mem_mem_read       <= 1'b0;
             mem_mem_write      <= 1'b0;
+            mem_mem_size       <= 2'b10;
+            mem_load_unsigned  <= 1'b0;
             mem_reg_write      <= 1'b0;
             mem_wb_sel         <= 2'd0;
 
@@ -76,6 +84,8 @@ module ex_mem_reg (
 
             mem_mem_read       <= ex_mem_read;
             mem_mem_write      <= ex_mem_write;
+            mem_mem_size       <= ex_mem_size;
+            mem_load_unsigned  <= ex_load_unsigned;
             mem_reg_write      <= ex_reg_write;
             mem_wb_sel         <= ex_wb_sel;
 

@@ -46,6 +46,7 @@ set design_relpaths [list \
     rtl/common/ex_mem_reg.v \
     rtl/common/mem_wb_reg.v \
     rtl/common/decoder.v \
+    rtl/common/load_store_decode_b25.v \
     rtl/common/regfile.v \
     rtl/common/forwarding_unit.v \
     rtl/common/load_use_hazard_unit.v \

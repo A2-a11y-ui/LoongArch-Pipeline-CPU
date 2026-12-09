@@ -1,0 +1,42 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:01:22 2026
+# Process ID: 960
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/0e6e7172e8
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\ex_mem.txt -mode tcl -source {xsim.dir/ex_mem/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/ex_mem.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/0e6e7172e8\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/ex_mem/xsim_script.tcl
+# xsim {ex_mem} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+PASS [1] 01 reset only
+PASS [2] 02 ALU result capture
+PASS [3] 03 LD.W address and controls
+PASS [4] 04 ST.W data and source
+PASS [5] 05 BL PC+4 and link register
+PASS [6] 06 JIRL PC+4 and destination
+PASS [7] 07 stall retains JIRL values
+PASS [8] 08 flush overrides stall
+PASS [9] 09 flush without stall
+PASS [10] 10 stall retains bubble
+PASS [11] 11 resume capture
+PASS [12] 12 reset overrides stall
+PASS [13] 13 reset with flush
+PASS [14] 14 reset flush stall together
+PASS [15] 15 load after reset
+PASS [16] 16 invalid instruction payload
+PASS [17] 17 PC+4 wraparound storage
+PASS [18] 18 hold wraparound values
+PASS [19] 19 flush cancels store control
+PASS [20] 20 final normal capture
+----------------------------------------
+Total cases = 20, field checks = 220, errors = 0
+ALL TESTS PASSED (20 cases, 220 field checks)
+$finish called at time : 100 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/tb_ex_mem_reg.v" Line 347
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:01:37 2026...

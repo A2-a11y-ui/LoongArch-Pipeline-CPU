@@ -1,0 +1,21 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:00:48 2026
+# Process ID: 28452
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/54b43639a3
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v08_legacy.txt -mode tcl -source {xsim.dir/v08_legacy/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v08_legacy.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/54b43639a3\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v08_legacy/xsim_script.tcl
+# xsim {v08_legacy} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.7 BASIC RESULT WB=10/10 STORE=3/3 BR=1 MEM_REQ=7 MEM_RESP=7 MEM_STALL_CYCLES=38 IF_RESP_HELD=28 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.7 multi-cycle DMEM basic CPU integration)
+$finish called at time : 2425 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_legacy_v07_regression.v" Line 209
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:01:04 2026...

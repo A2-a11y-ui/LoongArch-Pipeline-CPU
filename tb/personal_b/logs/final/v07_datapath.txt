@@ -1,0 +1,27 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:00:48 2026
+# Process ID: 40512
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/1cffe84172
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v07_datapath.txt -mode tcl -source {xsim.dir/v07_datapath/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v07_datapath.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/1cffe84172\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v07_datapath/xsim_script.tcl
+# xsim {v07_datapath} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+LOAD_USE_EVENT[1] @95000
+LOAD_USE_EVENT[2] @975000
+V0.7 DATAPATH STRESS RESULT:
+WB=8/8 STORE=3/3 DMEM_REQ=6 DMEM_RESP=6
+BRANCH=1 BRANCH_WAIT_CYCLES=25
+LOAD_USE_EVENTS=2 LOAD_USE_HIGH_CYCLES=60
+MEM_STALL_CYCLES=162 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.7 datapath-level stress regression)
+$finish called at time : 2235 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_datapath_stress.v" Line 279
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:01:03 2026...

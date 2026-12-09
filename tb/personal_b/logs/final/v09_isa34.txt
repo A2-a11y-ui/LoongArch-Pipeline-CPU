@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:01:33 2026
+# Process ID: 25088
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/9d358c9bd9
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v09_isa34.txt -mode tcl -source {xsim.dir/v09_isa34/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v09_isa34.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/9d358c9bd9\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v09_isa34/xsim_script.tcl
+# xsim {v09_isa34} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V09 SB RESULT WB=48/48 STORE=3/3 ERRORS=0
+INFO ISA34 LOAD_USE=0: no natural load-use interlock occurred; verify load-use with a separate directed hazard regression
+--------------------------------------------------------
+V09 ISA34 RESULT TYPES=34/34 WB=48/48 STORE=3/3 BR=7/7 REDIRECT=5 MDU=7/7 DMEM=7/7 LOAD_USE=0 CACHE_HIT=45 CACHE_MISS=16 OTHER_ERRORS=0 SB_ERRORS=0
+ALL TESTS PASSED (V0.9 FPGA CPU ISA34 instruction regression; load-use directed coverage separate)
+$finish called at time : 8300 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_v09_isa34_full.v" Line 347
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:01:50 2026...

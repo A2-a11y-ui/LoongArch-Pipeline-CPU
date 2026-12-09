@@ -1,0 +1,29 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:00:16 2026
+# Process ID: 40128
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/43c96cc65b
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v08_loaduse.txt -mode tcl -source {xsim.dir/v08_loaduse/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v08_loaduse.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/43c96cc65b\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v08_loaduse/xsim_script.tcl
+# xsim {v08_loaduse} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+LOAD_USE_BUBBLE[1] @195000 ID_PC=00001010 ID_INST=001c0864 EX_PC=0000100c EX_INST=28800023 EX_RD=3
+LOAD_USE_BUBBLE[2] @645000 ID_PC=00001018 ID_INST=002008a6 EX_PC=00001014 EX_INST=28800025 EX_RD=5
+LOAD_USE_BUBBLE[3] @1095000 ID_PC=00001020 ID_INST=028004e8 EX_PC=0000101c EX_INST=28800027 EX_RD=7
+LOAD_USE_BUBBLE[4] @1215000 ID_PC=00001028 ID_INST=0010092a EX_PC=00001024 EX_INST=28800029 EX_RD=9
+V0.8 DATAPATH LOAD-USE STRESS RESULT:
+WB=10/10 STORE=5/5 DMEM_REQ=9 DMEM_RESP=9
+MDU_START=2 MDU_DONE=2 MDU_RESULT=2
+LOAD_USE_BUBBLE_EPISODES=4 LOAD_USE_BUBBLE_CYCLES=4 RAW_HAZARD_HIGH_CYCLES=14
+MEM_STALL_CYCLES=86 MDU_BUSY_CYCLES=64 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.8 datapath-level Load-use stress)
+$finish called at time : 1965 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_datapath_loaduse_stress.v" Line 357
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:00:24 2026...

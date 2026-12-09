@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:02:03 2026
+# Process ID: 40224
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/0e6e7172e8
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\loadstore_v03.txt -mode tcl -source {xsim.dir/loadstore_v03/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/loadstore_v03.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/0e6e7172e8\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/loadstore_v03/xsim_script.tcl
+# xsim {loadstore_v03} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+CPU V0.3 INDEPENDENT READY/VALID + LOAD/STORE REGRESSION
+Input words=60 expected WB=43 expected STORE=14
+RESULT: words=60 issued=60 WB=43/43 STORE=14/14 unsupported=2 stalls=14 errors=0
+COVERAGE: raw=50 stall_checks=14 store_data_stall=1 store_base_stall=1 store_fwd=12
+ALL TESTS PASSED (V0.3 independent full CPU)
+$finish called at time : 891 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_loadstore_independent_v03.v" Line 344
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:02:18 2026...

@@ -1,0 +1,25 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:02:10 2026
+# Process ID: 10456
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/54b43639a3
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v08_stress.txt -mode tcl -source {xsim.dir/v08_stress/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v08_stress.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/54b43639a3\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v08_stress/xsim_script.tcl
+# xsim {v08_stress} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+PASS: MDU Done/result held for four cycles and released for one transfer
+LOAD_USE_DEBUG: stall_cycles=0 episodes=0 raw_hazard_cycles=16
+LOAD_USE_NOTE: full I-Cache integration path observed 0 stall cycles / 0 episodes; see datapath-level test for forced back-to-back coverage
+STORE_MDU_WAIT_NOTE: full serialized I-Cache path observed 0 EX-wait cycles; directed direct-datapath test checks forced Store/MDU overlap
+V0.8 MDU STRESS RESULT WB=31/31 STORE=7/7 MDU_START=13 DONE=13 RESULT=13 DMEM_REQ=14 RESP=14 BRANCH=1 LOAD_USE=0 MDU_WAIT_MEM=0 MDU_BUSY=416 MDU_DONE_HOLD=4 IF_HOLD=486 IF_HOLD_DURING_MDU=374 MEM_STALL=151 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.8 integrated MDU stress regression)
+$finish called at time : 9225 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_stress.v" Line 552
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:02:25 2026...

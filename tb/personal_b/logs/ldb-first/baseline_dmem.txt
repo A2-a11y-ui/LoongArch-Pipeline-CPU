@@ -1,0 +1,30 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 00:44:39 2026
+# Process ID: 22084
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/baseline_dmem
+# Command line: xsim.exe -mode tcl -source {xsim.dir/baseline_dmem_sim/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/baseline_dmem/xsim.log
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/baseline_dmem\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/baseline_dmem_sim/xsim_script.tcl
+# xsim {baseline_dmem_sim} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+------------------------------------------------
+V0.7-MEM MULTI-CYCLE DATA MEMORY UNIT TEST
+READ_LATENCY = 3, WRITE_LATENCY = 4
+Total checks = 104
+Total errors = 0
+Accepted requests = 8
+Consumed responses = 6
+Reset-aborted requests = 2
+Store commit events = 1
+ALL TESTS PASSED
+------------------------------------------------
+$finish called at time : 551 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/memory/tb_dmem_latency.v" Line 356
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 00:44:57 2026...

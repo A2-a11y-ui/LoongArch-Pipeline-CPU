@@ -1,0 +1,27 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:00:16 2026
+# Process ID: 39456
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/1cffe84172
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v07_stress.txt -mode tcl -source {xsim.dir/v07_stress/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v07_stress.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/1cffe84172\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v07_stress/xsim_script.tcl
+# xsim {v07_stress} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.7 STRESS RESULT:
+WB=8/8 STORE=3/3 DMEM_REQ=6 DMEM_RESP=6
+BRANCH=1 BRANCH_RESPONSE_HELD_DURING_LOAD=33
+LOAD_USE_EVENTS_OBSERVED=0 LOAD_USE_HIGH_CYCLES=0 (see datapath test for natural hazard coverage)
+MEM_STALL_CYCLES=210 IF_RESP_HELD=168 IF_RESP_HELD_DURING_MEM=168
+CACHE_HITS=10 CACHE_MISSES=4 REFILL_WORDS=16 BACKING_TXNS=16
+UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.7 independent MEM stress regression)
+$finish called at time : 3565 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_stress.v" Line 342
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:00:24 2026...

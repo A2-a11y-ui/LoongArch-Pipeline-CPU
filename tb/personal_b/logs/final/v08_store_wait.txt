@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:00:48 2026
+# Process ID: 41116
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/43c96cc65b
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v08_store_wait.txt -mode tcl -source {xsim.dir/v08_store_wait/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v08_store_wait.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/43c96cc65b\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v08_store_wait/xsim_script.tcl
+# xsim {v08_store_wait} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.8 STORE/MDU WAIT RESULT:
+WB=4/4 STORE=1/1 DMEM_REQ=1 DMEM_RESP=1
+MDU_START=1 MDU_DONE=1 MDU_RESULT=1
+STORE_MDU_WAIT_CYCLES=13 MEM_STALL_CYCLES=13 MDU_BUSY_CYCLES=32 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.8 directed Store->MDU wait regression)
+$finish called at time : 695 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_store_wait_stress.v" Line 274
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:01:03 2026...
