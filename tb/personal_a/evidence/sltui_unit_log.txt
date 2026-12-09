@@ -1,0 +1,28 @@
+source tb_a_sltui_decode.tcl
+# set curr_wave [current_wave_config]
+# if { [string length $curr_wave] == 0 } {
+#   if { [llength [get_objects]] > 0} {
+#     add_wave /
+#     set_property needs_save false [current_wave_config]
+#   } else {
+#      send_msg_id Add_Wave-1 WARNING "No top level signals found. Simulator will start without a wave window. If you want to open a wave window go to 'File->New Waveform Configuration' or type 'create_wave_config' in the TCL console."
+#   }
+# }
+# run 1000ns
+PASS SID_MAIN inst=0241c465 a=00000164 imm=00000071 result=00000000
+PASS SID_REVERSE inst=02459086 a=00000071 imm=00000164 result=00000001
+PASS NEG_IMM inst=027ffc67 a=00000164 imm=ffffffff result=00000001
+PASS EQUAL inst=02459068 a=00000164 imm=00000164 result=00000000
+PASS MAX_UNSIGNED inst=027ffd2a a=ffffffff imm=ffffffff result=00000000
+PASS NEG_SOURCE inst=0241c56c a=fffffe9c imm=00000071 result=00000000
+PASS MAX_IMM inst=025ffc6d a=00000164 imm=000007ff result=00000001
+PASS MIN_IMM inst=0260006e a=00000164 imm=fffff800 result=00000001
+PASS ZERO_EQUAL inst=0240000f a=00000000 imm=00000000 result=00000000
+PASS SIGN_BOUNDARY inst=0260021f a=80000000 imm=fffff800 result=00000001
+SLTUI UNIT RESULT CASES=10 CHECKS=170 ERRORS=0
+ALL TESTS PASSED (SLTUI decoder/imm_gen/ALU)
+$finish called at time : 10 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_a/tb_a_sltui_decode.v" Line 91
+INFO: [USF-XSim-96] XSim completed. Design snapshot 'tb_a_sltui_decode_behav' loaded.
+INFO: [USF-XSim-97] XSim simulation ran for 1000ns
+launch_simulation: Time (s): cpu = 00:00:07 ; elapsed = 00:00:10 . Memory (MB): peak = 847.754 ; gain = 0.000
+run all

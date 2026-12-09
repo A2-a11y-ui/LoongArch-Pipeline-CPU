@@ -1,0 +1,34 @@
+source tb_a_sltui_full.tcl
+# set curr_wave [current_wave_config]
+# if { [string length $curr_wave] == 0 } {
+#   if { [llength [get_objects]] > 0} {
+#     add_wave /
+#     set_property needs_save false [current_wave_config]
+#   } else {
+#      send_msg_id Add_Wave-1 WARNING "No top level signals found. Simulator will start without a wave window. If you want to open a wave window go to 'File->New Waveform Configuration' or type 'create_wave_config' in the TCL console."
+#   }
+# }
+# run 1000ns
+PASS SET_R3 pc=00001000 rd=3 data=00000164
+PASS SID_MAIN pc=00001004 rd=5 data=00000000
+PASS SET_R4 pc=00001008 rd=4 data=00000071
+PASS SID_REVERSE pc=0000100c rd=6 data=00000001
+PASS NEG_IMM pc=00001010 rd=7 data=00000001
+PASS EQUAL pc=00001014 rd=8 data=00000000
+PASS SET_R9 pc=00001018 rd=9 data=ffffffff
+PASS MAX_UNSIGNED pc=0000101c rd=10 data=00000000
+PASS SET_R11 pc=00001020 rd=11 data=fffffe9c
+PASS NEG_SOURCE pc=00001024 rd=12 data=00000000
+PASS MAX_IMM pc=00001028 rd=13 data=00000001
+PASS MIN_IMM pc=0000102c rd=14 data=00000001
+PASS ZERO_EQUAL pc=00001030 rd=15 data=00000000
+INFO: [USF-XSim-96] XSim completed. Design snapshot 'tb_a_sltui_full_behav' loaded.
+INFO: [USF-XSim-97] XSim simulation ran for 1000ns
+launch_simulation: Time (s): cpu = 00:00:09 ; elapsed = 00:00:12 . Memory (MB): peak = 847.754 ; gain = 0.000
+run all
+PASS SET_R16 pc=00001034 rd=16 data=80000000
+PASS SIGN_BOUNDARY pc=00001038 rd=31 data=00000001
+V09 SB RESULT WB=15/15 STORE=0/0 ERRORS=0
+SLTUI FULL RESULT TARGET=10/10 WB=15/15 STORE=0/0 DONE=1 FAULT=0 SB_ERRORS=0 OTHER_ERRORS=0 RAW_DIAG_CYCLES=5
+ALL TESTS PASSED (SLTUI real full CPU)
+$finish called at time : 2840 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/personal_a/tb_a_sltui_full.v" Line 164

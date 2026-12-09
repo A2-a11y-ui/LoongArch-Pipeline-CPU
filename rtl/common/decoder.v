@@ -33,6 +33,7 @@ localparam [31:0] OP_ADDI_W = 32'h02800000;
 localparam [31:0] OP_SLT  = 32'h00120000;
 localparam [31:0] OP_SLTU = 32'h00128000;
 localparam [31:0] OP_SLTI = 32'h02000000;
+localparam [31:0] OP_SLTUI = 32'h02400000;
 
 localparam [31:0] OP_SLL_W = 32'h00170000;
 localparam [31:0] OP_SRL_W = 32'h00178000;
@@ -133,6 +134,17 @@ localparam [31:0] OP_SRA_W = 32'h00180000;
         else if ((inst & MASK_I12) == OP_SLTI) begin
             valid       = 1'b1;
             alu_op      = `ALU_SLT;
+            imm_sel     = 3'd1;
+            alu_src_imm = 1'b1;
+            rs1_used    = 1'b1;
+            reg_write   = 1'b1;
+        end
+
+        // SLTUI rd, rj, si12: unsigned immediate comparison
+        // The 12-bit immediate is sign-extended before comparison.
+        else if ((inst & MASK_I12) == OP_SLTUI) begin
+            valid       = 1'b1;
+            alu_op      = `ALU_SLTU;
             imm_sel     = 3'd1;
             alu_src_imm = 1'b1;
             rs1_used    = 1'b1;
