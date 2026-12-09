@@ -1,0 +1,21 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 00:57:02 2026
+# Process ID: 23256
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/6034a2a243
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\build\personal_b\phase1-unit\ldb_unit.txt -mode tcl -source {xsim.dir/ldb_unit/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/phase1-unit/ldb_unit.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/6034a2a243\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/ldb_unit/xsim_script.tcl
+# xsim {ldb_unit} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+B25 WIDTH UNIT CHECKS=118 ERRORS=0 REQ=13 RESP=12 STORE=1
+ALL TESTS PASSED (B25 width unit)
+$finish called at time : 726 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_width_unit.v" Line 191
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 00:57:10 2026...

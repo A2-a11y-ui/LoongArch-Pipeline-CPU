@@ -1,0 +1,274 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:00:14 2026
+# Process ID: 36208
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/54b43639a3
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v08_mdu.txt -mode tcl -source {xsim.dir/v08_mdu/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v08_mdu.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/54b43639a3\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v08_mdu/xsim_script.tcl
+# xsim {v08_mdu} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+==============================================
+V0.8 ITERATIVE MDU MODULE REGRESSION
+==============================================
+CASE 1: MUL.W positive
+PASS [1] @46000: operation enters busy state
+PASS [2] @366000: operation eventually asserts done
+PASS [3] @366000: operation has exact iterative latency
+PASS [4] @366000: done is valid and busy is low
+PASS [5] @366000: result matches expected value
+PASS [6] @366000: div_zero matches expected status
+PASS [7] @376000: result and status held under backpressure
+PASS [8] @386000: result and status held under backpressure
+PASS [9] @396000: result and status held under backpressure
+PASS [10] @406000: result handshake releases MDU
+CASE 2: MUL.W negative
+PASS [11] @416000: operation enters busy state
+PASS [12] @736000: operation eventually asserts done
+PASS [13] @736000: operation has exact iterative latency
+PASS [14] @736000: done is valid and busy is low
+PASS [15] @736000: result matches expected value
+PASS [16] @736000: div_zero matches expected status
+PASS [17] @746000: result and status held under backpressure
+PASS [18] @756000: result and status held under backpressure
+PASS [19] @766000: result and status held under backpressure
+PASS [20] @776000: result handshake releases MDU
+CASE 3: MUL.W low overflow
+PASS [21] @786000: operation enters busy state
+PASS [22] @1106000: operation eventually asserts done
+PASS [23] @1106000: operation has exact iterative latency
+PASS [24] @1106000: done is valid and busy is low
+PASS [25] @1106000: result matches expected value
+PASS [26] @1106000: div_zero matches expected status
+PASS [27] @1116000: result and status held under backpressure
+PASS [28] @1126000: result and status held under backpressure
+PASS [29] @1136000: result and status held under backpressure
+PASS [30] @1146000: result handshake releases MDU
+CASE 4: MULH.W negative
+PASS [31] @1156000: operation enters busy state
+PASS [32] @1476000: operation eventually asserts done
+PASS [33] @1476000: operation has exact iterative latency
+PASS [34] @1476000: done is valid and busy is low
+PASS [35] @1476000: result matches expected value
+PASS [36] @1476000: div_zero matches expected status
+PASS [37] @1486000: result and status held under backpressure
+PASS [38] @1496000: result and status held under backpressure
+PASS [39] @1506000: result and status held under backpressure
+PASS [40] @1516000: result handshake releases MDU
+CASE 5: MULH.W positive
+PASS [41] @1526000: operation enters busy state
+PASS [42] @1846000: operation eventually asserts done
+PASS [43] @1846000: operation has exact iterative latency
+PASS [44] @1846000: done is valid and busy is low
+PASS [45] @1846000: result matches expected value
+PASS [46] @1846000: div_zero matches expected status
+PASS [47] @1856000: result and status held under backpressure
+PASS [48] @1866000: result and status held under backpressure
+PASS [49] @1876000: result and status held under backpressure
+PASS [50] @1886000: result handshake releases MDU
+CASE 6: MULH.WU unsigned
+PASS [51] @1896000: operation enters busy state
+PASS [52] @2216000: operation eventually asserts done
+PASS [53] @2216000: operation has exact iterative latency
+PASS [54] @2216000: done is valid and busy is low
+PASS [55] @2216000: result matches expected value
+PASS [56] @2216000: div_zero matches expected status
+PASS [57] @2226000: result and status held under backpressure
+PASS [58] @2236000: result and status held under backpressure
+PASS [59] @2246000: result and status held under backpressure
+PASS [60] @2256000: result handshake releases MDU
+CASE 7: DIV.W negative dividend
+PASS [61] @2266000: operation enters busy state
+PASS [62] @2586000: operation eventually asserts done
+PASS [63] @2586000: operation has exact iterative latency
+PASS [64] @2586000: done is valid and busy is low
+PASS [65] @2586000: result matches expected value
+PASS [66] @2586000: div_zero matches expected status
+PASS [67] @2596000: result and status held under backpressure
+PASS [68] @2606000: result and status held under backpressure
+PASS [69] @2616000: result and status held under backpressure
+PASS [70] @2626000: result handshake releases MDU
+CASE 8: DIV.W negative divisor
+PASS [71] @2636000: operation enters busy state
+PASS [72] @2956000: operation eventually asserts done
+PASS [73] @2956000: operation has exact iterative latency
+PASS [74] @2956000: done is valid and busy is low
+PASS [75] @2956000: result matches expected value
+PASS [76] @2956000: div_zero matches expected status
+PASS [77] @2966000: result and status held under backpressure
+PASS [78] @2976000: result and status held under backpressure
+PASS [79] @2986000: result and status held under backpressure
+PASS [80] @2996000: result handshake releases MDU
+CASE 9: DIV.WU basic
+PASS [81] @3006000: operation enters busy state
+PASS [82] @3326000: operation eventually asserts done
+PASS [83] @3326000: operation has exact iterative latency
+PASS [84] @3326000: done is valid and busy is low
+PASS [85] @3326000: result matches expected value
+PASS [86] @3326000: div_zero matches expected status
+PASS [87] @3336000: result and status held under backpressure
+PASS [88] @3346000: result and status held under backpressure
+PASS [89] @3356000: result and status held under backpressure
+PASS [90] @3366000: result handshake releases MDU
+CASE 10: DIV.WU large
+PASS [91] @3376000: operation enters busy state
+PASS [92] @3696000: operation eventually asserts done
+PASS [93] @3696000: operation has exact iterative latency
+PASS [94] @3696000: done is valid and busy is low
+PASS [95] @3696000: result matches expected value
+PASS [96] @3696000: div_zero matches expected status
+PASS [97] @3706000: result and status held under backpressure
+PASS [98] @3716000: result and status held under backpressure
+PASS [99] @3726000: result and status held under backpressure
+PASS [100] @3736000: result handshake releases MDU
+CASE 11: MOD.W negative dividend
+PASS [101] @3746000: operation enters busy state
+PASS [102] @4066000: operation eventually asserts done
+PASS [103] @4066000: operation has exact iterative latency
+PASS [104] @4066000: done is valid and busy is low
+PASS [105] @4066000: result matches expected value
+PASS [106] @4066000: div_zero matches expected status
+PASS [107] @4076000: result and status held under backpressure
+PASS [108] @4086000: result and status held under backpressure
+PASS [109] @4096000: result and status held under backpressure
+PASS [110] @4106000: result handshake releases MDU
+CASE 12: MOD.W negative divisor
+PASS [111] @4116000: operation enters busy state
+PASS [112] @4436000: operation eventually asserts done
+PASS [113] @4436000: operation has exact iterative latency
+PASS [114] @4436000: done is valid and busy is low
+PASS [115] @4436000: result matches expected value
+PASS [116] @4436000: div_zero matches expected status
+PASS [117] @4446000: result and status held under backpressure
+PASS [118] @4456000: result and status held under backpressure
+PASS [119] @4466000: result and status held under backpressure
+PASS [120] @4476000: result handshake releases MDU
+CASE 13: MOD.WU basic
+PASS [121] @4486000: operation enters busy state
+PASS [122] @4806000: operation eventually asserts done
+PASS [123] @4806000: operation has exact iterative latency
+PASS [124] @4806000: done is valid and busy is low
+PASS [125] @4806000: result matches expected value
+PASS [126] @4806000: div_zero matches expected status
+PASS [127] @4816000: result and status held under backpressure
+PASS [128] @4826000: result and status held under backpressure
+PASS [129] @4836000: result and status held under backpressure
+PASS [130] @4846000: result handshake releases MDU
+CASE 14: DIV.W divide by zero
+PASS [131] @4856000: operation completes on acceptance edge
+PASS [132] @4856000: done is valid and busy is low
+PASS [133] @4856000: result matches expected value
+PASS [134] @4856000: div_zero matches expected status
+PASS [135] @4866000: result and status held under backpressure
+PASS [136] @4876000: result and status held under backpressure
+PASS [137] @4886000: result and status held under backpressure
+PASS [138] @4896000: result handshake releases MDU
+CASE 15: MOD.WU divide by zero
+PASS [139] @4906000: operation completes on acceptance edge
+PASS [140] @4906000: done is valid and busy is low
+PASS [141] @4906000: result matches expected value
+PASS [142] @4906000: div_zero matches expected status
+PASS [143] @4916000: result and status held under backpressure
+PASS [144] @4926000: result and status held under backpressure
+PASS [145] @4936000: result and status held under backpressure
+PASS [146] @4946000: result handshake releases MDU
+CASE 16: DIV.W signed overflow
+PASS [147] @4956000: operation enters busy state
+PASS [148] @5276000: operation eventually asserts done
+PASS [149] @5276000: operation has exact iterative latency
+PASS [150] @5276000: done is valid and busy is low
+PASS [151] @5276000: result matches expected value
+PASS [152] @5276000: div_zero matches expected status
+PASS [153] @5286000: result and status held under backpressure
+PASS [154] @5296000: result and status held under backpressure
+PASS [155] @5306000: result and status held under backpressure
+PASS [156] @5316000: result handshake releases MDU
+CASE 17: MOD.W signed overflow
+PASS [157] @5326000: operation enters busy state
+PASS [158] @5646000: operation eventually asserts done
+PASS [159] @5646000: operation has exact iterative latency
+PASS [160] @5646000: done is valid and busy is low
+PASS [161] @5646000: result matches expected value
+PASS [162] @5646000: div_zero matches expected status
+PASS [163] @5656000: result and status held under backpressure
+PASS [164] @5666000: result and status held under backpressure
+PASS [165] @5676000: result and status held under backpressure
+PASS [166] @5686000: result handshake releases MDU
+CASE 18: DIV.W zero dividend
+PASS [167] @5696000: operation enters busy state
+PASS [168] @6016000: operation eventually asserts done
+PASS [169] @6016000: operation has exact iterative latency
+PASS [170] @6016000: done is valid and busy is low
+PASS [171] @6016000: result matches expected value
+PASS [172] @6016000: div_zero matches expected status
+PASS [173] @6026000: result and status held under backpressure
+PASS [174] @6036000: result and status held under backpressure
+PASS [175] @6046000: result and status held under backpressure
+PASS [176] @6056000: result handshake releases MDU
+CASE 19: DIV.WU divisor larger
+PASS [177] @6066000: operation enters busy state
+PASS [178] @6386000: operation eventually asserts done
+PASS [179] @6386000: operation has exact iterative latency
+PASS [180] @6386000: done is valid and busy is low
+PASS [181] @6386000: result matches expected value
+PASS [182] @6386000: div_zero matches expected status
+PASS [183] @6396000: result and status held under backpressure
+PASS [184] @6406000: result and status held under backpressure
+PASS [185] @6416000: result and status held under backpressure
+PASS [186] @6426000: result handshake releases MDU
+CASE 20: MOD.WU divisor larger
+PASS [187] @6436000: operation enters busy state
+PASS [188] @6756000: operation eventually asserts done
+PASS [189] @6756000: operation has exact iterative latency
+PASS [190] @6756000: done is valid and busy is low
+PASS [191] @6756000: result matches expected value
+PASS [192] @6756000: div_zero matches expected status
+PASS [193] @6766000: result and status held under backpressure
+PASS [194] @6776000: result and status held under backpressure
+PASS [195] @6786000: result and status held under backpressure
+PASS [196] @6796000: result handshake releases MDU
+CASE 21: Reserved op
+PASS [197] @6806000: operation completes on acceptance edge
+PASS [198] @6806000: done is valid and busy is low
+PASS [199] @6806000: result matches expected value
+PASS [200] @6806000: div_zero matches expected status
+PASS [201] @6816000: result and status held under backpressure
+PASS [202] @6826000: result and status held under backpressure
+PASS [203] @6836000: result and status held under backpressure
+PASS [204] @6846000: result handshake releases MDU
+PASS [205] @6856000: busy-start test launches first request
+PASS [206] @6866000: start while busy is ignored; original operation continues
+PASS [207] @6876000: start while busy is ignored; original operation continues
+PASS [208] @6886000: start while busy is ignored; original operation continues
+PASS [209] @6896000: start while busy is ignored; original operation continues
+PASS [210] @6906000: start while busy is ignored; original operation continues
+PASS [211] @7176000: ignored busy starts do not corrupt original MUL result
+PASS [212] @7186000: busy-start test result is consumed
+PASS [213] @7196000: reset-abort test starts a DIV
+PASS [214] @7256000: DIV remains active before reset
+PASS [215] @7266000: synchronous reset cancels active MDU operation
+PASS [216] @7286000: divide-by-zero creates a pending completed result
+PASS [217] @7296000: reset discards a completed but unconsumed result
+CASE 22: post-reset MUL.W
+PASS [218] @7316000: operation enters busy state
+PASS [219] @7636000: operation eventually asserts done
+PASS [220] @7636000: operation has exact iterative latency
+PASS [221] @7636000: done is valid and busy is low
+PASS [222] @7636000: result matches expected value
+PASS [223] @7636000: div_zero matches expected status
+PASS [224] @7646000: result and status held under backpressure
+PASS [225] @7656000: result and status held under backpressure
+PASS [226] @7666000: result and status held under backpressure
+PASS [227] @7676000: result handshake releases MDU
+----------------------------------------------
+MDU CASES=22 CHECKS=227 ERRORS=0
+ALL TESTS PASSED (V0.8 iterative MDU module)
+$finish called at time : 7676 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_mdu_iterative.v" Line 308
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:00:23 2026...

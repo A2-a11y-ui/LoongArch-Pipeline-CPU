@@ -1,0 +1,74 @@
+Vivado 2019.1, SW Build 2552052, 2026-12-09
+Same synth_design inputs: ego1_top, xc7a35tcsg324-1, 97-word personal_b25.mem, repository clock and pin XDC.
+Selected lines from two actual runs. Resource rows are from report_utilization.
+
+[PR #45 baseline f07c3537b2be3e89460f74bacc1cb2616d92d94b]
+Synthesis finished with 0 errors, 0 critical warnings and 6 warnings.
+108 Infos, 12 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+SYNTH_AUDIT_COMPLETE top=ego1_top part=xc7a35tcsg324-1 words=97
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[31]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[30]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[29]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[28]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[27]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[26]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[31]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[30]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[29]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[28]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[27]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[26]
+Warning: Parallel synthesis criteria is not met
+|\u_cpu/u_cpu /u_dmem | mem_reg                            | Implied   | 256 x 32             | RAM256X1S x 32   |
+| Slice LUTs*                | 2890 |     0 |     20800 | 13.89 |
+| Slice Registers            | 2555 |     0 |     41600 |  6.14 |
+|   Register as Latch        |    0 |     0 |     41600 |  0.00 |
+|     RAMB18E1 only |    1 |       |           |       |
+
+[B25 tested RTL]
+Synthesis finished with 0 errors, 0 critical warnings and 28 warnings.
+112 Infos, 34 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+B25_SYNTH_COMPLETE top=ego1_top part=xc7a35tcsg324-1 words=97
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[31]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[30]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[29]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[28]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[27]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[26]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[31]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[30]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[29]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[28]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[27]
+WARNING: [Synth 8-3331] design imm_gen has unconnected port inst[26]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[21]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[20]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[19]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[18]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[17]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[16]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[15]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[14]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[13]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[12]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[11]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[10]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[9]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[8]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[7]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[6]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[5]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[4]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[3]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[2]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[1]
+WARNING: [Synth 8-3331] design load_store_decode_b25 has unconnected port inst[0]
+Warning: Parallel synthesis criteria is not met
+INFO: [Synth 8-6851] RAM (mem_reg) has partial Byte Wide Write Enable pattern, however no output register found in fanout of RAM. Recommended to use supported Byte Wide Write Enable template.
+|\u_cpu/u_cpu /u_dmem | mem_reg                            | Implied   | 256 x 32             | RAM256X1S x 32   |
+| Slice LUTs*                | 2980 |     0 |     20800 | 14.33 |
+| Slice Registers            | 2566 |     0 |     41600 |  6.17 |
+|   Register as Latch        |    0 |     0 |     41600 |  0.00 |
+|     RAMB18E1 only |    1 |       |           |       |

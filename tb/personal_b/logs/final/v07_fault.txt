@@ -1,0 +1,25 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:02:10 2026
+# Process ID: 29956
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/1cffe84172
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v07_fault.txt -mode tcl -source {xsim.dir/v07_fault/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v07_fault.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/1cffe84172\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v07_fault/xsim_script.tcl
+# xsim {v07_fault} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+COVERAGE FAULT pc=0000100c addr=00000002 store=0
+COVERAGE FAULT pc=00001014 addr=00000040 store=0
+COVERAGE FAULT pc=00001018 addr=00000006 store=1
+COVERAGE FAULT pc=0000101c addr=00000040 store=1
+V0.7 MEM FAULT RESULT WB=10/10 STORE=2/2 FAULT=4/4 LOAD_ERROR=2 STORE_ERROR=2 REQ=8/8 RESP=8/8 BR=1 STALL=60 IF_RESP_HELD=38 ERRORS=0
+ALL TESTS PASSED (V0.7 multi-cycle DMEM error response CPU regression)
+$finish called at time : 2925 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v07_mem_fault.v" Line 302
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:02:25 2026...

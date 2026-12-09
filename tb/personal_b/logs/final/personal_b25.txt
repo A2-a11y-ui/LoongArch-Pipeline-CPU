@@ -1,0 +1,23 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:04:40 2026
+# Process ID: 32796
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/de625fdeab
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\personal_b25.txt -mode tcl -source {xsim.dir/personal_b25/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/personal_b25.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/de625fdeab\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/personal_b25/xsim_script.tcl
+# xsim {personal_b25} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V09 SB RESULT WB=66/66 STORE=16/16 ERRORS=0
+B25 FPGA CHECKS=4864 ERRORS=0 SB_ERRORS=0 EX=95/95 WB=66 STORE=16 REQ=54 RESP=54 FAULT=10 STICKY=1
+B25 FPGA CONTROL MDU=8/8 BRANCH=2 MEM_STALL=546 LOAD_USE=0 IF_HOLD=635 HIT=71 MISS=25
+ALL TESTS PASSED (B25 FPGA CPU)
+$finish called at time : 13950 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_fpga.v" Line 242
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:04:53 2026...

@@ -1,0 +1,40 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:00:14 2026
+# Process ID: 36436
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/0e6e7172e8
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\dmem.txt -mode tcl -source {xsim.dir/dmem/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/dmem.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/0e6e7172e8\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/dmem/xsim_script.tcl
+# xsim {dmem} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+================================
+       DMEM TEST START
+================================
+[PASS] addr=00000004 data=12345678
+[PASS] addr=00000004 data=12345678
+[PASS] addr=00000008 data=aaaaaaaa
+[PASS] addr=0000000c data=55555555
+[PASS] addr=00000010 data=0f0f0f0f
+[PASS] addr=00000004 data=12345678
+[PASS] addr=00000004 data=12345678
+[PASS] addr=00000004 data=deadbeef
+[PASS] addr=00000000 data=0badf00d
+[PASS] addr=000003fc data=c001d00d
+[PASS] addr=00000004 data=deadbeef
+[PASS] addr=00000008 data=aaaaaaaa
+[PASS] addr=0000000c data=55555555
+[PASS] addr=00000010 data=0f0f0f0f
+================================
+Total errors: 0
+ALL TESTS PASSED
+================================
+$finish called at time : 102 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/tb_dmem.v" Line 143
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:00:23 2026...

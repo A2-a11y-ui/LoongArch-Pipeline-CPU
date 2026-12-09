@@ -1,0 +1,28 @@
+#-----------------------------------------------------------
+# xsim v2019.1 (64-bit)
+# SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+# IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+# Start of session at: Wed Dec  9 01:01:29 2026
+# Process ID: 15392
+# Current directory: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/43c96cc65b
+# Command line: xsim.exe -log C:\Users\shunlili\.codex\worktrees\personal-isa-b25\LoongArch-Pipeline-CPU\tb\personal_b\logs\final\v08_abort.txt -mode tcl -source {xsim.dir/v08_abort/xsim_script.tcl}
+# Log file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/personal_b/logs/final/v08_abort.txt
+# Journal file: C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/build/personal_b/xsim/43c96cc65b\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/v08_abort/xsim_script.tcl
+# xsim {v08_abort} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+SCENARIO A: reset during active MUL.W at PC 0x100c
+PASS: active MUL.W canceled; no pending result survived reset
+SCENARIO B: reset during active DIV.W at PC 0x1014
+PASS: active DIV.W canceled; no pending quotient survived reset
+SCENARIO C: reset while MUL.W Done is pending under injected MEM backpressure
+PASS: completed MUL.W result canceled before result_ready handshake
+SCENARIO D: full restart with ordered WB/Store/MDU scoreboards
+V0.8 MDU RESET-ABORT RESULT ACTIVE_MUL_ABORT=1 ACTIVE_DIV_ABORT=1 PENDING_DONE_ABORT=1 WB=7/7 STORE=1/1 MDU_START=2 MDU_RESULT=2 DMEM_REQ=3 DMEM_RESP=3 MDU_BUSY_CYCLES=64 MEM_STALL_CYCLES=30 IF_RESP_HELD=64 UNSUPPORTED=1 ERRORS=0
+ALL TESTS PASSED (V0.8 MDU reset-abort CPU integration)
+$finish called at time : 4495 ns : File "C:/Users/shunlili/.codex/worktrees/personal-isa-b25/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v08_mdu_reset_abort.v" Line 420
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 01:01:45 2026...
