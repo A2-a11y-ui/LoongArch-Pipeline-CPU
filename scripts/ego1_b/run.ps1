@@ -1,0 +1,141 @@
+param(
+    [ValidateSet('Full', 'Sim', 'Implementation')]
+    [string]$Mode = 'Full',
+    [string]$VivadoBin = 'D:/Xilinx/Vivado/2019.1/bin',
+    [ValidateSet('Default', 'Retiming')]
+    [string]$Strategy = 'Default',
+    [string[]]$Only = @()
+)
+$ErrorActionPreference = 'Stop'
+$VivadoBin = (Resolve-Path -LiteralPath $VivadoBin).Path
+$repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+$runName = (Get-Date -Format 'yyyyMMdd_HHmmss_fff') + "_${Mode}_$Strategy"
+$run = Join-Path $repo "build/ego1_b/$runName"
+$rtl = @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'sources.txt') |
+    ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$includes = @('rtl/common', 'rtl/fpga/ego1_b')
+
+function Run-Tool([string]$Tool, [string[]]$Arguments, [string]$Log) {
+    $exe = Join-Path $VivadoBin "$Tool.bat"
+    if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Missing tool $exe" }
+    $preference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & $exe @Arguments 2>&1 | ForEach-Object { $_.ToString() } |
+            Tee-Object -FilePath $Log | ForEach-Object { Write-Host $_ }
+        return $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $preference
+    }
+}
+
+function New-Case($File, $Inputs = @{}, $Generic = @()) {
+    @{ File = $File; Inputs = $Inputs; Generic = $Generic }
+}
+$b25 = 'tb/personal_b/programs'
+$cases = [ordered]@{
+    bank = New-Case 'tb/ego1_b/tb_ego1_b_bank.v'
+    checker = New-Case 'tb/ego1_b/tb_ego1_b_checker.v'
+    joint = New-Case 'tb/ego1_b/tb_ego1_b_top.v'
+    isa45 = New-Case 'tb/personal_a/tb_v09_isa45_full.v' @{
+        'v09_isa45_full.mem' = 'tb/personal_a/programs/v09_isa45_full.mem'
+    }
+    personal_b25 = New-Case 'tb/personal_b/tb_personal_b_fpga.v' @{
+        "$b25/personal_b25.mem" = "$b25/personal_b25.mem"
+        "$b25/personal_b25.golden" = "$b25/personal_b25.golden"
+    } @('MEM_FILE=tb/personal_b/programs/personal_b25.mem',
+        'GOLDEN_FILE=tb/personal_b/programs/personal_b25.golden', 'PROGRAM_WORDS=97')
+    subword_stream = New-Case 'tb/personal_b/tb_personal_b_stream.v' @{
+        "$b25/subword_stream.mem" = "$b25/subword_stream.mem"
+    }
+    width_unit = New-Case 'tb/personal_b/tb_personal_b_width_unit.v' @{} @('FULL_WIDTHS=1')
+    dmem_latency = New-Case 'tb/memory/tb_dmem_latency.v'
+    smoke = New-Case 'tb/pipeline_cpu/tb_pipeline_cpu_v09_fpga_smoke.v' @{
+        'fpga_demo.mem' = 'rtl/fpga/fpga_demo.mem'
+    }
+}
+$doSim = $Mode -ne 'Implementation'
+$doImpl = $Mode -ne 'Sim'
+if ($Only.Count -gt 0 -and -not $doSim) { throw '-Only requires simulation' }
+$tests = @($cases.Keys | Where-Object { $Only.Count -eq 0 -or $_ -in $Only })
+foreach ($name in $Only) {
+    if ($name -notin $tests) { throw "Unknown test $name" }
+}
+$inputs = @($rtl + 'rtl/common/cpu_defs.vh' + 'rtl/fpga/ego1_b/ego1_b_layout.vh' +
+    'rtl/fpga/ego1_b/ego1_b_counter.vh' +
+    'rtl/fpga/ego1_b/ego1_b_pins.xdc' + 'scripts/ego1_b/implement.tcl' +
+    'scripts/ego1_b/run.ps1' + 'scripts/ego1_b/sources.txt')
+$simRtl = $rtl + @('rtl/fpga/imem_bram.v', 'rtl/fpga/pipeline_cpu_fpga.v',
+    'tb/pipeline_cpu/v09_commit_scoreboard.v')
+if ($doSim) {
+    $inputs += $simRtl
+    foreach ($name in $tests) {
+        $inputs += @($cases[$name].File) + @($cases[$name].Inputs.Values)
+    }
+}
+$files = @{}
+foreach ($rel in ($inputs | Sort-Object -Unique)) {
+    $files[$rel] = (Resolve-Path -LiteralPath (Join-Path $repo $rel)).Path
+}
+New-Item -ItemType Directory -Path $run | Out-Null
+Write-Host "Evidence directory $run"
+$results = @()
+$implementationPassed = $true
+Push-Location -LiteralPath $run
+try {
+    & git -C $repo rev-parse HEAD | Set-Content -Encoding ascii 'git_head.txt'
+    & git -C $repo status --short --branch | Set-Content -Encoding utf8 'git_status.txt'
+    $files.Keys | Sort-Object | ForEach-Object {
+        [pscustomobject]@{ File = $_; SHA256 = (Get-FileHash -LiteralPath $files[$_]).Hash }
+    } | Export-Csv -NoTypeInformation -Encoding utf8 'sources.csv'
+    if ($doSim) {
+        $xvlogArgs = @()
+        foreach ($dir in $includes) { $xvlogArgs += @('-i', (Join-Path $repo $dir)) }
+        $xvlogArgs += @($simRtl | ForEach-Object { $files[$_] })
+        foreach ($name in $tests) {
+            $test = $cases[$name]
+            foreach ($target in $test.Inputs.Keys) {
+                $destination = Join-Path $run $target
+                New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination) | Out-Null
+                Copy-Item -LiteralPath $files[$test.Inputs[$target]] -Destination $destination
+            }
+            $xvlogArgs += $files[$test.File]
+        }
+        if ((Run-Tool 'xvlog' $xvlogArgs 'compile.txt') -ne 0) { throw 'xvlog failed' }
+        foreach ($name in $tests) {
+            $test = $cases[$name]
+            $top = [IO.Path]::GetFileNameWithoutExtension($test.File)
+            $elab = @($top, '-s', $name, '-mt', '2', '-timescale', '1ns/1ps')
+            foreach ($generic in $test.Generic) { $elab += @('-generic_top', ('"{0}"' -f $generic)) }
+            $status = 'FAIL'
+            $summary = 'Elaboration failed'
+            if ((Run-Tool 'xelab' $elab "$name.elab.txt") -eq 0) {
+                $code = Run-Tool 'xsim' @($name, '-runall') "$name.sim.txt"
+                $output = Get-Content -Raw -LiteralPath "$name.sim.txt"
+                $summary = @($output -split '\r?\n' |
+                    Where-Object { $_ -match '(?i)errors\s*=|\btotal checks\s*=' }) -join ' | '
+                $status = if ($code -eq 0 -and
+                    $output -match '(?m)^\s*ALL TESTS PASSED\b' -and
+                    $output -notmatch '(?im)^\s*(FAIL\b|FATAL\b|ERROR:)' -and
+                    $output -notmatch '(?i)errors\s*=\s*[1-9][0-9]*') { 'PASS' } else { 'FAIL' }
+            }
+            $results += [pscustomobject]@{ Test = $name; Status = $status; Summary = $summary }
+        }
+        $results | Export-Csv -NoTypeInformation -Encoding utf8 'sim_summary.csv'
+        $results | Format-Table -AutoSize -Wrap | Out-Host
+    }
+    if ($doImpl) {
+        $impl = Join-Path $PSScriptRoot 'implement.tcl'
+        $code = Run-Tool 'vivado' @('-mode', 'batch', '-source', $impl,
+            '-tclargs', $repo, $Strategy) 'implementation_console.txt'
+        $implementationPassed = $code -eq 0 -and
+            [bool](Select-String -LiteralPath 'implementation_console.txt' -SimpleMatch 'EGO1 IMPLEMENTATION PASSED')
+        if ($implementationPassed) { Write-Host 'Implementation PASS' }
+    }
+} finally {
+    Pop-Location
+    Write-Host "Evidence directory $run"
+}
+if (@($results | Where-Object Status -ne 'PASS').Count -or -not $implementationPassed) {
+    throw 'Verification failed. See the archived logs and reports.'
+}
