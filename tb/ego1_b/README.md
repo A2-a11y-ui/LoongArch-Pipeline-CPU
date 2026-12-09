@@ -60,7 +60,7 @@ LED[7:0] 指示当前状态对应 ID，忙时为运行 ID，有结果时为结�
 .\scripts\ego1_b\run.ps1 -Mode Sim -Only bank,checker,joint,stress
 .\scripts\ego1_b\run.ps1 -Mode Netlist
 .\scripts\ego1_b\run.ps1 -Mode Implementation -Strategy Default -Bitstream
-.\scripts\ego1_b\run.ps1 -Mode Implementation -Strategy Retiming -Bitstream
+.\scripts\ego1_b\run.ps1 -Mode Implementation -Strategy Explore -Bitstream
 ```
 
 脚本从自身目录定位 checkout。每次在 `build/ego1_b/` 新建带时间的运行目录，保存 XSim 编译、展开与运行日志、输入 SHA-256、源码基线、事件 CSV、综合与实现报告、引脚、时钟及 CDC 检查、DCP。旧测试沿用既有 Golden 和断言。`Netlist` 分别运行 RTL 与综合后功能网表的引脚级 Golden，并比较完整输出轨迹的 SHA-256。该仿真缩短了整形与扫描周期。时序满足时，`-Bitstream` 才调用 Vivado 的 DRC 和 bitstream 生成。
