@@ -1,0 +1,22 @@
+source tb_v09_isa34_full.tcl
+# set curr_wave [current_wave_config]
+# if { [string length $curr_wave] == 0 } {
+#   if { [llength [get_objects]] > 0} {
+#     add_wave /
+#     set_property needs_save false [current_wave_config]
+#   } else {
+#      send_msg_id Add_Wave-1 WARNING "No top level signals found. Simulator will start without a wave window. If you want to open a wave window go to 'File->New Waveform Configuration' or type 'create_wave_config' in the TCL console."
+#   }
+# }
+# run 1000ns
+xsim: Time (s): cpu = 00:00:05 ; elapsed = 00:00:07 . Memory (MB): peak = 891.875 ; gain = 0.000
+INFO: [USF-XSim-96] XSim completed. Design snapshot 'tb_v09_isa34_full_behav' loaded.
+INFO: [USF-XSim-97] XSim simulation ran for 1000ns
+launch_simulation: Time (s): cpu = 00:00:05 ; elapsed = 00:00:12 . Memory (MB): peak = 891.875 ; gain = 0.000
+run all
+V09 SB RESULT WB=48/48 STORE=3/3 ERRORS=0
+INFO ISA34 LOAD_USE=0: no natural load-use interlock occurred; verify load-use with a separate directed hazard regression
+--------------------------------------------------------
+V09 ISA34 RESULT TYPES=34/34 WB=48/48 STORE=3/3 BR=7/7 REDIRECT=5 MDU=7/7 DMEM=7/7 LOAD_USE=0 CACHE_HIT=45 CACHE_MISS=16 OTHER_ERRORS=0 SB_ERRORS=0
+ALL TESTS PASSED (V0.9 FPGA CPU ISA34 instruction regression; load-use directed coverage separate)
+$finish called at time : 8300 ns : File "D:/CPU_Project/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_v09_isa34_full.v" Line 347
