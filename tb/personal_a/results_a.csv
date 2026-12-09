@@ -1,0 +1,2 @@
+case_id,student_id,instruction,actual_pc,actual_rd,actual_data,wb_count,store_count,program_done,fault_sticky,reg_r3,cycles,sb_errors,other_errors,status
+A01,2024218356,ADDI.W,0x00001000,3,0x00000164,1,0,1,0,0x00000164,199,0,0,PASS
