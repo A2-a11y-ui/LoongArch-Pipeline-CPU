@@ -6,10 +6,10 @@ synth_design completed successfully
 opt_design completed successfully
 25 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
 place_design completed successfully
-4 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+30 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
 phys_opt_design completed successfully
 WARNING: [Route 35-328] Router estimated timing not met.
-14 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+45 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
 route_design completed successfully
 43 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
 phys_opt_design completed successfully

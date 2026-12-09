@@ -33,6 +33,8 @@ Mock A 联合仿真中，临时 A 用例 RUN 为 68 周期，B AND/V0 为 129 �
 
 DRC 0 项违例，CDC 识别出 7 组深度为 2 的 ASYNC_REG 同步器，均是物理按键、SW7、复位输入。时序检查无未约束内部端点。[DRC](implementation/drc_post_route.rpt) · [CDC](implementation/cdc_post_route.rpt)
 
-综合阶段 50 条为裁剪无用的子模块端口位或指令字段，另有 1 条 Bank FSM 内部寄存器裁剪。路由器在最终物理优化之前报过 1 条估计时序 warning，最终时序以布线后报告为准。原始报告、完整实现日志及 DCP 位于 `build/ego1_b/20261209_172817_750_Implementation/`。归档实现的 RTL、头文件、XDC SHA-256 与被测提交一致。对应运行早于脚本增加策略选项，默认综合与实现命令一致。[实现日志摘录](implementation/console_excerpt.txt) · [实现输入 SHA-256](implementation/sources.csv)
+综合阶段 50 条为裁剪无用的子模块端口位或指令字段，另有 1 条 Bank FSM 内部寄存器裁剪。路由器在最终物理优化之前报过 1 条估计时序 warning，最终时序以布线后报告为准。在被测提交上用默认脚本独立复跑，得到了相同的余量和资源占用。本次归档取自该复跑，原始报告、完整实现日志及 DCP 位于 `build/ego1_b/20261209_173500_432_Implementation_Default/`。[实现日志摘录](implementation/console_excerpt.txt) · [实现输入 SHA-256](implementation/sources.csv)
+
+可选 `-Strategy Retiming` 也通过 100 MHz，WNS +0.050 ns、TNS 0.000 ns、WHS +0.052 ns、THS 0.000 ns，布线后 3832 LUT、3544 FF、0 BRAM、0 DSP。原始日志和报告在 `build/ego1_b/20261209_172950_389_Implementation_Retiming/`。[Retiming 实跑摘要](implementation/retiming_summary.txt)
 
 已通过的时序对应 Mock A，setup 余量为 9 ps。正式 A 接入并替换临时 ID 0 后需复跑联合 XSim、综合和实现。本轮没有 EGO1 实板验收数据。
