@@ -1,0 +1,10 @@
+CaseId,Instruction,Mem,ProgramWords,TargetRd,TargetData,Scenario,RomWords,EndPC,TwoSource
+2,ADD.W,case002.mem,8,5,00000085,dual_source_and_newest_priority,8,00001020,1
+5,SUB.W,case005.mem,8,5,00000057,dual_source_and_newest_priority,8,00001020,1
+8,ADDI.W,case008.mem,8,5,0000000D,immediate_and_newest_priority,8,00001020,0
+11,SLT,case011.mem,8,5,00000000,dual_source_and_newest_priority,8,00001020,1
+14,SLTU,case014.mem,8,5,00000001,dual_source_and_newest_priority,8,00001020,1
+17,SLTI,case017.mem,8,5,00000000,immediate_and_newest_priority,8,00001020,0
+20,SLL.W,case020.mem,8,5,000000E0,dual_source_and_newest_priority,8,00001020,1
+23,SRL.W,case023.mem,8,5,00000008,dual_source_and_newest_priority,8,00001020,1
+26,SRA.W,case026.mem,8,5,FFFFFFFE,dual_source_and_newest_priority,8,00001020,1
