@@ -1,0 +1,253 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date         : Thu Dec 10 20:22:27 2026
+| Host         : shun running 64-bit major release  (build 9200)
+| Command      : report_timing -delay_type min_max -max_paths 5 -file paths_post_route.rpt
+| Design       : ego1_b_top
+| Device       : 7a35t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+-------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.049ns  (arrival time - required time)
+  Source:                 u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand_reg[35]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand_reg[36]/D
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (sys_clk rise@0.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        0.409ns  (logic 0.246ns (60.199%)  route 0.163ns (39.801%))
+  Logic Levels:           1  (LUT2=1)
+  Clock Path Skew:        0.268ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.984ns
+    Source Clock Delay      (SCD):    1.471ns
+    Clock Pessimism Removal (CPR):    0.245ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.246     0.246 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.634     0.880    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.906 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3426, routed)        0.565     1.471    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/clk_IBUF_BUFG
+    SLICE_X46Y49         FDRE                                         r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand_reg[35]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X46Y49         FDRE (Prop_fdre_C_Q)         0.148     1.619 r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand_reg[35]/Q
+                         net (fo=4, routed)           0.163     1.782    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand[35]
+    SLICE_X44Y50         LUT2 (Prop_lut2_I1_O)        0.098     1.880 r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand[36]_i_1/O
+                         net (fo=1, routed)           0.000     1.880    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand[36]_i_1_n_0
+    SLICE_X44Y50         FDRE                                         r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand_reg[36]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.434     0.434 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.689     1.123    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.152 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3426, routed)        0.833     1.984    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/clk_IBUF_BUFG
+    SLICE_X44Y50         FDRE                                         r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand_reg[36]/C
+                         clock pessimism             -0.245     1.739
+    SLICE_X44Y50         FDRE (Hold_fdre_C_D)         0.092     1.831    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand_reg[36]
+  -------------------------------------------------------------------
+                         required time                         -1.831
+                         arrival time                           1.880
+  -------------------------------------------------------------------
+                         slack                                  0.049
+
+Slack (MET) :             0.077ns  (arrival time - required time)
+  Source:                 u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_A/ADR1
+                            (rising edge-triggered cell RAMS64E clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (sys_clk rise@0.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        0.423ns  (logic 0.141ns (33.330%)  route 0.282ns (66.670%))
+  Logic Levels:           0
+  Clock Path Skew:        0.037ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.986ns
+    Source Clock Delay      (SCD):    1.470ns
+    Clock Pessimism Removal (CPR):    0.479ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.246     0.246 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.634     0.880    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.906 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3426, routed)        0.564     1.470    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/clk_IBUF_BUFG
+    SLICE_X49Y39         FDRE                                         r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X49Y39         FDRE (Prop_fdre_C_Q)         0.141     1.611 r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/Q
+                         net (fo=128, routed)         0.282     1.893    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/A1
+    SLICE_X52Y39         RAMS64E                                      r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_A/ADR1
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.434     0.434 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.689     1.123    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.152 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3426, routed)        0.835     1.986    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/WCLK
+    SLICE_X52Y39         RAMS64E                                      r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_A/CLK
+                         clock pessimism             -0.479     1.507
+    SLICE_X52Y39         RAMS64E (Hold_rams64e_CLK_ADR1)
+                                                      0.309     1.816    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_A
+  -------------------------------------------------------------------
+                         required time                         -1.816
+                         arrival time                           1.893
+  -------------------------------------------------------------------
+                         slack                                  0.077
+
+Slack (MET) :             0.077ns  (arrival time - required time)
+  Source:                 u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_B/ADR1
+                            (rising edge-triggered cell RAMS64E clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (sys_clk rise@0.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        0.423ns  (logic 0.141ns (33.330%)  route 0.282ns (66.670%))
+  Logic Levels:           0
+  Clock Path Skew:        0.037ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.986ns
+    Source Clock Delay      (SCD):    1.470ns
+    Clock Pessimism Removal (CPR):    0.479ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.246     0.246 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.634     0.880    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.906 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3426, routed)        0.564     1.470    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/clk_IBUF_BUFG
+    SLICE_X49Y39         FDRE                                         r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X49Y39         FDRE (Prop_fdre_C_Q)         0.141     1.611 r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/Q
+                         net (fo=128, routed)         0.282     1.893    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/A1
+    SLICE_X52Y39         RAMS64E                                      r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_B/ADR1
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.434     0.434 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.689     1.123    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.152 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3426, routed)        0.835     1.986    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/WCLK
+    SLICE_X52Y39         RAMS64E                                      r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_B/CLK
+                         clock pessimism             -0.479     1.507
+    SLICE_X52Y39         RAMS64E (Hold_rams64e_CLK_ADR1)
+                                                      0.309     1.816    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_B
+  -------------------------------------------------------------------
+                         required time                         -1.816
+                         arrival time                           1.893
+  -------------------------------------------------------------------
+                         slack                                  0.077
+
+Slack (MET) :             0.077ns  (arrival time - required time)
+  Source:                 u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_C/ADR1
+                            (rising edge-triggered cell RAMS64E clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (sys_clk rise@0.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        0.423ns  (logic 0.141ns (33.330%)  route 0.282ns (66.670%))
+  Logic Levels:           0
+  Clock Path Skew:        0.037ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.986ns
+    Source Clock Delay      (SCD):    1.470ns
+    Clock Pessimism Removal (CPR):    0.479ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.246     0.246 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.634     0.880    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.906 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3426, routed)        0.564     1.470    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/clk_IBUF_BUFG
+    SLICE_X49Y39         FDRE                                         r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X49Y39         FDRE (Prop_fdre_C_Q)         0.141     1.611 r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/Q
+                         net (fo=128, routed)         0.282     1.893    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/A1
+    SLICE_X52Y39         RAMS64E                                      r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_C/ADR1
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.434     0.434 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.689     1.123    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.152 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3426, routed)        0.835     1.986    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/WCLK
+    SLICE_X52Y39         RAMS64E                                      r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_C/CLK
+                         clock pessimism             -0.479     1.507
+    SLICE_X52Y39         RAMS64E (Hold_rams64e_CLK_ADR1)
+                                                      0.309     1.816    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_C
+  -------------------------------------------------------------------
+                         required time                         -1.816
+                         arrival time                           1.893
+  -------------------------------------------------------------------
+                         slack                                  0.077
+
+Slack (MET) :             0.077ns  (arrival time - required time)
+  Source:                 u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_D/ADR1
+                            (rising edge-triggered cell RAMS64E clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (sys_clk rise@0.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        0.423ns  (logic 0.141ns (33.330%)  route 0.282ns (66.670%))
+  Logic Levels:           0
+  Clock Path Skew:        0.037ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.986ns
+    Source Clock Delay      (SCD):    1.470ns
+    Clock Pessimism Removal (CPR):    0.479ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.246     0.246 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.634     0.880    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.906 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3426, routed)        0.564     1.470    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/clk_IBUF_BUFG
+    SLICE_X49Y39         FDRE                                         r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X49Y39         FDRE (Prop_fdre_C_Q)         0.141     1.611 r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/pending_addr_reg[3]/Q
+                         net (fo=128, routed)         0.282     1.893    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/A1
+    SLICE_X52Y39         RAMS64E                                      r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_D/ADR1
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.434     0.434 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.689     1.123    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.152 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3426, routed)        0.835     1.986    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/WCLK
+    SLICE_X52Y39         RAMS64E                                      r  u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_D/CLK
+                         clock pessimism             -0.479     1.507
+    SLICE_X52Y39         RAMS64E (Hold_rams64e_CLK_ADR1)
+                                                      0.309     1.816    u_validation/u_banked/g_g31v_core.u_cpu/u_dmem/mem_reg_0_255_5_5/RAMS64E_D
+  -------------------------------------------------------------------
+                         required time                         -1.816
+                         arrival time                           1.893
+  -------------------------------------------------------------------
+                         slack                                  0.077

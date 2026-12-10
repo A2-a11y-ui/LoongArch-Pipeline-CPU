@@ -1,0 +1,32 @@
+
+****** Vivado v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source discover.tcl
+# open_hw
+# connect_hw_server -url localhost:3121
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Labtools 27-2222] Launching hw_server...
+INFO: [Labtools 27-2221] Launch Output:
+
+****** Xilinx hw_server v2019.1
+  **** Build date : May 24 2019 at 15:13:31
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+
+
+
+# puts "EGO1 JTAG TARGET_COUNT=[llength [get_hw_targets -quiet]]"
+EGO1 JTAG TARGET_COUNT=0
+# disconnect_hw_server
+# close_hw
+****** Webtalk v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source C:/Users/shunlili/.codex/worktrees/ego1-b25-v0-bank/LoongArch-Pipeline-CPU/build/ego1_b/jtag_discovery_2019_1/.Xil/Vivado-43676-shun/webtalk/labtool_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Thu Dec 10 20:20:38 2026...
+INFO: [Common 17-206] Exiting Vivado at Thu Dec 10 20:20:38 2026...

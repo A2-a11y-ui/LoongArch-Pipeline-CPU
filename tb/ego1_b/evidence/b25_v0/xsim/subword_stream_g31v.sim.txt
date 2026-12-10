@@ -1,0 +1,20 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/subword_stream_g31v/xsim_script.tcl
+# xsim {subword_stream_g31v} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+B25 ABORT pc=00001014 response_pending=0 req=2 resp=1 older_stores=1 RAM[0]=78a71f01
+B25 ABORT pc=00001018 response_pending=1 req=3 resp=2 older_stores=1 RAM[0]=78a71f01
+B25 ABORT pc=00001020 response_pending=0 req=5 resp=4 older_stores=2 RAM[0]=78a7a701
+V09 SB RESULT WB=13/13 STORE=6/6 ERRORS=0
+B25 STREAM CHECKS=739 ERRORS=0 SB_ERRORS=0 ABORT=3 WB=13 STORE=6 REQ=13 RESP=13 LOAD_USE=6 IF_HOLD=76 MDU=1/1
+ALL TESTS PASSED (B25 subword Load-use and Reset-Abort)
+$finish called at time : 2980 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-b25-v0-bank/LoongArch-Pipeline-CPU/build/ego1_b/20261210_201738_008_Sim_Default/subword_stream_g31v.v" Line 250
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 20:20:59 2026...
