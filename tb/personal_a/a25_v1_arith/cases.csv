@@ -1,0 +1,10 @@
+CaseId,Instruction,Mem,ProgramWords,TargetRd,TargetData,Scenario,RomWords,EndPC
+1,ADD.W,case001.mem,4,5,80000000,signed_max_plus_one,4,00001010
+4,SUB.W,case004.mem,3,5,7FFFFFFF,signed_min_minus_one,4,0000100C
+7,ADDI.W,case007.mem,2,5,7FFFF800,imm12_min_and_wrap,4,00001008
+10,SLT,case010.mem,3,5,00000001,signed_min_lt_max,4,0000100C
+13,SLTU,case013.mem,3,5,00000001,unsigned_max_positive_lt_sign_bit,4,0000100C
+16,SLTI,case016.mem,2,5,00000000,signed_immediate_equality,4,00001008
+19,SLL.W,case019.mem,3,5,80000000,shift_63_low5_31,4,0000100C
+22,SRL.W,case022.mem,3,5,FFFFFFFF,shift_32_low5_zero,4,0000100C
+25,SRA.W,case025.mem,3,5,FFFFFFFF,negative_shift_operand_low5_31,4,0000100C
