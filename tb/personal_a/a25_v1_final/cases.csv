@@ -1,0 +1,8 @@
+CaseId,Instruction,Mem,ProgramWords,TargetRd,TargetData,MduCount,Scenario,RomWords,EndPC
+55,SLTUI,case055.mem,2,5,00000001,0,signed_extend_imm12_then_unsigned_compare,4,00001008
+58,MUL.W,case058.mem,3,5,00000000,1,low_word_truncation,4,0000100C
+61,MULH.W,case061.mem,3,5,FFFFFFFE,1,signed_negative_high_word,4,0000100C
+64,DIV.W,case064.mem,3,5,D5555556,1,signed_min_div_three_trunc_toward_zero,4,0000100C
+67,MOD.W,case067.mem,3,5,0000003F,1,positive_dividend_negative_divisor,4,0000100C
+70,XORI,case070.mem,2,5,FFFFF000,0,imm12_zero_extension,4,00001008
+73,LU12I.W,case073.mem,1,5,FFFFF000,0,all_ones_imm20,4,00001004
