@@ -1,0 +1,16 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/width_unit/xsim_script.tcl
+# xsim {width_unit} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+B25 WIDTH UNIT CHECKS=353 ERRORS=0 REQ=33 RESP=30 STORE=8
+ALL TESTS PASSED (B25 width unit)
+$finish called at time : 2076 ns : File "C:/Users/shunlili/.codex/worktrees/b-ego1-rom-checker/LoongArch-Pipeline-CPU/tb/personal_b/tb_personal_b_width_unit.v" Line 278
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 17:32:38 2026...

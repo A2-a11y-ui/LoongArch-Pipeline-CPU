@@ -1,0 +1,26 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date         : Wed Dec  9 17:40:28 2026
+| Host         : shun running 64-bit major release  (build 9200)
+| Command      : report_timing_summary -delay_type min_max -check_timing_verbose -report_unconstrained -file timing_post_route.rpt
+| Design       : ego1_b_top
+| Device       : 7a35t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+-----------------------------------------------------------------------------------------------------------------------------------
+
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------
+      0.050        0.000                      0                11394        0.052        0.000                      0                11394        3.750        0.000                       0                  3756
+
+
+All user specified timing constraints are met.
+
+| Slice LUTs                 | 3832 |     0 |     20800 | 18.42 |
+|   Register as Flip Flop    | 3544 |     0 |     41600 |  8.52 |
+| Block RAM Tile |    0 |     0 |        50 |  0.00 |
+| DSPs      |    0 |     0 |        90 |  0.00 |
+
+EGO1 IMPLEMENTATION SETUP_SLACK=0.050 HOLD_SLACK=0.052
+EGO1 IMPLEMENTATION PASSED

@@ -1,0 +1,16 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/pin_test/xsim_script.tcl
+# xsim {pin_test} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+EGO1 PINS CHECKS=1508 ERRORS=0 RESULTS=5 PIN_SAMPLES=2285
+ALL TESTS PASSED (EGO1 pin validation)
+$finish called at time : 23027 ns : File "C:/Users/shunlili/.codex/worktrees/b-ego1-rom-checker/LoongArch-Pipeline-CPU/tb/ego1_b/tb_ego1_b_pins.v" Line 170
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 18:09:58 2026...

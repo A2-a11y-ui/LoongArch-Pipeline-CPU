@@ -1,0 +1,39 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date         : Wed Dec  9 18:09:08 2026
+| Host         : shun running 64-bit major release  (build 9200)
+| Command      : report_drc -ruledeck bitstream_checks -file drc_bitstream.rpt
+| Design       : ego1_b_top
+| Device       : xc7a35tcsg324-1
+| Speed File   : -1
+| Design State : Fully Routed
+------------------------------------------------------------------------------------
+
+Report DRC
+
+Table of Contents
+-----------------
+1. REPORT SUMMARY
+2. REPORT DETAILS
+
+1. REPORT SUMMARY
+-----------------
+            Netlist: ego1_b_top
+          Floorplan: design_1
+      Design limits: <entire design considered>
+           Ruledeck: bitstream_checks
+             Max violations: <unlimited>
+             Violations found: 1
++-------------+----------+---------------------------------+------------+
+| Rule        | Severity | Description                     | Violations |
++-------------+----------+---------------------------------+------------+
+| PLBUFGOPT-1 | Warning  | Non-Optimal connections to BUFG | 1          |
++-------------+----------+---------------------------------+------------+
+
+2. REPORT DETAILS
+-----------------
+PLBUFGOPT-1#1 Warning
+Non-Optimal connections to BUFG
+A non-muxed BUFG clk_IBUF_BUFG_inst is driven by another global buffer clk_IBUF_BUFG_inst_replica. Remove non-muxed BUFG if it is not desired
+Related violations: <none>
