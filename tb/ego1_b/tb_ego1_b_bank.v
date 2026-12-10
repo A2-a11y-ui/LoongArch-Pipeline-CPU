@@ -30,6 +30,7 @@ module tb_ego1_b_bank;
         .mem_ready(mem_ready), .mem_addr_valid(mem_addr_valid), .mem_rdata(mem_data)
     );
 
+    wire [8:0] allocated_words = u_bank.rom_words;
     integer checks = 0, errors = 0, valid_ids = 0, unavailable_ids = 0, invalid_ids = 0;
     integer cancels = 0, reads = 0, id, stage;
     reg expected_available;
@@ -97,7 +98,7 @@ module tb_ego1_b_bank;
         rom_rst = 0;
         verify(!case_ready && !bank_valid, "clean reset");
         for (id = 0; id < 256; id = id + 1) begin
-            expected_available = (id < 75 && id % 3 == 0) || (id >= 75 && id < 150);
+            expected_available = id < 150;
             offer(id[7:0], expected_available);
             retire;
             if (expected_available) begin
@@ -112,6 +113,8 @@ module tb_ego1_b_bank;
                 else
                     verify(words > 0 && base_word >= 24 && base_word[1:0] == 0,
                            "case metadata describes an aligned, nonempty image");
+                verify(allocated_words == ((words + 3) & ~3) &&
+                       base_word + allocated_words <= 2048, "ROM allocation is distinct from ProgramWords");
                 valid_ids = valid_ids + 1;
             end else begin
                 verify(bank_valid && bank_id == last_available,
@@ -129,13 +132,18 @@ module tb_ego1_b_bank;
         read_rom(0, 32'h0285C402, 1);
         read_rom(44, 32'h00100C5C, 1);
         read_rom(48, 0, 0);
+        offer(74, 1);
+        retire;
+        verify(bank_id == 74 && base_word >= 1024 && words == 8, "A V2 uses the added ROM address bit");
+        read_rom(0, 32'h02859003, 1);
+        read_rom(32, 0, 0);
         test_layout = 1;
-        test_base = 1020;
+        test_base = 2044;
         test_words = 4;
         read_rom(12, 32'h02800000, 1);
         test_words = 5;
         read_rom(0, 0, 0);
-        test_base = 1024;
+        test_base = 2048;
         test_words = 4;
         read_rom(0, 0, 0);
         test_base = 257;
@@ -203,7 +211,7 @@ module tb_ego1_b_bank;
         tick;
         verify(!bank_valid && !case_ready && words == 0, "system reset clears bank and lookup");
         read_rom(0, 0, 0);
-        verify(valid_ids == 100 && unavailable_ids == 50 && invalid_ids == 106 && cancels == 3,
+        verify(valid_ids == 150 && unavailable_ids == 0 && invalid_ids == 106 && cancels == 3,
                "full ID matrix and cancel stages covered");
 
         $display("EGO1 BANK CHECKS=%0d ERRORS=%0d AVAILABLE=%0d UNAVAILABLE=%0d INVALID=%0d CANCEL=%0d READS=%0d",

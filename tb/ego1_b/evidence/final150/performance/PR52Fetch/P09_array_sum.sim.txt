@@ -1,0 +1,15 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/P09_array_sum/xsim_script.tcl
+# xsim {P09_array_sum} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+G31V PERF RESULT CYCLES=735 DONE=753 RETIRE=136 WB=87 STORE=17 BR=32 REDIRECT=30 MDU=0 DMEM=33 ERRORS=0
+$finish called at time : 8060 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-150-cases/LoongArch-Pipeline-CPU/tb/ego1_b/tb_ego1_g31v_performance.v" Line 110
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 23:08:32 2026...

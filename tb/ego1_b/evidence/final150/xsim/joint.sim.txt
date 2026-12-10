@@ -1,0 +1,44 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/joint/xsim_script.tcl
+# xsim {joint} -autoloadwcfg -tclbatch {joint_wave.tcl}
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+source joint_wave.tcl
+## open_vcd joint.vcd
+## foreach signal {
+##     clk sys_rst_n rst owner_raw owner_stable owner_ready btn_raw key_pulse
+##     sel_case_id active_case_id result_case_id result_valid result_pass result_reason
+##     cpu_rst run_enable case_req case_ready case_available check_init
+##     program_done check_finish check_done check_pass busy
+##     u_validation/bank_case_id u_validation/case_words
+##     u_validation/wb_valid u_validation/wb_pc u_validation/wb_rd u_validation/wb_data
+##     u_validation/store_valid u_validation/store_addr u_validation/store_data
+##     u_validation/dmem_req u_validation/dmem_resp u_validation/stop_pc
+##     u_validation/u_banked/redirect_q u_validation/u_banked/rom_req
+## } {
+##     set signal_object [get_objects /tb_ego1_b_top/dut/$signal]
+##     if {[llength $signal_object] != 1} {error "Missing joint waveform signal $signal"}
+##     log_vcd $signal_object
+## }
+## foreach signal {credit_pending credit_draining credit_count} {
+##     set signal_object [get_objects /tb_ego1_b_top/$signal]
+##     if {[llength $signal_object] != 1} {error "Missing joint waveform signal $signal"}
+##     log_vcd $signal_object
+## }
+## run all
+EGO1 JOINT CASE=0 PC=0000100c VALUE=000001d5 RUN_CYCLES=39 WB=3 STORE=0 DMEM=0/0 FETCH=3 PAD=1 BAD_GOLDEN=02 BAD_BANK=02
+EGO1 JOINT CASE=75 PC=00001034 VALUE=00000001 RUN_CYCLES=93 WB=9 STORE=2 DMEM=4/4 FETCH=12 PAD=3 BAD_GOLDEN=02 BAD_BANK=02
+EGO1 JOINT CASE=0 PC=0000100c VALUE=000001d5 RUN_CYCLES=39 WB=3 STORE=0 DMEM=0/0 FETCH=3 PAD=1 BAD_GOLDEN=02 BAD_BANK=02
+EGO1 JOINT CASE=0 PC=0000100c VALUE=000001d5 RUN_CYCLES=39 WB=3 STORE=0 DMEM=0/0 FETCH=3 PAD=1 BAD_GOLDEN=02 BAD_BANK=02
+EGO1 JOINT CASE=75 PC=00001034 VALUE=00000001 RUN_CYCLES=93 WB=9 STORE=2 DMEM=4/4 FETCH=12 PAD=3 BAD_GOLDEN=02 BAD_BANK=02
+EGO1 JOINT CHECKS=317 ERRORS=0 PASS_RUNS=5 GOLDEN_REJECTED=5 BANK_REJECTED=5 ABORT=1 UNAVAILABLE=1 ARM=24 INIT=6 FINISH=5
+ALL TESTS PASSED (EGO1 physical top with formal A and ISA45 CPU)
+$finish called at time : 9266 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-150-cases/LoongArch-Pipeline-CPU/tb/ego1_b/tb_ego1_b_top.v" Line 371
+## close_vcd
+## quit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 23:05:20 2026...

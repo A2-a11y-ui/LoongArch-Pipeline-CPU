@@ -1,0 +1,10 @@
+Cell,Primitive,Site
+u_validation/u_bank/requested_id_reg_rep,RAMB18E1,RAMB18_X2Y2
+u_validation/u_bank/requested_id_reg_rep__0,RAMB18E1,RAMB18_X2Y0
+u_validation/u_bank/requested_id_reg_rep__1,RAMB18E1,RAMB18_X2Y3
+u_validation/u_bank/requested_id_reg_rep__2,RAMB18E1,RAMB18_X2Y1
+u_validation/u_banked/u_rom/pending_word_reg_0,RAMB36E1,RAMB36_X1Y1
+u_validation/u_banked/u_rom/pending_word_reg_1,RAMB36E1,RAMB36_X1Y0
+u_validation/u_checker/u_golden/store_word_reg,RAMB18E1,RAMB18_X1Y4
+u_validation/u_checker/u_golden/wb_word_reg_0,RAMB36E1,RAMB36_X1Y3
+u_validation/u_checker/u_golden/wb_word_reg_1,RAMB18E1,RAMB18_X1Y5

@@ -1,0 +1,18 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/isa45_g31v/xsim_script.tcl
+# xsim {isa45_g31v} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V09 SB RESULT WB=59/59 STORE=5/5 ERRORS=0
+--------------------------------------------------------
+V09 ISA45 RESULT TYPES=45/45 WB=59/59 STORE=5/5 BR=15/15 REDIRECT=9 MDU=7/7 DMEM=13/13 LOAD_USE=40 CACHE_HIT=77 CACHE_MISS=22 OTHER_ERRORS=0 SB_ERRORS=0
+ALL TESTS PASSED (V0.9 FPGA CPU ISA45 instruction regression; load-use directed coverage separate)
+$finish called at time : 7330 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-150-cases/LoongArch-Pipeline-CPU/build/ego1_b/20261210_231120_505_Sim_Default/isa45_g31v.v" Line 437
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 23:11:43 2026...

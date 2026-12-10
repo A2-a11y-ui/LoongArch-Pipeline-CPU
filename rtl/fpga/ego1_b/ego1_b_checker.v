@@ -8,7 +8,9 @@ module ego1_b_checker (
     input  wire [7:0]  bank_case_id, active_case_id,
     input  wire [8:0]  case_words,
     input  wire [44:0] golden_counts,
-    input  wire [31:0] golden_value,
+    input  wire [31:0] golden_value, golden_end_pc,
+    input  wire [8:0]  golden_retired,
+    input  wire [4:0]  golden_rd,
     input  wire        inject_bad_golden,
     input  wire        program_done, execution_idle, fault_sticky,
     input  wire [31:0] stop_pc,
@@ -18,7 +20,10 @@ module ego1_b_checker (
     input  wire        store_valid,
     input  wire [31:0] store_pc, store_addr, store_data,
     input  wire        branch_valid, branch_taken,
-    input  wire [31:0] branch_target,
+    input  wire [31:0] branch_target, event_ex_pc,
+    input  wire        retire_valid,
+    input  wire [2:0]  mdu_op,
+    input  wire [31:0] mdu_a, mdu_b, mdu_data,
     input  wire        dmem_req, dmem_resp, mdu_start, mdu_result,
     input  wire        fault_valid,
     input  wire [2:0]  fault_kind,
@@ -31,13 +36,15 @@ module ego1_b_checker (
                      ERR_DMEM = 5, ERR_MDU = 6, ERR_COUNT = 7, ERR_END = 8,
                      ERR_FAULT_BASE = 8'h10;
     localparam integer WB = 0, ST = 1, BR = 2, REQ = 3, RESP = 4,
-                       START = 5, RESULT = 6, FAULT = 7;
-    wire [7:0] raw = {fault_valid, mdu_result, mdu_start, dmem_resp,
+                       START = 5, RESULT = 6, FAULT = 7, RETIRE = 8;
+    wire [8:0] raw = {retire_valid, fault_valid, mdu_result, mdu_start, dmem_resp,
                       dmem_req, branch_valid, store_valid, wb_valid};
-    reg [7:0] sample;
+    reg [8:0] sample;
     reg [68:0] wb_sample;
     reg [95:0] store_sample;
-    reg [32:0] branch_sample;
+    reg [64:0] branch_sample;
+    reg [2:0] mdu_op_sample;
+    reg [31:0] mdu_a_sample, mdu_b_sample, mdu_data_sample;
     reg [2:0] fault_kind_sample;
     reg [31:0] fault_pc_sample, fault_addr_sample;
 
@@ -46,14 +53,17 @@ module ego1_b_checker (
     reg [31:0] end_expected, value_expected;
     reg [8:0] n_wb, n_st, n_br, n_mem, n_mdu;
     reg [8:0] wb_seen, st_seen, br_seen, req_seen, resp_seen, start_seen, result_seen;
-    reg [8:0] fault_seen;
-    reg [31:0] last_wb;
+    reg [8:0] fault_seen, retire_seen, n_retired;
+    reg [4:0] target_rd;
+    reg [31:0] target_value;
     reg [7:0] first_error;
     reg [31:0] first_pc, first_actual, first_expected;
 
     wire [68:0] wb_ref;
     wire [95:0] st_ref;
-    wire [32:0] br_ref;
+    wire [64:0] br_ref;
+    wire [130:0] mdu_ref;
+    wire mdu_present;
     wire [66:0] fault_ref;
     wire [8:0] n_fault;
     wire [68:0] wb_compare = wb_ref ^ {68'b0, (corrupt_golden && wb_seen == 0)};
@@ -62,7 +72,8 @@ module ego1_b_checker (
         .advance_wb(sample[WB]), .advance_store(sample[ST]),
         .advance_branch(sample[BR]), .advance_fault(sample[FAULT]),
         .wb_expected(wb_ref), .store_expected(st_ref), .branch_expected(br_ref),
-        .fault_expected(fault_ref), .fault_count(n_fault)
+        .fault_expected(fault_ref), .fault_count(n_fault), .advance_mdu(sample[RESULT]),
+        .mdu_expected(mdu_ref), .mdu_present(mdu_present)
     );
 
     function [8:0] increment;
@@ -72,7 +83,7 @@ module ego1_b_checker (
 
     wire count_bad = wb_seen != n_wb || st_seen != n_st || br_seen != n_br ||
                      req_seen != n_mem || resp_seen != n_mem ||
-                     start_seen != n_mdu || result_seen != n_mdu || fault_seen != n_fault;
+                     start_seen != n_mdu || result_seen != n_mdu || fault_seen != n_fault || retire_seen != n_retired;
     reg [31:0] count_actual, count_expected;
     always @* begin
         if (wb_seen != n_wb) begin
@@ -87,8 +98,10 @@ module ego1_b_checker (
         end else if (start_seen != n_mdu || result_seen != n_mdu) begin
             count_actual = {7'b0, start_seen, 7'b0, result_seen};
             count_expected = {7'b0, n_mdu, 7'b0, n_mdu};
-        end else begin
+        end else if (fault_seen != n_fault) begin
             count_actual = {23'b0, fault_seen}; count_expected = {23'b0, n_fault};
+        end else begin
+            count_actual = {23'b0, retire_seen}; count_expected = {23'b0, n_retired};
         end
     end
 
@@ -120,7 +133,11 @@ module ego1_b_checker (
     always @(posedge clk) begin
         wb_sample <= {wb_pc, wb_rd, wb_data};
         store_sample <= {store_pc, store_addr, store_data};
-        branch_sample <= {branch_taken, branch_target};
+        branch_sample <= {event_ex_pc, branch_taken, branch_target};
+        mdu_op_sample <= mdu_op;
+        mdu_a_sample <= mdu_a;
+        mdu_b_sample <= mdu_b;
+        mdu_data_sample <= mdu_data;
         fault_kind_sample <= fault_kind;
         fault_pc_sample <= fault_pc;
         fault_addr_sample <= fault_addr;
@@ -135,13 +152,16 @@ module ego1_b_checker (
             settled <= 0;
             corrupt_golden <= !rst && inject_bad_golden;
             golden_id <= rst ? 8'd0 : bank_case_id;
-            end_expected <= rst ? 32'd0 : {20'h00001, 1'b0, case_words, 2'b00};
+            end_expected <= rst ? 32'd0 : golden_end_pc;
+            n_retired <= rst ? 9'd0 : golden_retired;
+            target_rd <= rst ? 5'd0 : golden_rd;
             value_expected <= rst ? 32'd0 : golden_value;
             {n_wb, n_st, n_br, n_mem, n_mdu} <= rst ? 45'd0 : golden_counts;
             {wb_seen, st_seen, br_seen, req_seen, resp_seen, start_seen, result_seen} <= 63'd0;
             fault_seen <= 0;
             sample <= 0;
-            last_wb <= 0;
+            target_value <= 0;
+            retire_seen <= 0;
             first_error <= (!rst && (!bank_valid || bank_case_id != active_case_id ||
                             case_words == 0 || case_words > 9'd256)) ? ERR_META : 8'b0;
             first_pc <= 0;
@@ -170,7 +190,8 @@ module ego1_b_checker (
 
                 if (sample[WB]) begin
                     wb_seen <= increment(wb_seen);
-                    last_wb <= wb_sample[31:0];
+                    if (wb_sample[36:32] == target_rd)
+                        target_value <= wb_sample[31:0];
                 end
                 if (sample[ST]) st_seen <= increment(st_seen);
                 if (sample[BR]) br_seen <= increment(br_seen);
@@ -179,6 +200,7 @@ module ego1_b_checker (
                 if (sample[START]) start_seen <= increment(start_seen);
                 if (sample[RESULT]) result_seen <= increment(result_seen);
                 if (sample[FAULT]) fault_seen <= increment(fault_seen);
+                if (sample[RETIRE]) retire_seen <= increment(retire_seen);
 
                 // Check every count independently even if events coincide.
                 // Faults are compared as a separate exact stream. Empty
@@ -196,7 +218,7 @@ module ego1_b_checker (
                         record_error(ERR_STORE, store_sample[95:64], store_sample[31:0],
                                      st_seen < n_st ? st_ref[31:0] : 32'b0);
                     else if (sample[BR] && (br_seen >= n_br || branch_sample != br_ref))
-                        record_error(ERR_BRANCH, 0, branch_sample[31:0],
+                        record_error(ERR_BRANCH, branch_sample[64:33], branch_sample[31:0],
                                      br_seen < n_br ? br_ref[31:0] : 32'b0);
                     else if ((sample[REQ] && (req_seen >= n_mem || req_seen != resp_seen)) ||
                              (sample[RESP] && (resp_seen >= n_mem || resp_seen >= req_seen)))
@@ -206,6 +228,14 @@ module ego1_b_checker (
                              (sample[RESULT] && (result_seen >= n_mdu || result_seen >= start_seen)))
                         record_error(ERR_MDU, 0, {7'b0, start_seen, 7'b0, result_seen},
                                      {7'b0, n_mdu, 7'b0, n_mdu});
+                    else if (mdu_present && sample[START] &&
+                             {branch_sample[64:33], mdu_op_sample, mdu_a_sample, mdu_b_sample} != mdu_ref[130:32])
+                        record_error(ERR_MDU, branch_sample[64:33],
+                                     mdu_a_sample != mdu_ref[95:64] ? mdu_a_sample : mdu_b_sample,
+                                     mdu_a_sample != mdu_ref[95:64] ? mdu_ref[95:64] : mdu_ref[63:32]);
+                    else if (mdu_present && sample[RESULT] &&
+                             {branch_sample[64:33], mdu_data_sample} != {mdu_ref[130:99], mdu_ref[31:0]})
+                        record_error(ERR_MDU, branch_sample[64:33], mdu_data_sample, mdu_ref[31:0]);
                 end
 
                 if (check_finish)
@@ -223,10 +253,10 @@ module ego1_b_checker (
                         stage_snapshot(ERR_END, stop_pc, stop_pc, end_expected);
                     else if (count_bad)
                         stage_snapshot(ERR_COUNT, stop_pc, count_actual, count_expected);
-                    else if (last_wb != value_expected)
-                        stage_snapshot(ERR_META, stop_pc, last_wb, value_expected);
+                    else if (target_value != value_expected)
+                        stage_snapshot(ERR_META, stop_pc, target_value, value_expected);
                     else
-                        stage_snapshot(0, stop_pc, last_wb, value_expected);
+                        stage_snapshot(0, stop_pc, target_value, value_expected);
                 end
                 if (settled && idle_sample && !(|sample) && !(|raw) &&
                     program_done && execution_idle) begin

@@ -45,7 +45,7 @@ function Test-SimPass([int]$Code, [string]$Output,
         $Output -notmatch '(?i)errors\s*=\s*[1-9][0-9]*')
 }
 $b25 = 'tb/personal_b/programs'
-$romImages = @('program', 'golden_wb', 'golden_store', 'golden_branch', 'golden_fault' |
+$romImages = @('program', 'golden_wb', 'golden_store', 'golden_branch', 'golden_fault', 'golden_mdu' |
     ForEach-Object { "rtl/fpga/ego1_b/g31v_$_.mem" })
 $a25Inputs = @{
     'g31v_a25_cases.csv' = 'tb/ego1_b/g31v_a25_cases.csv'
@@ -66,6 +66,9 @@ $cases = [ordered]@{
     stress = New-Case 'tb/ego1_b/tb_ego1_b_stress.v'
     pins = New-Case 'tb/ego1_b/tb_ego1_b_pins.v'
     a25_g31v = New-Case 'tb/ego1_b/tb_ego1_g31v_a25.v' $a25Inputs
+    a75_g31v = New-Case 'tb/ego1_b/tb_ego1_g31v_a75.v' @{
+        'g31v_a75_events.txt' = 'tb/ego1_b/g31v_a75_events.txt'
+    }
     b25_v0 = New-Case 'tb/ego1_b/tb_ego1_g31v_b25_v0.v' @{
         'b25_v0_cases.csv' = 'tb/personal_b/v0/cases.csv'
         'b25_v0_events.txt' = 'tb/personal_b/v0/events.txt'
@@ -95,6 +98,7 @@ $cases = [ordered]@{
         'fpga_demo.mem' = 'rtl/fpga/fpga_demo.mem'
     }
 }
+$cases.isa45_g31v = New-Case $cases.isa45.File $cases.isa45.Inputs $cases.isa45.Generic -Variant 'Board'
 $cases.personal_b25_g31v = New-Case $cases.personal_b25.File $cases.personal_b25.Inputs $cases.personal_b25.Generic -Variant 'Board'
 $cases.subword_stream_g31v = New-Case $cases.subword_stream.File $cases.subword_stream.Inputs -Variant 'Core'
 $b25Fixture = 'tb/ego1_b/g31v_b25_fixture.v'
@@ -107,6 +111,7 @@ if ($AControllerRtl.Count -gt 0 -and $Mode -ne 'Implementation') {
     throw '-AControllerRtl requires Implementation mode'
 }
 $tests = @($cases.Keys | Where-Object { $Only.Count -eq 0 -or $_ -in $Only })
+$useBoardFixture = @($tests | Where-Object { $cases[$_].Variant -eq 'Board' }).Count -gt 0
 if ($Waveform -and (-not $doSim -or 'joint' -notin $tests)) {
     throw '-Waveform requires the joint simulation'
 }
@@ -128,7 +133,7 @@ if ($doSim) {
     foreach ($name in $tests) {
         $inputs += @($cases[$name].File) + @($cases[$name].Inputs.Values)
     }
-    if ('personal_b25_g31v' -in $tests) { $inputs += $b25Fixture }
+    if ($useBoardFixture) { $inputs += $b25Fixture }
 }
 if ($doNetlist) { $inputs += @($cases.pins.File, 'scripts/ego1_b/synth_pins.tcl') }
 if ($Waveform) { $inputs += 'scripts/ego1_b/joint_wave.tcl' }
@@ -160,7 +165,7 @@ try {
             Copy-Item -LiteralPath $files['scripts/ego1_b/joint_wave.tcl'] -Destination 'joint_wave.tcl'
         }
         $xvlogArgs = $includeArgs + @($simRtl | ForEach-Object { $files[$_] })
-        if ('personal_b25_g31v' -in $tests) { $xvlogArgs += $files[$b25Fixture] }
+        if ($useBoardFixture) { $xvlogArgs += $files[$b25Fixture] }
         $svFiles = @()
         foreach ($name in $tests) {
             $test = $cases[$name]
@@ -178,6 +183,11 @@ try {
                 if ($test.Variant -eq 'Board') {
                     $source = $source.Replace('pipeline_cpu_fpga #(', 'g31v_b25_fixture #(')
                     $source = $source.Replace('dut.u_cpu.', 'dut.u_banked.g_g31v_core.u_cpu.')
+                    if ($name -eq 'isa45_g31v') {
+                        $source = $source.Replace('dut.u_imem.rom', 'dut.u_banked.u_rom.image')
+                        $source = $source.Replace('dut.if_ready', 'dut.u_banked.core_ready')
+                        $source = $source.Replace('"isa45_events.csv"', '"isa45_g31v_events.csv"')
+                    }
                 } else {
                     $source = $source.Replace('pipeline_cpu_core_v08_mdu_datapath #(', 'pipeline_cpu_core_g31v #(')
                 }
@@ -228,7 +238,7 @@ try {
         $netlist = Join-Path $run 'ego1_b_top_funcsim.v'
         $glbl = Join-Path (Split-Path -Parent $VivadoBin) 'data/verilog/src/glbl.v'
         $pinBench = $files[$cases.pins.File]
-        if ((Run-Tool 'vivado' @('-mode', 'batch', '-source', $synth, '-tclargs', $repo) 'synth_console.txt') -ne 0 -or
+        if ((Run-Tool 'vivado' @('-mode', 'batch', '-source', $synth, '-tclargs', $repo, $Strategy) 'synth_console.txt') -ne 0 -or
             -not (Test-Path -LiteralPath $netlist -PathType Leaf)) { throw 'Functional netlist synthesis failed' }
         Get-FileHash -LiteralPath @($glbl, $netlist) | Export-Csv -NoTypeInformation -Encoding utf8 'netlist_inputs.csv'
         $traces = @{}

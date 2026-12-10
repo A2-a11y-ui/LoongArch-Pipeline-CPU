@@ -16,15 +16,15 @@ module personal_test_rom #(
     wire [8:0] last_word = case_words - 9'd1;
     // Banks are line aligned. A refill can read the padding of its final
     // line, and an invalid layout cannot wrap into a different bank.
-    wire [8:0] base_line = {1'b0, rom_base_word[9:2]};
-    wire [8:0] image_line = base_line + {3'b0, word_offset[7:2]};
-    wire [8:0] last_line = base_line + {2'b0, last_word[8:2]};
-    wire layout_ok = rom_base_word[15:10] == 0 && rom_base_word[1:0] == 0 &&
-                     case_words != 0 && case_words <= 9'd256 && last_line < 9'd256;
+    wire [9:0] base_line = {1'b0, rom_base_word[10:2]};
+    wire [9:0] image_line = base_line + {4'b0, word_offset[7:2]};
+    wire [9:0] last_line = base_line + {3'b0, last_word[8:2]};
+    wire layout_ok = rom_base_word[15:11] == 0 && rom_base_word[1:0] == 0 &&
+                     case_words != 0 && case_words <= 9'd256 && last_line < 10'd512;
     reg pending, pending_legal, pending_padding, response_padding;
-    reg [9:0] pending_word;
+    reg [10:0] pending_word;
     reg [31:0] rom_data;
-    (* rom_style = "block" *) reg [31:0] image [0:1023];
+    (* rom_style = "block" *) reg [31:0] image [0:2047];
     initial $readmemh(INIT_FILE, image);
 
     always @(posedge clk) begin
@@ -54,7 +54,7 @@ module personal_test_rom #(
                                  mem_addr[31:10] == 0 && mem_addr[1:0] == 0 &&
                                  word_offset[8:2] <= last_word[8:2];
                 pending_padding <= word_offset >= case_words;
-                pending_word <= {image_line[7:0], word_offset[1:0]};
+                pending_word <= {image_line[8:0], word_offset[1:0]};
             end
         end
     end

@@ -58,7 +58,13 @@ module pipeline_cpu_core_g31v #(
     output wire        mdu_busy,
     output wire        mdu_done,
     output wire        mdu_result_fire,
-    output wire        mdu_div_zero
+    output wire        mdu_div_zero,
+
+    // Observation only. These taps never feed back into the pipeline.
+    output wire        observe_retire_valid,
+    output wire [31:0] observe_ex_pc,
+    output wire [2:0]  observe_mdu_op,
+    output wire [31:0] observe_mdu_a, observe_mdu_b, observe_mdu_result
 );
     localparam [1:0] MEM_SIZE_BYTE = 2'b00;
     localparam [1:0] MEM_SIZE_HALF = 2'b01;
@@ -496,6 +502,12 @@ module pipeline_cpu_core_g31v #(
     assign wb_commit_pc = wb_pc;
     assign wb_commit_rd = wb_rd_addr;
     assign wb_commit_data = wb_data;
+    assign observe_retire_valid = wb_valid && !rst;
+    assign observe_ex_pc = ex_pc;
+    assign observe_mdu_op = ex_mdu_op;
+    assign observe_mdu_a = ex_forwarded_a;
+    assign observe_mdu_b = ex_forwarded_b;
+    assign observe_mdu_result = mdu_result;
 
     // RAW diagnostic: may be high even when forwarding solves the dependence.
     // load_use_stall is the actual one-cycle interlock request.

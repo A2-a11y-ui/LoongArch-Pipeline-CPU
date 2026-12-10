@@ -1,9 +1,9 @@
 """Pack the EGO1 executable windows and independent A25/B25 Golden streams."""
 
 import argparse
-import csv
 from pathlib import Path
 
+from a25_handoff import csv_rows, load_handoff
 from b25_v0 import PC_BASE, WB_EVENTS, v0_cases
 from b25_variants import variant_cases
 
@@ -13,12 +13,7 @@ A = ROOT / "tb/personal_a"
 B = ROOT / "tb/personal_b"
 RTL = ROOT / "rtl/fpga/ego1_b"
 NOP = 0x02800000
-ROM_WORDS = 1024
-
-
-def csv_rows(path):
-    with path.open(newline="", encoding="utf-8-sig") as source:
-        return list(csv.DictReader(source))
+ROM_WORDS = 2048
 
 
 def image_words(path):
@@ -38,12 +33,14 @@ def a_cases():
             yield case_id, case, image_words(folder / case["Mem"]), entries
 
 
-def directory_row(case_id, words, base, counts, value):
+def directory_row(case_id, words, rom_words, base, counts, value, end, retired, rd):
     count_fields = ",".join(f"9'd{count}" for count in counts)
     return [
         f"                            8'd{case_id}:",
-        "                                {pending_words, pending_base, pending_counts, pending_value} <=",
-        f"                                    {{9'd{words},16'd{base},{count_fields},32'h{value:08X}}};",
+        "                                {pending_words, pending_rom_words, pending_base, pending_counts,",
+        "                                 pending_value, pending_end, pending_retired, pending_rd} <=",
+        f"                                    {{9'd{words},9'd{rom_words},16'd{base},{count_fields},"
+        f"32'h{value:08X},9'd{(end - PC_BASE) // 4},9'd{retired},5'd{rd}}};",
     ]
 
 
@@ -54,34 +51,37 @@ def word_index(pc):
 
 
 def golden_memories(cases):
-    streams = {"wb": [], "store": [], "branch": [], "fault": []}
-    widths = {"wb": 45, "store": 50, "branch": 10, "fault": 43}
+    streams = {"wb": [], "store": [], "branch": [], "fault": [], "mdu": []}
+    widths = {"wb": 45, "store": 50, "branch": 18, "fault": 43, "mdu": 107}
     bases = []
-    for case_id, wb, stores, branches, faults in cases:
-        selected = [wb, stores, branches, faults]
+    for case_id, wb, stores, branches, faults, mdu in cases:
+        selected = [wb, stores, branches, faults, mdu]
         bases.append((case_id, [len(stream) if events else 0
-                               for stream, events in zip(streams.values(), selected)], len(faults)))
+                               for stream, events in zip(streams.values(), selected)], len(faults), bool(mdu)))
         for pc, rd, value in wb:
             streams["wb"].append((word_index(pc) << 37) | (rd << 32) | value)
         for pc, addr, value in stores:
             if not 0 <= addr < 1024:
                 raise ValueError("Only committed Stores belong in the Store Golden")
             streams["store"].append((word_index(pc) << 42) | (addr << 32) | value)
-        for target in branches:
+        for pc, target in branches:
             if target and not (PC_BASE <= target <= PC_BASE + 1024 and target % 4 == 0):
                 raise ValueError("Branch target cannot be represented in this program window")
-            streams["branch"].append((1 << 9) | ((target - PC_BASE) >> 2) if target else 0)
+            offset = (target - PC_BASE) >> 2 if target else 0
+            streams["branch"].append((int(bool(target)) << 17) | (word_index(pc) << 9) | offset)
         for pc, kind, addr in faults:
             streams["fault"].append((kind << 40) | (word_index(pc) << 32) | addr)
+        for pc, op, a, b, result in mdu:
+            streams["mdu"].append((word_index(pc) << 99) | (op << 96) | (a << 64) | (b << 32) | result)
     addr_bits = {name: max(1, (len(stream) - 1).bit_length()) for name, stream in streams.items()}
     layout = ["// Generated Golden ROM address widths."]
     layout += [f"localparam integer {name.upper()}_ADDR_BITS = {bits};" for name, bits in addr_bits.items()]
     mappings = ["// Packed Golden starting offsets and exact Fault count."]
-    for case_id, addresses, fault_count in sorted(bases):
+    for case_id, addresses, fault_count, mdu_present in sorted(bases):
         fields = ", ".join(f"{bits}'d{addr}" for bits, addr in zip(addr_bits.values(), addresses))
         mappings.append(
-            f"            8'd{case_id}: {{wb_ptr, store_ptr, branch_ptr, fault_ptr, fault_count}}"
-            f" <= {{{fields}, 9'd{fault_count}}};"
+            f"            8'd{case_id}: {{wb_ptr, store_ptr, branch_ptr, fault_ptr, mdu_ptr, fault_count, mdu_present}}"
+            f" <= {{{fields}, 9'd{fault_count}, 1'b{int(mdu_present)}}};"
         )
     files = {RTL / "g31v_golden_layout.vh": layout, RTL / "g31v_golden_bases.vh": mappings}
     for name, stream in streams.items():
@@ -94,6 +94,7 @@ def golden_memories(cases):
 
 
 def packed_files():
+    a_release = load_handoff()
     rom = [NOP] * ROM_WORDS
     b_image = image_words(RTL / "b_case075.mem")
     if len(b_image) != 16:
@@ -105,7 +106,9 @@ def packed_files():
     references = [(75, [(0x1000, 1, 0x78A71000), (0x1004, 1, 0x78A71F01),
                       (0x1008, 2, 369), (0x100C, 3, 139), (0x1010, 4, 1), (0x1018, 6, 1),
                       (0x1028, 5, 0x78A70101), (0x102C, 7, 1), (0x1030, 8, 1)],
-                   [(0x1014, 0, 0x78A71F01), (0x1024, 1, 1)], [0x1024], [])]
+                   [(0x1014, 0, 0x78A71F01), (0x1024, 1, 1)], [(0x101C, 0x1024)], [], [])]
+    directory += directory_row(75, 13, 16, 8, (9, 2, 1, 4, 0), 1, 0x1034, 12, 8)
+    a_bases = {}
     a_fixture = ["id,words,base,end,value,wb,branch,branch_pc,branch_target,mdu"]
     case_ids = []
     for case_id, case, image, entries in a_cases():
@@ -142,8 +145,15 @@ def packed_files():
             if "Word" in row and int(row["Word"], 16) != image[(pc - PC_BASE) // 4]:
                 raise ValueError(f"Golden instruction differs from the image for A Case {case_id}")
             wb.append((pc, rd, data))
-        references.append((case_id, wb, [], [branch_target if taken else 0] if branch else [], []))
-        directory += directory_row(case_id, words, base, (len(wb), 0, branch, 0, mdu), value)
+        branches = [(branch_pc, branch_target if taken else 0)] if branch else []
+        saved = a_release[case_id]
+        if (image, words, end, wb, branches, mdu, wb[-1][1], value) != (
+                saved.image, saved.words, saved.end, saved.wb, saved.branch, len(saved.mdu), saved.rd, saved.value):
+            raise ValueError(f"Frozen A V0 differs from handoff case {case_id}")
+        a_bases[case_id] = base
+        references.append((case_id, wb, [], branches, [], saved.mdu))
+        directory += directory_row(case_id, words, len(image), base, (len(wb), 0, branch, 0, mdu),
+                                   value, end, len(saved.trace), saved.rd)
         a_fixture.append(
             f"{case_id},{words},{base},{end:08x},{value:08x},{len(wb)},{branch},"
             f"{branch_pc:08x},{branch_target:08x},{mdu}"
@@ -168,15 +178,16 @@ def packed_files():
             rom[base:base + words] = case.words
             wb = [(row.pc, row.rd, row.data) for row in case.events if row.kind in WB_EVENTS and row.rd]
             stores = [(row.pc, row.aux, row.data) for row in case.events if row.kind == "ST"]
-            branches = [row.aux for row in case.events if row.kind == "BR"]
+            branches = [(row.pc, row.aux) for row in case.events if row.kind == "BR"]
             faults = [(row.pc, 1 if row.kind == "LF" else 2, row.aux)
                       for row in case.events if row.kind in {"LF", "SF"}]
             dmem = sum(row.kind in {"ST", "LD", "LF", "SF"} for row in case.events)
             mdu = sum(row.kind == "MDU" for row in case.events)
             counts = (len(wb), len(stores), len(branches), dmem, mdu)
             value = wb[-1][2]
-            references.append((case.case_id, wb, stores, branches, faults))
-            directory += directory_row(case.case_id, words, base, counts, value)
+            references.append((case.case_id, wb, stores, branches, faults, []))
+            directory += directory_row(case.case_id, words, padded, base, counts, value,
+                                       PC_BASE + 4 * words, len(case.events), wb[-1][1])
             fault_column = f",{len(faults)}" if name == "v12" else ""
             fixture.append(
                 f"{case.case_id},{words},{base},{PC_BASE + 4 * words:08x},{value:08x},{len(case.events)},"
@@ -188,6 +199,32 @@ def packed_files():
             ]
         files[B / name / "cases.csv"] = fixture
         files[B / name / "events.txt"] = events
+    for case_id, case in a_release.items():
+        if case_id % 3 == 0:
+            continue
+        base = next_base
+        next_base += len(case.image)
+        if next_base > ROM_WORDS:
+            raise ValueError(f"A handoff Case {case_id} exceeds its ROM allocation")
+        rom[base:next_base] = case.image
+        a_bases[case_id] = base
+        references.append((case_id, case.wb, [], case.branch, [], case.mdu))
+        counts = (len(case.wb), 0, len(case.branch), 0, len(case.mdu))
+        directory += directory_row(case_id, case.words, len(case.image), base, counts,
+                                   case.value, case.end, len(case.trace), case.rd)
+    if {case_id for case_id, *_ in references} != set(range(150)) or len(references) != 150:
+        raise ValueError("Expected all 150 unique dynamic cases")
+    fixture = []
+    for case_id, case in a_release.items():
+        fixture.append(f"{case_id} {case.words} {len(case.image)} {a_bases[case_id]} {case.end:08X} "
+                       f"{len(case.trace)} {len(case.wb)} {len(case.branch)} {len(case.mdu)} "
+                       f"{case.rd} {case.value:08X}")
+        fixture += [f"{pc:08X} {inst:08X}" for pc, inst in case.trace]
+        fixture += [f"{pc:08X} {rd} {data:08X}" for pc, rd, data in case.wb]
+        fixture += [f"{pc:08X} {int(bool(target))} {target:08X}" for pc, target in case.branch]
+        fixture += [f"{pc:08X} {op} {a:08X} {b:08X} {result:08X}" for pc, op, a, b, result in case.mdu]
+        fixture += [f"{data:08X}" for data in case.gpr]
+    files[ROOT / "tb/ego1_b/g31v_a75_events.txt"] = fixture
     files.update(golden_memories(references))
     files[RTL / "g31v_program.mem"] = [f"{word:08X}" for word in rom]
     files[RTL / "g31v_case_directory.vh"] = directory

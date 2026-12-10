@@ -1,0 +1,6 @@
+"ROM","Workload","Before","After","Speedup"
+"Dynamic","ISA45","797","612","1.302"
+"Dynamic","P08_raw_loop","810","480","1.688"
+"Dynamic","P09_array_sum","735","496","1.482"
+"Dynamic","P10_mixed_loop","823","656","1.255"
+"Dynamic","Total","3165","2244","1.41"

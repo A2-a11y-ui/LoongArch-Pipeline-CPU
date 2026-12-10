@@ -319,9 +319,18 @@ module tb_ego1_b_top;
         complete(0); // Same ID without changing keys or owner.
 
         press(5'b01000);
-        verify(dut.sel_case_id == 1 && dut.result_case_id == 0, "select unavailable variant without erasing result");
+        verify(dut.sel_case_id == 1 && dut.result_case_id == 0, "select a variant without erasing result");
+        // Every user-selectable case is now populated. Inject an
+        // unavailable directory response while keeping the controller
+        // and its stale-result checks unchanged.
+        force dut.u_validation.u_bank.pending_words = 9'd0;
+        force bad_golden.u_validation.u_bank.pending_words = 9'd0;
+        force bad_bank.u_validation.u_bank.pending_words = 9'd0;
         press(5'b00100);
         await_verdicts;
+        release dut.u_validation.u_bank.pending_words;
+        release bad_golden.u_validation.u_bank.pending_words;
+        release bad_bank.u_validation.u_bank.pending_words;
         verify(!dut.result_pass && dut.result_case_id == 1 && dut.result_reason == 2 &&
                dut.cpu_rst && dut.check_done && led[12:8] == 5'b01010, "unavailable result hides stale snapshot");
         repeat (45) tick;

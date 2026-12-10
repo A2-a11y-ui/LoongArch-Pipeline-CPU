@@ -17,7 +17,10 @@ module pipeline_cpu_fpga_banked #(
     output wire        store_valid,
     output wire [31:0] store_pc, store_addr, store_data,
     output wire        branch_valid, branch_taken,
-    output wire [31:0] branch_target,
+    output wire [31:0] branch_target, event_ex_pc,
+    output wire        retire_valid,
+    output wire [2:0]  mdu_op,
+    output wire [31:0] mdu_a, mdu_b, mdu_data,
     output wire        dmem_req, dmem_resp, mdu_start, mdu_result,
     output wire        fault_valid,
     output wire [31:0] fault_pc, fault_addr,
@@ -111,9 +114,17 @@ module pipeline_cpu_fpga_banked #(
             .mem_fault_valid(mem_fault), .mem_fault_pc(mem_fault_pc),
             .mem_fault_addr(mem_fault_addr), .mem_fault_store(mem_fault_store),
             .mdu_start_fire(mdu_start), .mdu_busy(mdu_busy), .mdu_done(mdu_done),
-            .mdu_result_fire(mdu_result), .mdu_div_zero()
+            .mdu_result_fire(mdu_result), .mdu_div_zero(),
+            .observe_retire_valid(retire_valid), .observe_ex_pc(event_ex_pc),
+            .observe_mdu_op(mdu_op), .observe_mdu_a(mdu_a), .observe_mdu_b(mdu_b),
+            .observe_mdu_result(mdu_data)
         );
     end else begin : g_legacy_core
+        // Legacy is retained only for the isolated performance comparison.
+        assign retire_valid = 1'b0;
+        assign event_ex_pc = 32'b0;
+        assign mdu_op = 3'b0;
+        assign {mdu_a, mdu_b, mdu_data} = 96'b0;
         pipeline_cpu_core_v08_mdu_datapath #(
             .DMEM_READ_LATENCY(DMEM_READ_LATENCY), .DMEM_WRITE_LATENCY(DMEM_WRITE_LATENCY)
         ) u_cpu (

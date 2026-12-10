@@ -38,10 +38,13 @@ module tb_ego1_g31v_b25_v0;
     reg [31:0] pc_ref [0:LIMIT-1], word_ref [0:LIMIT-1], data_ref [0:LIMIT-1], aux_ref [0:LIMIT-1];
     reg [4:0] rd_ref [0:LIMIT-1];
     reg [23:0] kind_ref [0:LIMIT-1];
+    reg [31:0] gpr_ref [0:31];
     integer wb_rows [0:LIMIT-1], store_rows [0:LIMIT-1], branch_rows [0:LIMIT-1], mem_rows [0:LIMIT-1];
     integer fault_rows [0:LIMIT-1];
     integer id, words, base, n_ex, n_wb, n_store, n_branch, n_mem, n_mdu, n_fault;
     reg [31:0] end_pc, value, target_pc;
+    integer golden_checks = 0, retired = 0;
+    reg primary_run = 0;
     integer checks = 0, errors = 0, successes = 0, distinct_passes = 0;
     integer golden_rejected = 0, bank_rejected = 0, aborts = 0, pre_abort_errors;
     reg [74:0] passed_ids = 0;
@@ -51,13 +54,14 @@ module tb_ego1_g31v_b25_v0;
     integer v1_passes = 0, v2_passes = 0;
     integer run_edges, last_retire, forwards, load_bubbles, variant;
     integer target_seen, refills, redirects_delivered;
-    reg trace_on = 0, waiting_target;
+    reg trace_on = 0, and_trace_on = 0, waiting_target;
     integer row, case_fd, event_fd, i;
     reg [8*128-1:0] line;
     wire ex_complete = dut.u_banked.g_g31v_core.u_cpu.ex_valid &&
                        !dut.u_banked.g_g31v_core.u_cpu.front_stall;
     wire [31:0] ex_pc = dut.u_banked.g_g31v_core.u_cpu.ex_pc;
     wire [31:0] ex_word = dut.u_banked.g_g31v_core.u_cpu.ex_inst;
+    wire [31:0] retire_pc = dut.u_banked.g_g31v_core.u_cpu.wb_pc;
     wire [31:0] mem_pc = dut.u_banked.g_g31v_core.u_cpu.mem_pc;
 
     task verify;
@@ -70,6 +74,22 @@ module tb_ego1_g31v_b25_v0;
                 $display("FAIL B V0 ID=%0d %0s EX=%0d WB=%0d ST=%0d BR=%0d REQ=%0d RESP=%0d code=%h PC=%h",
                          active_id, label, ex, wb, st, br, req, resp, dut.snapshot_error, dut.snapshot_pc);
             end
+        end
+    endtask
+    task golden;
+        input condition;
+        input [8*100-1:0] label;
+        begin
+            if (primary_run) golden_checks = golden_checks + 1;
+            verify(condition, label);
+        end
+    endtask
+    task check_gprs;
+        integer rd;
+        begin
+            for (rd = 0; rd < 32; rd = rd + 1)
+                golden(dut.u_banked.g_g31v_core.u_cpu.u_regfile.regs[rd] === gpr_ref[rd],
+                       "final architectural GPR against ordered Golden WB");
         end
     endtask
     task tick;
@@ -95,12 +115,17 @@ module tb_ego1_g31v_b25_v0;
             end
             fields = $fgets(line, case_fd);
             w = 0; s = 0; b = 0; m = 0; d = 0; f = 0;
+            for (j = 0; j < 32; j = j + 1) gpr_ref[j] = 0;
             for (j = 0; j < n_ex; j = j + 1) begin
                 fields = $fscanf(event_fd, "%d %s %h %h %h %h %h\n",
                     event_id, kind_ref[j], pc_ref[j], word_ref[j], rd_ref[j], data_ref[j], aux_ref[j]);
                 if (fields != 7 || event_id != id) $fatal(1, "Invalid B V0 event fixture");
                 if (kind_ref[j] == "WB" || kind_ref[j] == "LD" || kind_ref[j] == "MDU") begin
-                    if (rd_ref[j] != 0) begin wb_rows[w] = j; w = w + 1; end
+                    if (rd_ref[j] != 0) begin
+                        wb_rows[w] = j;
+                        gpr_ref[rd_ref[j]] = data_ref[j];
+                        w = w + 1;
+                    end
                 end
                 if (kind_ref[j] == "ST") begin store_rows[s] = j; s = s + 1; end
                 if (kind_ref[j] == "BR") begin branch_rows[b] = j; b = b + 1; end
@@ -122,19 +147,23 @@ module tb_ego1_g31v_b25_v0;
                 verify(!dut.fault_valid && !dut.fault_sticky, "no unexpected Fault");
             if (dut.fault_valid) begin
                 row = fault_rows[faults];
-                verify(faults < n_fault && {dut.fault_pc, dut.fault_kind, dut.fault_addr} ===
+                golden(faults < n_fault && {dut.fault_pc, dut.fault_kind, dut.fault_addr} ===
                        {pc_ref[row], (kind_ref[row] == "LF" ? 3'd1 : 3'd2), aux_ref[row]},
                        "exact Fault PC, Load/Store class and byte address");
                 faults = faults + 1;
             end
             run_edges = run_edges + 1;
-            if (dut.u_banked.g_g31v_core.u_cpu.wb_valid) last_retire = run_edges;
+            if (dut.retire_valid) begin
+                golden(retired < n_ex && retire_pc === pc_ref[retired], "exact ordered retirement PC");
+                retired = retired + 1;
+                last_retire = run_edges;
+            end
             if (dut.u_banked.g_g31v_core.u_cpu.load_use_stall &&
                 !dut.u_banked.g_g31v_core.u_cpu.front_stall) load_bubbles = load_bubbles + 1;
             verify(dut.store_valid === dut.u_banked.g_g31v_core.u_cpu.u_dmem.store_commit_fire,
                    "Store record coincides with the physical RAM commit");
             if (ex_complete) begin
-                verify(ex < n_ex && {ex_pc, ex_word} === {pc_ref[ex], word_ref[ex]}, "exact EX PC and machine word");
+                golden(ex < n_ex && {ex_pc, ex_word} === {pc_ref[ex], word_ref[ex]}, "exact EX PC and machine word");
                 if (ex_pc == target_pc) target_seen = target_seen + 1;
                 if (dut.u_banked.g_g31v_core.u_cpu.forward_a != 0 ||
                     dut.u_banked.g_g31v_core.u_cpu.forward_b != 0) forwards = forwards + 1;
@@ -142,25 +171,25 @@ module tb_ego1_g31v_b25_v0;
             end
             if (dut.wb_valid) begin
                 row = wb_rows[wb];
-                verify(wb < n_wb && {dut.wb_pc, dut.wb_rd, dut.wb_data} ===
+                golden(wb < n_wb && {dut.wb_pc, dut.wb_rd, dut.wb_data} ===
                        {pc_ref[row], rd_ref[row], data_ref[row]}, "exact WB");
                 wb = wb + 1;
             end
             if (dut.store_valid) begin
                 row = store_rows[st];
-                verify(st < n_store && {dut.store_pc, dut.store_addr, dut.store_data} ===
+                golden(st < n_store && {dut.store_pc, dut.store_addr, dut.store_data} ===
                        {pc_ref[row], aux_ref[row], data_ref[row]}, "exact Store PC, byte address and data");
                 st = st + 1;
             end
             if (dut.branch_valid) begin
                 row = branch_rows[br];
-                verify(br < n_branch && {ex_pc, dut.branch_taken, dut.branch_target} ===
+                golden(br < n_branch && {ex_pc, dut.branch_taken, dut.branch_target} ===
                        {pc_ref[row], (aux_ref[row] != 0), aux_ref[row]}, "exact branch PC, direction and target");
                 br = br + 1;
             end
             if (dut.dmem_req) begin
                 row = mem_rows[req];
-                verify(req < n_mem && req == resp &&
+                golden(req < n_mem && req == resp &&
                        {mem_pc, dut.u_banked.g_g31v_core.u_cpu.u_dmem.req_addr,
                         dut.u_banked.g_g31v_core.u_cpu.u_dmem.req_write} ===
                        {pc_ref[row], aux_ref[row], (kind_ref[row] == "ST" || kind_ref[row] == "SF")},
@@ -169,7 +198,7 @@ module tb_ego1_g31v_b25_v0;
             end
             if (dut.dmem_resp) begin
                 row = mem_rows[resp];
-                verify(!dut.dmem_req && resp < req && resp < n_mem &&
+                golden(!dut.dmem_req && resp < req && resp < n_mem &&
                        {mem_pc, dut.u_banked.g_g31v_core.u_cpu.mem_alu_result} ===
                        {pc_ref[row], aux_ref[row]}, "response belongs to the expected DMEM request");
                 if (ADVANCED)
@@ -195,6 +224,14 @@ module tb_ego1_g31v_b25_v0;
                 redirects_delivered = redirects_delivered + 1;
                 waiting_target = 0;
             end
+        end
+    end
+
+    always @(posedge clk) begin
+        if (and_trace_on && !rst && !cpu_rst && dut.retire_valid) begin
+            golden(retired < 12 && retire_pc === 32'h1000 + (retired < 8 ? retired : retired + 1) * 4,
+                   "B75 retires each frozen instruction with the poisoned Store skipped");
+            retired = retired + 1;
         end
     end
 
@@ -224,6 +261,8 @@ module tb_ego1_g31v_b25_v0;
             target_seen = 0; refills = 0; redirects_delivered = 0; waiting_target = 0;
             inject = mode < 3 ? mode[1:0] : 2'b0;
             trace_on = mode != 2;
+            primary_run = mode == 0 && !passed_ids[id - 75];
+            retired = 0;
             verify(sel_owner && sel_id == id[7:0], "V1.1 B selection");
             fork
                 begin
@@ -256,7 +295,7 @@ module tb_ego1_g31v_b25_v0;
                    dut.rom_base_word == base && init_pulses == 1 && finish_pulses == 1,
                    "bank metadata and one init/finish in every transaction");
             if (mode != 2) begin
-                verify(ex == n_ex && wb == n_wb && st == n_store && br == n_branch &&
+                verify(ex == n_ex && retired == n_ex && wb == n_wb && st == n_store && br == n_branch &&
                        req == n_mem && resp == n_mem && mdu_start == n_mdu &&
                        mdu_end == n_mdu && faults == n_fault &&
                        target_seen == 1, "complete trace and target opcode executed once");
@@ -271,6 +310,7 @@ module tb_ego1_g31v_b25_v0;
             if (mode == 0) begin
                 verify(dut.snapshot_error == 0 && dut.snapshot_actual === value &&
                        dut.snapshot_expected === value && dut.snapshot_pc === end_pc, "qualified terminal snapshot");
+                check_gprs;
                 repeat (3) tick;
                 verify(!program_done && check_done && check_pass && dut.snapshot_actual === value,
                        "CPU reset preserves published result");
@@ -289,8 +329,8 @@ module tb_ego1_g31v_b25_v0;
                 end
                 total_ex = total_ex + ex; total_wb = total_wb + wb; total_store = total_store + st;
                 total_branch = total_branch + br; total_mem = total_mem + resp; total_mdu = total_mdu + mdu_end;
-                $display("B V%0d ID=%0d BASE=%0d WORDS=%0d END=%h VALUE=%h WB=%0d STORE=%0d BR=%0d DMEM=%0d MDU=%0d",
-                         id % 3, id, base, words, end_pc, value, wb, st, br, resp, mdu_end);
+                $display("B V%0d ID=%0d PASS=%0d BASE=%0d WORDS=%0d END=%h VALUE=%h RETIRE=%0d WB=%0d STORE=%0d BR=%0d DMEM=%0d MDU=%0d GPR=32",
+                         id % 3, id, errors == saved_errors, base, words, end_pc, value, retired, wb, st, br, resp, mdu_end);
                 if (ADVANCED) begin
                     $display("B V%0d ID=%0d RETIRE_CYCLE=%0d RUN_CYCLES=%0d LOAD_USE=%0d FWD=%0d FAULT=%0d",
                              id % 3, id, last_retire, run_cycles, load_bubbles, forwards, faults);
@@ -319,16 +359,31 @@ module tb_ego1_g31v_b25_v0;
                 if (errors == saved_errors && mode == 4) missing_fault_rejected = missing_fault_rejected + 1;
             end
             inject = 0;
+            primary_run = 0;
         end
     endtask
 
     task run_and;
-        integer saved_errors;
+        integer saved_errors, rd;
         begin
             saved_errors = errors;
+            primary_run = !passed_ids[0];
+            for (rd = 0; rd < 32; rd = rd + 1) gpr_ref[rd] = 0;
+            gpr_ref[1] = 32'h78A71F01; gpr_ref[2] = 369; gpr_ref[3] = 139; gpr_ref[4] = 1;
+            gpr_ref[5] = 32'h78A70101; gpr_ref[6] = 1; gpr_ref[7] = 1; gpr_ref[8] = 1;
+            retired = 0;
+            and_trace_on = 1;
             verify(sel_id == 75, "initial B V0 ID");
             press(5'b00100);
             await_result(75, 1);
+            and_trace_on = 0;
+            check_gprs;
+            verify(retired == 12 && dut.u_checker.br_seen == 1 && dut.u_checker.result_seen == 0,
+                   "B75 retirement, branch and MDU counts");
+            $display("B V0 ID=75 PASS=%0d VALUE=%h RETIRE=%0d WB=%0d STORE=%0d BR=%0d MDU=%0d GPR=32",
+                     errors == saved_errors, dut.snapshot_actual, retired, dut.u_checker.wb_seen,
+                     dut.u_checker.st_seen, dut.u_checker.br_seen, dut.u_checker.result_seen);
+            primary_run = 0;
             verify(dut.snapshot_pc == 32'h1034 && dut.snapshot_actual == 1 &&
                    dut.u_checker.wb_seen == 9 && dut.u_checker.st_seen == 2 &&
                    dut.u_banked.g_g31v_core.u_cpu.u_dmem.mem[0] == 32'h78A70101,
@@ -434,15 +489,15 @@ module tb_ego1_g31v_b25_v0;
             verify(v1_passes == 25 && v2_passes == 25 && successes == 51 && golden_rejected == 50 &&
                    bank_rejected == 1 && fault_rejected == 1 && missing_fault_rejected == 1 &&
                    aborts == 1, "all V1/V2 runs and directed rejections");
-            $display("B V1/V2 RESULT V1=%0d/25 V2=%0d/25 PASS_RUNS=%0d ERRORS=%0d CHECKS=%0d EX=%0d WB=%0d STORE=%0d BR=%0d DMEM=%0d MDU=%0d EXPECTED_FAULTS=%0d GOLDEN_REJECTED=%0d BANK_REJECTED=%0d FAULT_REJECTED=%0d MISSING_FAULT_REJECTED=%0d ABORT=%0d",
-                     v1_passes, v2_passes, successes, errors, checks, total_ex, total_wb, total_store,
+            $display("B V1/V2 RESULT V1=%0d/25 V2=%0d/25 PASS_RUNS=%0d ERRORS=%0d CHECKS=%0d GOLDEN=%0d EX=%0d WB=%0d STORE=%0d BR=%0d DMEM=%0d MDU=%0d EXPECTED_FAULTS=%0d GOLDEN_REJECTED=%0d BANK_REJECTED=%0d FAULT_REJECTED=%0d MISSING_FAULT_REJECTED=%0d ABORT=%0d",
+                     v1_passes, v2_passes, successes, errors, checks, golden_checks, total_ex, total_wb, total_store,
                      total_branch, total_mem, total_mdu, fault_total, golden_rejected, bank_rejected,
                      fault_rejected, missing_fault_rejected, aborts);
         end else begin
             verify(distinct_passes == 25 && successes == 25 && golden_rejected == 24 && bank_rejected == 1 && aborts == 1,
                    "24 distinct additional V0 cases plus replay and 25 expected rejections");
-            $display("B V0 RESULT CASES=%0d/25 PASS_RUNS=%0d ERRORS=%0d CHECKS=%0d EX=%0d WB=%0d STORE=%0d BR=%0d DMEM=%0d MDU=%0d GOLDEN_REJECTED=%0d BANK_REJECTED=%0d ABORT=%0d",
-                     distinct_passes, successes, errors, checks, total_ex, total_wb, total_store, total_branch,
+            $display("B V0 RESULT CASES=%0d/25 PASS_RUNS=%0d ERRORS=%0d CHECKS=%0d GOLDEN=%0d EX=%0d WB=%0d STORE=%0d BR=%0d DMEM=%0d MDU=%0d GOLDEN_REJECTED=%0d BANK_REJECTED=%0d ABORT=%0d",
+                     distinct_passes, successes, errors, checks, golden_checks, total_ex, total_wb, total_store, total_branch,
                      total_mem, total_mdu, golden_rejected, bank_rejected, aborts);
         end
         if (errors) $fatal(1, "B25 dynamic regression failed");
