@@ -59,16 +59,16 @@ module ego1_b_case_bank #(
                     pending_base <= 0;
                     pending_counts <= 0;
                     pending_value <= 0;
-                    if (requested_id == A_ADDW_ID && ENABLE_A_ADDW) begin
-                        pending_words <= A_ADDW_WORDS;
-                        pending_base <= A_ADDW_BASE;
-                        pending_counts <= {9'd3, 9'd0, 9'd0, 9'd0, 9'd0};
-                        pending_value <= 32'h000001D5;
-                    end else if (requested_id == B_AND_ID) begin
+                    if (requested_id == B_AND_ID) begin
                         pending_words <= B_AND_WORDS;
                         pending_base <= B_AND_BASE;
                         pending_counts <= {9'd9, 9'd2, 9'd1, 9'd4, 9'd0};
                         pending_value <= 32'h00000001;
+                    end else if (requested_id != A_ADDW_ID || ENABLE_A_ADDW) begin
+                        case (requested_id)
+                            `include "g31v_case_directory.vh"
+                            default: begin end
+                        endcase
                     end
                     state <= PREPARED;
                 end

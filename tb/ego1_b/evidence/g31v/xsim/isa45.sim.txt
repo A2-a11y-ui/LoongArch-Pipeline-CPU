@@ -1,0 +1,19 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/isa45/xsim_script.tcl
+# xsim {isa45} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V09 SB RESULT WB=59/59 STORE=5/5 ERRORS=0
+INFO ISA45 LOAD_USE=0: no natural load-use interlock occurred; verify load-use with a separate directed hazard regression
+--------------------------------------------------------
+V09 ISA45 RESULT TYPES=45/45 WB=59/59 STORE=5/5 BR=15/15 REDIRECT=9 MDU=7/7 DMEM=13/13 LOAD_USE=0 CACHE_HIT=64 CACHE_MISS=22 OTHER_ERRORS=0 SB_ERRORS=0
+ALL TESTS PASSED (V0.9 FPGA CPU ISA45 instruction regression; load-use directed coverage separate)
+$finish called at time : 10180 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-g31v-performance/LoongArch-Pipeline-CPU/tb/personal_a/tb_v09_isa45_full.v" Line 437
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 19:53:27 2026...

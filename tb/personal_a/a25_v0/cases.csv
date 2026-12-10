@@ -1,0 +1,10 @@
+CaseId,Instruction,Mem,ProgramWords,TargetRd,TargetData
+0,ADD.W,../programs/a_case000_addw_v0.mem,3,5,000001D5
+3,SUB.W,case003.mem,3,5,000000F3
+6,ADDI.W,case006.mem,1,3,00000164
+9,SLT,case009.mem,3,5,00000001
+12,SLTU,case012.mem,3,5,00000000
+15,SLTI,case015.mem,2,5,00000001
+18,SLL.W,case018.mem,3,5,02C80000
+21,SRL.W,case021.mem,3,5,00007FFF
+24,SRA.W,case024.mem,3,5,FFFFFFFF

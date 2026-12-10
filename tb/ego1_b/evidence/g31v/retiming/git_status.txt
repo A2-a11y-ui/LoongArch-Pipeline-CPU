@@ -1,0 +1,63 @@
+## integration/ego1-g31v-performance
+ M rtl/fpga/ego1_b/ego1_b_case_bank.v
+ M rtl/fpga/ego1_b/ego1_b_golden.v
+ M rtl/fpga/ego1_b/personal_test_rom.v
+ M rtl/fpga/ego1_b/pipeline_cpu_fpga_banked.v
+ M scripts/ego1_b/implement.tcl
+ M scripts/ego1_b/joint_wave.tcl
+ M scripts/ego1_b/read_sources.tcl
+ M scripts/ego1_b/run.ps1
+ M scripts/ego1_b/sources.txt
+ M tb/ego1_b/tb_ego1_b_bank.v
+ M tb/ego1_b/tb_ego1_b_stress.v
+ M tb/ego1_b/tb_ego1_b_top.v
+A  tb/personal_a/a25_v0/case003.mem
+A  tb/personal_a/a25_v0/case006.mem
+A  tb/personal_a/a25_v0/case009.mem
+A  tb/personal_a/a25_v0/case012.mem
+A  tb/personal_a/a25_v0/case015.mem
+A  tb/personal_a/a25_v0/case018.mem
+A  tb/personal_a/a25_v0/case021.mem
+A  tb/personal_a/a25_v0/case024.mem
+A  tb/personal_a/a25_v0/cases.csv
+A  tb/personal_a/a25_v0/golden.csv
+A  tb/personal_a/a25_v0_branch/case027.mem
+A  tb/personal_a/a25_v0_branch/case030.mem
+A  tb/personal_a/a25_v0_branch/case033.mem
+A  tb/personal_a/a25_v0_branch/case036.mem
+A  tb/personal_a/a25_v0_branch/case039.mem
+A  tb/personal_a/a25_v0_branch/case042.mem
+A  tb/personal_a/a25_v0_branch/case045.mem
+A  tb/personal_a/a25_v0_branch/case048.mem
+A  tb/personal_a/a25_v0_branch/case051.mem
+A  tb/personal_a/a25_v0_branch/cases.csv
+A  tb/personal_a/a25_v0_branch/golden_wb.csv
+A  tb/personal_a/a25_v0_branch/listing.csv
+A  tb/personal_a/a25_v0_final/case054.mem
+A  tb/personal_a/a25_v0_final/case057.mem
+A  tb/personal_a/a25_v0_final/case060.mem
+A  tb/personal_a/a25_v0_final/case063.mem
+A  tb/personal_a/a25_v0_final/case066.mem
+A  tb/personal_a/a25_v0_final/case069.mem
+A  tb/personal_a/a25_v0_final/case072.mem
+A  tb/personal_a/a25_v0_final/cases.csv
+A  tb/personal_a/a25_v0_final/golden.csv
+A  tb/personal_a/fetch_perf/benchmarks/P08_raw_loop/golden_events.csv
+A  tb/personal_a/fetch_perf/benchmarks/P08_raw_loop/program.mem
+A  tb/personal_a/fetch_perf/benchmarks/P09_array_sum/golden_events.csv
+A  tb/personal_a/fetch_perf/benchmarks/P09_array_sum/program.mem
+A  tb/personal_a/fetch_perf/benchmarks/P10_mixed_loop/golden_events.csv
+A  tb/personal_a/fetch_perf/benchmarks/P10_mixed_loop/program.mem
+A  tb/personal_a/fetch_perf/benchmarks/manifest.csv
+A  tb/personal_a/forwarding/golden_isa45_retire.csv
+?? rtl/fpga/ego1_b/b_case075.mem
+?? rtl/fpga/ego1_b/g31v_a25_golden.vh
+?? rtl/fpga/ego1_b/g31v_case_directory.vh
+?? rtl/fpga/ego1_b/g31v_program.mem
+?? rtl/performance/
+?? scripts/ego1_b/measure_g31v.ps1
+?? scripts/ego1_b/pack_g31v.py
+?? tb/ego1_b/g31v_a25_cases.csv
+?? tb/ego1_b/g31v_b25_fixture.v
+?? tb/ego1_b/tb_ego1_g31v_a25.v
+?? tb/ego1_b/tb_ego1_g31v_performance.v

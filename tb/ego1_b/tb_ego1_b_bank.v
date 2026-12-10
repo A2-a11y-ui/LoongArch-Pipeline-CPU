@@ -28,6 +28,8 @@ module tb_ego1_b_bank;
 
     integer checks = 0, errors = 0, valid_ids = 0, unavailable_ids = 0, invalid_ids = 0;
     integer cancels = 0, reads = 0, id, stage;
+    reg expected_available;
+    reg [7:0] last_available;
     task verify;
         input condition;
         input [8*96-1:0] label;
@@ -91,19 +93,24 @@ module tb_ego1_b_bank;
         rom_rst = 0;
         verify(!case_ready && !bank_valid, "clean reset");
         for (id = 0; id < 256; id = id + 1) begin
-            offer(id[7:0], id == 0 || id == 75);
+            expected_available = (id <= 72 && id % 3 == 0) || id == 75;
+            offer(id[7:0], expected_available);
             retire;
-            if (id == 0 || id == 75) begin
+            if (expected_available) begin
+                last_available = id[7:0];
                 verify(bank_valid && bank_id == id[7:0], "requested bank committed");
                 if (id == 0)
                     verify(words == 3 && base_word == 0 && value == 469 &&
                            counts == {9'd3,9'd0,9'd0,9'd0,9'd0}, "official A ADD.W metadata");
-                else
+                else if (id == 75)
                     verify(words == 13 && base_word == 8 && value == 1 &&
                            counts == {9'd9,9'd2,9'd1,9'd4,9'd0}, "B AND metadata");
+                else
+                    verify(words > 0 && base_word >= 24 && base_word[1:0] == 0,
+                           "A metadata describes an aligned, nonempty image");
                 valid_ids = valid_ids + 1;
             end else begin
-                verify(bank_valid && bank_id == (id < 75 ? 8'd0 : 8'd75),
+                verify(bank_valid && bank_id == last_available,
                        "unavailable/invalid ID preserves previous bank");
                 if (id < 150) unavailable_ids = unavailable_ids + 1;
                 else invalid_ids = invalid_ids + 1;
@@ -169,7 +176,7 @@ module tb_ego1_b_bank;
         tick;
         verify(!bank_valid && !case_ready && words == 0, "system reset clears bank and lookup");
         read_rom(0, 0, 0);
-        verify(valid_ids == 2 && unavailable_ids == 148 && invalid_ids == 106 && cancels == 3,
+        verify(valid_ids == 26 && unavailable_ids == 124 && invalid_ids == 106 && cancels == 3,
                "full ID matrix and cancel stages covered");
 
         $display("EGO1 BANK CHECKS=%0d ERRORS=%0d AVAILABLE=%0d UNAVAILABLE=%0d INVALID=%0d CANCEL=%0d READS=%0d",

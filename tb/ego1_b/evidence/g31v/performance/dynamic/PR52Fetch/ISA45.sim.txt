@@ -1,0 +1,15 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/ISA45/xsim_script.tcl
+# xsim {ISA45} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+G31V PERF RESULT CYCLES=797 DONE=815 RETIRE=77 WB=59 STORE=5 BR=15 REDIRECT=9 MDU=7 DMEM=13 ERRORS=0
+$finish called at time : 8680 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-g31v-performance/LoongArch-Pipeline-CPU/tb/ego1_b/tb_ego1_g31v_performance.v" Line 110
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 19:51:00 2026...

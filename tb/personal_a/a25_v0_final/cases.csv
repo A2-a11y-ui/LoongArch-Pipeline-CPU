@@ -1,0 +1,8 @@
+CaseId,Instruction,Mem,ProgramWords,TargetRd,TargetData,MduCount
+54,SLTUI,case054.mem,2,5,00000001,0
+57,MUL.W,case057.mem,3,5,FFFF62DC,1
+60,MULH.W,case060.mem,3,5,FFFFFFF6,1
+63,DIV.W,case063.mem,3,5,FFFFFFFD,1
+66,MOD.W,case066.mem,3,5,FFFFFFEF,1
+69,XORI,case069.mem,2,5,00000115,0
+72,LU12I.W,case072.mem,1,5,16471000,0

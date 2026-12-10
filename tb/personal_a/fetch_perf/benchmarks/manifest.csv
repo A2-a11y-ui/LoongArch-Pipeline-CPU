@@ -1,0 +1,4 @@
+Case,Workload,ProgramWords,Retired,WB,Store,Branch,Redirect,MDU,DMEM,Signature
+0,P08_raw_loop,8,197,133,0,64,63,0,0,7588
+1,P09_array_sum,16,136,87,17,32,30,0,33,19256
+2,P10_mixed_loop,16,97,60,1,36,29,12,1,10950

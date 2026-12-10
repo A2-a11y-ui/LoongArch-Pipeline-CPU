@@ -1,5 +1,8 @@
 `timescale 1ns/1ps
 module tb_ego1_b_top;
+    wire credit_pending = dut.u_validation.u_banked.g_credit.u_adapter.pending;
+    wire credit_draining = dut.u_validation.u_banked.g_credit.u_adapter.draining;
+    wire [1:0] credit_count = dut.u_validation.u_banked.g_credit.u_adapter.count;
     reg clk = 0;
     always #5 clk = !clk;
     reg sys_rst_n = 0;
