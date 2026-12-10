@@ -1,0 +1,7 @@
+EGO1 BRAM RAMB18E1 u_validation/u_bank/requested_id_reg_rep
+EGO1 BRAM RAMB18E1 u_validation/u_bank/requested_id_reg_rep__0
+EGO1 BRAM RAMB18E1 u_validation/u_bank/requested_id_reg_rep__1
+EGO1 BRAM RAMB36E1 u_validation/u_banked/u_rom/pending_word_reg
+EGO1 BRAM RAMB18E1 u_validation/u_checker/u_golden/store_word_reg
+EGO1 BRAM RAMB18E1 u_validation/u_checker/u_golden/wb_word_reg_0
+EGO1 BRAM RAMB18E1 u_validation/u_checker/u_golden/wb_word_reg_1

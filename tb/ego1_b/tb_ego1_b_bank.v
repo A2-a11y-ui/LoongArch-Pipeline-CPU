@@ -97,7 +97,7 @@ module tb_ego1_b_bank;
         rom_rst = 0;
         verify(!case_ready && !bank_valid, "clean reset");
         for (id = 0; id < 256; id = id + 1) begin
-            expected_available = id < 150 && id % 3 == 0;
+            expected_available = (id < 75 && id % 3 == 0) || (id >= 75 && id < 150);
             offer(id[7:0], expected_available);
             retire;
             if (expected_available) begin
@@ -111,7 +111,7 @@ module tb_ego1_b_bank;
                            counts == {9'd9,9'd2,9'd1,9'd4,9'd0}, "B AND metadata");
                 else
                     verify(words > 0 && base_word >= 24 && base_word[1:0] == 0,
-                           "V0 metadata describes an aligned, nonempty image");
+                           "case metadata describes an aligned, nonempty image");
                 valid_ids = valid_ids + 1;
             end else begin
                 verify(bank_valid && bank_id == last_available,
@@ -120,17 +120,22 @@ module tb_ego1_b_bank;
                 else invalid_ids = invalid_ids + 1;
             end
         end
-        verify(bank_id == 147 && base_word >= 256 && words == 12, "new case uses upper ROM half");
+        verify(bank_id == 149 && base_word >= 512 && words == 11, "new case uses the upper ROM half");
+        read_rom(0, 32'h02800C01, 1);
+        read_rom(48, 0, 0);
+        offer(147, 1);
+        retire;
+        verify(bank_id == 147 && base_word >= 256 && words == 12, "V0 case retains its original ROM window");
         read_rom(0, 32'h0285C402, 1);
         read_rom(44, 32'h00100C5C, 1);
         read_rom(48, 0, 0);
         test_layout = 1;
-        test_base = 508;
+        test_base = 1020;
         test_words = 4;
         read_rom(12, 32'h02800000, 1);
         test_words = 5;
         read_rom(0, 0, 0);
-        test_base = 512;
+        test_base = 1024;
         test_words = 4;
         read_rom(0, 0, 0);
         test_base = 257;
@@ -198,7 +203,7 @@ module tb_ego1_b_bank;
         tick;
         verify(!bank_valid && !case_ready && words == 0, "system reset clears bank and lookup");
         read_rom(0, 0, 0);
-        verify(valid_ids == 50 && unavailable_ids == 100 && invalid_ids == 106 && cancels == 3,
+        verify(valid_ids == 100 && unavailable_ids == 50 && invalid_ids == 106 && cancels == 3,
                "full ID matrix and cancel stages covered");
 
         $display("EGO1 BANK CHECKS=%0d ERRORS=%0d AVAILABLE=%0d UNAVAILABLE=%0d INVALID=%0d CANCEL=%0d READS=%0d",

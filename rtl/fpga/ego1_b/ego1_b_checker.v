@@ -46,27 +46,23 @@ module ego1_b_checker (
     reg [31:0] end_expected, value_expected;
     reg [8:0] n_wb, n_st, n_br, n_mem, n_mdu;
     reg [8:0] wb_seen, st_seen, br_seen, req_seen, resp_seen, start_seen, result_seen;
+    reg [8:0] fault_seen;
     reg [31:0] last_wb;
     reg [7:0] first_error;
     reg [31:0] first_pc, first_actual, first_expected;
 
-    wire [68:0] wb_lookup;
-    wire [95:0] st_lookup;
-    wire [32:0] br_lookup;
-    reg [68:0] wb_ref;
-    reg [95:0] st_ref;
-    reg [32:0] br_ref;
-    // The current sample consumes its stream index at the sampling edge.
-    // Read the successor on that edge so back-to-back events remain aligned
-    // while the lookup and wide event comparison occupy separate cycles.
-    wire [8:0] wb_next = sample[WB] ? increment(wb_seen) : wb_seen;
-    wire [8:0] st_next = sample[ST] ? increment(st_seen) : st_seen;
-    wire [8:0] br_next = sample[BR] ? increment(br_seen) : br_seen;
+    wire [68:0] wb_ref;
+    wire [95:0] st_ref;
+    wire [32:0] br_ref;
+    wire [66:0] fault_ref;
+    wire [8:0] n_fault;
     wire [68:0] wb_compare = wb_ref ^ {68'b0, (corrupt_golden && wb_seen == 0)};
     ego1_b_golden u_golden (
-        .case_id(golden_id), .wb_index(wb_next), .store_index(st_next),
-        .branch_index(br_next), .wb_expected(wb_lookup), .store_expected(st_lookup),
-        .branch_expected(br_lookup)
+        .clk(clk), .init(check_init && !rst), .case_id(bank_case_id),
+        .advance_wb(sample[WB]), .advance_store(sample[ST]),
+        .advance_branch(sample[BR]), .advance_fault(sample[FAULT]),
+        .wb_expected(wb_ref), .store_expected(st_ref), .branch_expected(br_ref),
+        .fault_expected(fault_ref), .fault_count(n_fault)
     );
 
     function [8:0] increment;
@@ -76,7 +72,7 @@ module ego1_b_checker (
 
     wire count_bad = wb_seen != n_wb || st_seen != n_st || br_seen != n_br ||
                      req_seen != n_mem || resp_seen != n_mem ||
-                     start_seen != n_mdu || result_seen != n_mdu;
+                     start_seen != n_mdu || result_seen != n_mdu || fault_seen != n_fault;
     reg [31:0] count_actual, count_expected;
     always @* begin
         if (wb_seen != n_wb) begin
@@ -88,9 +84,11 @@ module ego1_b_checker (
         end else if (req_seen != n_mem || resp_seen != n_mem) begin
             count_actual = {7'b0, req_seen, 7'b0, resp_seen};
             count_expected = {7'b0, n_mem, 7'b0, n_mem};
-        end else begin
+        end else if (start_seen != n_mdu || result_seen != n_mdu) begin
             count_actual = {7'b0, start_seen, 7'b0, result_seen};
             count_expected = {7'b0, n_mdu, 7'b0, n_mdu};
+        end else begin
+            count_actual = {23'b0, fault_seen}; count_expected = {23'b0, n_fault};
         end
     end
 
@@ -123,9 +121,6 @@ module ego1_b_checker (
         wb_sample <= {wb_pc, wb_rd, wb_data};
         store_sample <= {store_pc, store_addr, store_data};
         branch_sample <= {branch_taken, branch_target};
-        wb_ref <= wb_lookup;
-        st_ref <= st_lookup;
-        br_ref <= br_lookup;
         fault_kind_sample <= fault_kind;
         fault_pc_sample <= fault_pc;
         fault_addr_sample <= fault_addr;
@@ -144,6 +139,7 @@ module ego1_b_checker (
             value_expected <= rst ? 32'd0 : golden_value;
             {n_wb, n_st, n_br, n_mem, n_mdu} <= rst ? 45'd0 : golden_counts;
             {wb_seen, st_seen, br_seen, req_seen, resp_seen, start_seen, result_seen} <= 63'd0;
+            fault_seen <= 0;
             sample <= 0;
             last_wb <= 0;
             first_error <= (!rst && (!bank_valid || bank_case_id != active_case_id ||
@@ -173,29 +169,35 @@ module ego1_b_checker (
                 idle_sample <= program_done && execution_idle && !(|raw);
 
                 if (sample[WB]) begin
-                    wb_seen <= wb_next;
+                    wb_seen <= increment(wb_seen);
                     last_wb <= wb_sample[31:0];
                 end
-                if (sample[ST]) st_seen <= st_next;
-                if (sample[BR]) br_seen <= br_next;
+                if (sample[ST]) st_seen <= increment(st_seen);
+                if (sample[BR]) br_seen <= increment(br_seen);
                 if (sample[REQ]) req_seen <= increment(req_seen);
                 if (sample[RESP]) resp_seen <= increment(resp_seen);
                 if (sample[START]) start_seen <= increment(start_seen);
                 if (sample[RESULT]) result_seen <= increment(result_seen);
+                if (sample[FAULT]) fault_seen <= increment(fault_seen);
 
                 // Check every count independently even if events coincide.
-                // Only the first diagnostic is saved. All V0 cases
-                // require zero faults, including on the terminal path.
+                // Faults are compared as a separate exact stream. Empty
+                // streams still reject any fault, as in all V0 cases.
                 if (first_error == 0) begin
-                    if (sample[FAULT])
+                    if (sample[FAULT] && (fault_seen >= n_fault ||
+                        {fault_kind_sample, fault_pc_sample, fault_addr_sample} != fault_ref))
                         record_error(ERR_FAULT_BASE | {5'b0, fault_kind_sample},
-                                     fault_pc_sample, fault_addr_sample, 0);
+                                     fault_pc_sample, fault_addr_sample,
+                                     fault_seen < n_fault ? fault_ref[31:0] : 32'b0);
                     else if (sample[WB] && (wb_seen >= n_wb || wb_sample != wb_compare))
-                        record_error(ERR_WB, wb_sample[68:37], wb_sample[31:0], wb_compare[31:0]);
+                        record_error(ERR_WB, wb_sample[68:37], wb_sample[31:0],
+                                     wb_seen < n_wb ? wb_compare[31:0] : 32'b0);
                     else if (sample[ST] && (st_seen >= n_st || store_sample != st_ref))
-                        record_error(ERR_STORE, store_sample[95:64], store_sample[31:0], st_ref[31:0]);
+                        record_error(ERR_STORE, store_sample[95:64], store_sample[31:0],
+                                     st_seen < n_st ? st_ref[31:0] : 32'b0);
                     else if (sample[BR] && (br_seen >= n_br || branch_sample != br_ref))
-                        record_error(ERR_BRANCH, 0, branch_sample[31:0], br_ref[31:0]);
+                        record_error(ERR_BRANCH, 0, branch_sample[31:0],
+                                     br_seen < n_br ? br_ref[31:0] : 32'b0);
                     else if ((sample[REQ] && (req_seen >= n_mem || req_seen != resp_seen)) ||
                              (sample[RESP] && (resp_seen >= n_mem || resp_seen >= req_seen)))
                         record_error(ERR_DMEM, 0, {7'b0, req_seen, 7'b0, resp_seen},
@@ -215,7 +217,7 @@ module ego1_b_checker (
                 if (finish_pending && idle_sample && !(|sample)) begin
                     if (first_error != 0)
                         stage_snapshot(first_error, first_pc, first_actual, first_expected);
-                    else if (fault_sticky)
+                    else if (fault_sticky != (fault_seen != 0))
                         stage_snapshot(ERR_FAULT_BASE, stop_pc, 0, 0);
                     else if (stop_pc != end_expected)
                         stage_snapshot(ERR_END, stop_pc, stop_pc, end_expected);

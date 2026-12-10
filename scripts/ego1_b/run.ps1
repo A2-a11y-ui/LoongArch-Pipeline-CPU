@@ -45,7 +45,8 @@ function Test-SimPass([int]$Code, [string]$Output,
         $Output -notmatch '(?i)errors\s*=\s*[1-9][0-9]*')
 }
 $b25 = 'tb/personal_b/programs'
-$romImage = 'rtl/fpga/ego1_b/g31v_program.mem'
+$romImages = @('program', 'golden_wb', 'golden_store', 'golden_branch', 'golden_fault' |
+    ForEach-Object { "rtl/fpga/ego1_b/g31v_$_.mem" })
 $a25Inputs = @{
     'g31v_a25_cases.csv' = 'tb/ego1_b/g31v_a25_cases.csv'
     'a25/case000.mem' = 'tb/personal_a/programs/a_case000_addw_v0.mem'
@@ -69,6 +70,10 @@ $cases = [ordered]@{
         'b25_v0_cases.csv' = 'tb/personal_b/v0/cases.csv'
         'b25_v0_events.txt' = 'tb/personal_b/v0/events.txt'
     }
+    b25_v12 = New-Case 'tb/ego1_b/tb_ego1_g31v_b25_v0.v' @{
+        'b25_v12_cases.csv' = 'tb/personal_b/v12/cases.csv'
+        'b25_v12_events.txt' = 'tb/personal_b/v12/events.txt'
+    } @('ADVANCED=1')
     a_addw = New-Case 'tb/personal_a/tb_a_case000_addw_v0.v' @{
         'a_case000_addw_v0.mem' = 'tb/personal_a/programs/a_case000_addw_v0.mem'
         'golden_a_case000_addw_v0.csv' = 'tb/personal_a/golden_a_case000_addw_v0.csv'
@@ -110,8 +115,8 @@ foreach ($name in $Only) {
 }
 $inputs = @($rtl + 'rtl/common/cpu_defs.vh' + 'rtl/fpga/ego1_b/ego1_b_layout.vh' +
     'rtl/fpga/ego1_b/ego1_b_counter.vh' +
-    $romImage + 'rtl/fpga/ego1_b/g31v_case_directory.vh' + 'rtl/fpga/ego1_b/g31v_a25_golden.vh' +
-    'rtl/fpga/ego1_b/g31v_b25_golden.vh' +
+    $romImages + 'rtl/fpga/ego1_b/g31v_case_directory.vh' + 'rtl/fpga/ego1_b/g31v_golden_layout.vh' +
+    'rtl/fpga/ego1_b/g31v_golden_bases.vh' +
     'rtl/fpga/ego1_b/ego1_b_pins.xdc' + 'scripts/ego1_b/implement.tcl' +
     'scripts/ego1_b/run.ps1' + 'scripts/ego1_b/sources.txt' +
     'scripts/ego1_b/read_sources.tcl' + 'scripts/ego1_b/audit_board.tcl')
@@ -149,7 +154,7 @@ try {
     $includeArgs = @()
     foreach ($dir in $includes) { $includeArgs += @('-i', (Join-Path $repo $dir)) }
     if ($doSim) {
-        Copy-Item -LiteralPath $files[$romImage] -Destination 'g31v_program.mem'
+        foreach ($image in $romImages) { Copy-Item -LiteralPath $files[$image] -Destination '.' }
         if ($Waveform) {
             # XSim 2019.1 re-parses the batch filename as Tcl on Windows.
             Copy-Item -LiteralPath $files['scripts/ego1_b/joint_wave.tcl'] -Destination 'joint_wave.tcl'
@@ -181,7 +186,7 @@ try {
                 $xvlogArgs += $generated
             } elseif ($test.SystemVerilog) {
                 $svFiles += $files[$test.File]
-            } else {
+            } elseif ($files[$test.File] -notin $xvlogArgs) {
                 $xvlogArgs += $files[$test.File]
             }
         }
@@ -238,7 +243,7 @@ try {
                     $compile = @('-d', 'EGO1_NETLIST', $netlist, $glbl, $pinBench)
                     $elaborate += @('glbl', '-L', 'unisims_ver', '-L', 'unimacro_ver', '-L', 'secureip')
                 } else {
-                    Copy-Item -LiteralPath $files[$romImage] -Destination 'g31v_program.mem'
+                    foreach ($image in $romImages) { Copy-Item -LiteralPath $files[$image] -Destination '.' }
                 }
                 if ((Run-Tool 'xvlog' $compile 'compile.txt') -ne 0) { throw "$model pin compile failed" }
                 if ((Run-Tool 'xelab' $elaborate 'pins.elab.txt') -ne 0) { throw "$model pin elaboration failed" }
