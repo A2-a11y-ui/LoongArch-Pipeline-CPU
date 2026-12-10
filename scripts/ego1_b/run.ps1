@@ -65,6 +65,10 @@ $cases = [ordered]@{
     stress = New-Case 'tb/ego1_b/tb_ego1_b_stress.v'
     pins = New-Case 'tb/ego1_b/tb_ego1_b_pins.v'
     a25_g31v = New-Case 'tb/ego1_b/tb_ego1_g31v_a25.v' $a25Inputs
+    b25_v0 = New-Case 'tb/ego1_b/tb_ego1_g31v_b25_v0.v' @{
+        'b25_v0_cases.csv' = 'tb/personal_b/v0/cases.csv'
+        'b25_v0_events.txt' = 'tb/personal_b/v0/events.txt'
+    }
     a_addw = New-Case 'tb/personal_a/tb_a_case000_addw_v0.v' @{
         'a_case000_addw_v0.mem' = 'tb/personal_a/programs/a_case000_addw_v0.mem'
         'golden_a_case000_addw_v0.csv' = 'tb/personal_a/golden_a_case000_addw_v0.csv'
@@ -107,6 +111,7 @@ foreach ($name in $Only) {
 $inputs = @($rtl + 'rtl/common/cpu_defs.vh' + 'rtl/fpga/ego1_b/ego1_b_layout.vh' +
     'rtl/fpga/ego1_b/ego1_b_counter.vh' +
     $romImage + 'rtl/fpga/ego1_b/g31v_case_directory.vh' + 'rtl/fpga/ego1_b/g31v_a25_golden.vh' +
+    'rtl/fpga/ego1_b/g31v_b25_golden.vh' +
     'rtl/fpga/ego1_b/ego1_b_pins.xdc' + 'scripts/ego1_b/implement.tcl' +
     'scripts/ego1_b/run.ps1' + 'scripts/ego1_b/sources.txt' +
     'scripts/ego1_b/read_sources.tcl' + 'scripts/ego1_b/audit_board.tcl')

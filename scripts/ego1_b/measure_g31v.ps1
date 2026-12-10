@@ -126,7 +126,7 @@ foreach ($kind in @('Static', 'Dynamic') | Where-Object { $Mode -eq 'Both' -or $
                     if ($words.Count -ne $test.Words -or @($words -notmatch '^[0-9a-fA-F]{8}$').Count) {
                         throw "$name invalid program"
                     }
-                    (@('02800000') * 8 + $words + @('02800000') * (248 - $words.Count)) |
+                    (@('02800000') * 8 + $words + @('02800000') * (504 - $words.Count)) |
                         Set-Content -Encoding ascii 'perf_bank.mem'
                 }
                 $args = @('tb_ego1_g31v_performance', '-s', $name, '-mt', '2', '-timescale', '1ns/1ps',

@@ -50,14 +50,23 @@ module ego1_b_checker (
     reg [7:0] first_error;
     reg [31:0] first_pc, first_actual, first_expected;
 
-    wire [68:0] wb_ref;
-    wire [95:0] st_ref;
-    wire [32:0] br_ref;
+    wire [68:0] wb_lookup;
+    wire [95:0] st_lookup;
+    wire [32:0] br_lookup;
+    reg [68:0] wb_ref;
+    reg [95:0] st_ref;
+    reg [32:0] br_ref;
+    // The current sample consumes its stream index at the sampling edge.
+    // Read the successor on that edge so back-to-back events remain aligned
+    // while the lookup and wide event comparison occupy separate cycles.
+    wire [8:0] wb_next = sample[WB] ? increment(wb_seen) : wb_seen;
+    wire [8:0] st_next = sample[ST] ? increment(st_seen) : st_seen;
+    wire [8:0] br_next = sample[BR] ? increment(br_seen) : br_seen;
     wire [68:0] wb_compare = wb_ref ^ {68'b0, (corrupt_golden && wb_seen == 0)};
     ego1_b_golden u_golden (
-        .case_id(golden_id), .wb_index(wb_seen), .store_index(st_seen),
-        .branch_index(br_seen), .wb_expected(wb_ref), .store_expected(st_ref),
-        .branch_expected(br_ref)
+        .case_id(golden_id), .wb_index(wb_next), .store_index(st_next),
+        .branch_index(br_next), .wb_expected(wb_lookup), .store_expected(st_lookup),
+        .branch_expected(br_lookup)
     );
 
     function [8:0] increment;
@@ -114,6 +123,9 @@ module ego1_b_checker (
         wb_sample <= {wb_pc, wb_rd, wb_data};
         store_sample <= {store_pc, store_addr, store_data};
         branch_sample <= {branch_taken, branch_target};
+        wb_ref <= wb_lookup;
+        st_ref <= st_lookup;
+        br_ref <= br_lookup;
         fault_kind_sample <= fault_kind;
         fault_pc_sample <= fault_pc;
         fault_addr_sample <= fault_addr;
@@ -161,18 +173,18 @@ module ego1_b_checker (
                 idle_sample <= program_done && execution_idle && !(|raw);
 
                 if (sample[WB]) begin
-                    wb_seen <= increment(wb_seen);
+                    wb_seen <= wb_next;
                     last_wb <= wb_sample[31:0];
                 end
-                if (sample[ST]) st_seen <= increment(st_seen);
-                if (sample[BR]) br_seen <= increment(br_seen);
+                if (sample[ST]) st_seen <= st_next;
+                if (sample[BR]) br_seen <= br_next;
                 if (sample[REQ]) req_seen <= increment(req_seen);
                 if (sample[RESP]) resp_seen <= increment(resp_seen);
                 if (sample[START]) start_seen <= increment(start_seen);
                 if (sample[RESULT]) result_seen <= increment(result_seen);
 
                 // Check every count independently even if events coincide.
-                // Only the first diagnostic is saved. Both shipped cases
+                // Only the first diagnostic is saved. All V0 cases
                 // require zero faults, including on the terminal path.
                 if (first_error == 0) begin
                     if (sample[FAULT])

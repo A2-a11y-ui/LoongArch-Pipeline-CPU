@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// Independent fixed reference for the first two cases. Indexes are per stream,
+// Independent reference for the deployed V0 cases. Indexes are per stream,
 // so simultaneous Writeback and Store are compared against separate entries.
 module ego1_b_golden (
     input  wire [7:0]  case_id,
@@ -15,6 +15,7 @@ module ego1_b_golden (
         branch_expected = 0;
         case (case_id)
             `include "g31v_a25_golden.vh"
+            `include "g31v_b25_golden.vh"
             B_AND_ID: begin
                 case (wb_index)
                     9'd0: wb_expected = {32'h1000, 5'd1, 32'h78A71000};

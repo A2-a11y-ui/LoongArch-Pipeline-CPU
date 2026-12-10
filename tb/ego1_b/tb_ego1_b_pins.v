@@ -74,7 +74,9 @@ module tb_ego1_b_pins;
             4'h0: expected_segments = 8'h3f;
             4'h1: expected_segments = 8'h06;
             4'h5: expected_segments = 8'h6d;
+            4'hc: expected_segments = 8'h39;
             4'hd: expected_segments = 8'h5e;
+            4'hf: expected_segments = 8'h71;
             default: expected_segments = 8'hxx;
         endcase
     endfunction
@@ -158,10 +160,16 @@ module tb_ego1_b_pins;
         expect_result(1, 0);
         repeat (16) tick;
         verify(digit === 0 && led[14], "unavailable result blanks data pins and shows reason");
+        owner_raw = 1;
+        repeat (12) tick;
+        press(5'b00001); // Previous opcode wraps from B ID 75 to ID 147.
+        press(5'b00100);
+        expect_result(147, 1);
+        scan_value(32'h000001fc);
         sys_rst_n = 0;
         repeat (8) tick;
         verify(led === 0 && digit === 0, "external system reset clears result and digit selection");
-        verify(results == 5, "pin test completed all five requested cases");
+        verify(results == 6, "pin test completed all six requested cases");
         trace_on = 0;
         $fclose(trace_fd);
         $display("EGO1 PINS CHECKS=%0d ERRORS=%0d RESULTS=%0d PIN_SAMPLES=%0d",

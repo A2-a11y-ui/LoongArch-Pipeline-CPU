@@ -17,12 +17,16 @@ module tb_ego1_b_bank;
         .rom_base_word(base_word), .golden_counts(counts), .golden_value(value)
     );
     reg rom_rst = 1, mem_req = 0;
+    reg test_layout = 0;
+    reg [15:0] test_base;
+    reg [8:0] test_words;
     reg [31:0] mem_addr = 0;
     wire mem_ready, mem_addr_valid;
     wire [31:0] mem_data;
     personal_test_rom u_rom (
-        .clk(clk), .rst(rom_rst), .bank_valid(bank_valid), .rom_base_word(base_word),
-        .case_words(words), .mem_req(mem_req), .mem_addr(mem_addr),
+        .clk(clk), .rst(rom_rst), .bank_valid(bank_valid),
+        .rom_base_word(test_layout ? test_base : base_word),
+        .case_words(test_layout ? test_words : words), .mem_req(mem_req), .mem_addr(mem_addr),
         .mem_ready(mem_ready), .mem_addr_valid(mem_addr_valid), .mem_rdata(mem_data)
     );
 
@@ -93,7 +97,7 @@ module tb_ego1_b_bank;
         rom_rst = 0;
         verify(!case_ready && !bank_valid, "clean reset");
         for (id = 0; id < 256; id = id + 1) begin
-            expected_available = (id <= 72 && id % 3 == 0) || id == 75;
+            expected_available = id < 150 && id % 3 == 0;
             offer(id[7:0], expected_available);
             retire;
             if (expected_available) begin
@@ -107,7 +111,7 @@ module tb_ego1_b_bank;
                            counts == {9'd9,9'd2,9'd1,9'd4,9'd0}, "B AND metadata");
                 else
                     verify(words > 0 && base_word >= 24 && base_word[1:0] == 0,
-                           "A metadata describes an aligned, nonempty image");
+                           "V0 metadata describes an aligned, nonempty image");
                 valid_ids = valid_ids + 1;
             end else begin
                 verify(bank_valid && bank_id == last_available,
@@ -116,6 +120,24 @@ module tb_ego1_b_bank;
                 else invalid_ids = invalid_ids + 1;
             end
         end
+        verify(bank_id == 147 && base_word >= 256 && words == 12, "new case uses upper ROM half");
+        read_rom(0, 32'h0285C402, 1);
+        read_rom(44, 32'h00100C5C, 1);
+        read_rom(48, 0, 0);
+        test_layout = 1;
+        test_base = 508;
+        test_words = 4;
+        read_rom(12, 32'h02800000, 1);
+        test_words = 5;
+        read_rom(0, 0, 0);
+        test_base = 512;
+        test_words = 4;
+        read_rom(0, 0, 0);
+        test_base = 257;
+        read_rom(0, 0, 0);
+        test_layout = 0;
+        offer(75, 1);
+        retire;
         for (stage = 1; stage <= 3; stage = stage + 1) begin
             case_req = 1;
             active_case_id = 0;
@@ -176,7 +198,7 @@ module tb_ego1_b_bank;
         tick;
         verify(!bank_valid && !case_ready && words == 0, "system reset clears bank and lookup");
         read_rom(0, 0, 0);
-        verify(valid_ids == 26 && unavailable_ids == 124 && invalid_ids == 106 && cancels == 3,
+        verify(valid_ids == 50 && unavailable_ids == 100 && invalid_ids == 106 && cancels == 3,
                "full ID matrix and cancel stages covered");
 
         $display("EGO1 BANK CHECKS=%0d ERRORS=%0d AVAILABLE=%0d UNAVAILABLE=%0d INVALID=%0d CANCEL=%0d READS=%0d",
