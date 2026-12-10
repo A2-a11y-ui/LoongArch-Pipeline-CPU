@@ -1,0 +1,8 @@
+CaseId,Instruction,Mem,ProgramWords,TargetRd,TargetData,Scenario,RomWords,EndPC,MduCount
+56,SLTUI,case056.mem,8,5,00000001,signed_immediate_unsigned_compare_newest_priority,8,00001020,0
+59,MUL.W,case059.mem,8,5,0000016A,mul_to_div_raw_chain,8,00001020,2
+62,MULH.W,case062.mem,8,5,00000000,signed_high_product_to_low_product,8,00001020,2
+65,DIV.W,case065.mem,8,5,FFFFFEA8,signed_div_to_mul_raw_chain,8,00001020,2
+68,MOD.W,case068.mem,8,5,FFFFFFE3,signed_remainder_to_mul_raw_chain,8,00001020,2
+71,XORI,case071.mem,8,5,00000F8E,zero_extended_imm_newest_priority,8,00001020,0
+74,LU12I.W,case074.mem,8,5,ABCA5000,no_register_sources_and_result_forwarding,8,00001020,0
