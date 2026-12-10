@@ -1,0 +1,9 @@
+276 Infos, 67 Warnings, 0 Critical Warnings and 0 Errors encountered.
+22 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+25 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+160 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+180 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+78 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+EGO1 PIN AUDIT PASSED PORTS=48 CLOCK_NS=10.000
+EGO1 IMPLEMENTATION SETUP_SLACK=-0.094 HOLD_SLACK=0.052
+100 MHz timing closure failed; inspect timing_post_route.rpt

@@ -1,0 +1,406 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date         : Thu Dec 10 19:44:59 2026
+| Host         : shun running 64-bit major release  (build 9200)
+| Command      : report_timing -delay_type min_max -max_paths 5 -file paths_post_route.rpt
+| Design       : ego1_b_top
+| Device       : 7a35t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+-------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.052ns  (arrival time - required time)
+  Source:                 u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_accum_reg[3]/D
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (sys_clk rise@0.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        0.429ns  (logic 0.249ns (58.067%)  route 0.180ns (41.933%))
+  Logic Levels:           2  (CARRY4=1 LUT4=1)
+  Clock Path Skew:        0.272ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.988ns
+    Source Clock Delay      (SCD):    1.471ns
+    Clock Pessimism Removal (CPR):    0.245ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.246     0.246 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.634     0.880    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.906 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3326, routed)        0.565     1.471    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/clk_IBUF_BUFG
+    SLICE_X51Y50         FDRE                                         r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X51Y50         FDRE (Prop_fdre_C_Q)         0.141     1.612 r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_multiplicand_reg[3]/Q
+                         net (fo=4, routed)           0.180     1.792    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/Q[3]
+    SLICE_X48Y49         LUT4 (Prop_lut4_I0_O)        0.045     1.837 r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_accum[0]_i_6/O
+                         net (fo=1, routed)           0.000     1.837    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_accum[0]_i_6_n_0
+    SLICE_X48Y49         CARRY4 (Prop_carry4_S[3]_O[3])
+                                                      0.063     1.900 r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_accum_reg[0]_i_1/O[3]
+                         net (fo=1, routed)           0.000     1.900    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_accum_reg[0]_i_1_n_4
+    SLICE_X48Y49         FDRE                                         r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_accum_reg[3]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.434     0.434 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.689     1.123    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.152 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3326, routed)        0.837     1.988    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/clk_IBUF_BUFG
+    SLICE_X48Y49         FDRE                                         r  u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_accum_reg[3]/C
+                         clock pessimism             -0.245     1.743
+    SLICE_X48Y49         FDRE (Hold_fdre_C_D)         0.105     1.848    u_validation/u_banked/g_g31v_core.u_cpu/u_mdu/mul_accum_reg[3]
+  -------------------------------------------------------------------
+                         required time                         -1.848
+                         arrival time                           1.900
+  -------------------------------------------------------------------
+                         slack                                  0.052
+
+Slack (MET) :             0.055ns  (required time - arrival time)
+  Source:                 u_validation/u_checker/golden_id_reg[4]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_checker/first_actual_reg[26]/R
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk rise@10.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        9.465ns  (logic 3.066ns (32.393%)  route 6.399ns (67.607%))
+  Logic Levels:           14  (CARRY4=4 LUT3=3 LUT5=1 LUT6=5 MUXF7=1)
+  Clock Path Skew:        -0.016ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.812ns = ( 14.812 - 10.000 )
+    Source Clock Delay      (SCD):    5.101ns
+    Clock Pessimism Removal (CPR):    0.273ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         1.478     1.478 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.972     3.450    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.546 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3326, routed)        1.555     5.101    u_validation/u_checker/clk_IBUF_BUFG
+    SLICE_X45Y30         FDRE                                         r  u_validation/u_checker/golden_id_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X45Y30         FDRE (Prop_fdre_C_Q)         0.456     5.557 r  u_validation/u_checker/golden_id_reg[4]/Q
+                         net (fo=16, routed)          1.011     6.568    u_validation/u_checker/golden_id_reg_n_0_[4]
+    SLICE_X42Y31         LUT6 (Prop_lut6_I1_O)        0.124     6.692 r  u_validation/u_checker/first_expected[27]_i_11/O
+                         net (fo=1, routed)           0.000     6.692    u_validation/u_checker/first_expected[27]_i_11_n_0
+    SLICE_X42Y31         MUXF7 (Prop_muxf7_I1_O)      0.214     6.906 r  u_validation/u_checker/first_expected_reg[27]_i_9/O
+                         net (fo=8, routed)           0.665     7.572    u_validation/u_checker/first_expected_reg[27]_i_9_n_0
+    SLICE_X41Y32         LUT3 (Prop_lut3_I2_O)        0.297     7.869 r  u_validation/u_checker/first_expected[17]_i_5/O
+                         net (fo=35, routed)          0.947     8.816    u_validation/u_checker/first_expected[17]_i_5_n_0
+    SLICE_X42Y33         LUT6 (Prop_lut6_I0_O)        0.124     8.940 r  u_validation/u_checker/first_expected[31]_i_20/O
+                         net (fo=4, routed)           0.484     9.424    u_validation/u_checker/first_expected[31]_i_20_n_0
+    SLICE_X39Y33         LUT3 (Prop_lut3_I2_O)        0.124     9.548 r  u_validation/u_checker/first_expected[27]_i_5/O
+                         net (fo=2, routed)           0.667    10.216    u_validation/u_checker/first_expected[27]_i_5_n_0
+    SLICE_X44Y34         LUT6 (Prop_lut6_I4_O)        0.124    10.340 r  u_validation/u_checker/first_expected[23]_i_2/O
+                         net (fo=2, routed)           0.627    10.967    u_validation/u_checker/wb_ref[23]
+    SLICE_X46Y33         LUT6 (Prop_lut6_I1_O)        0.124    11.091 r  u_validation/u_checker/first_expected[31]_i_58/O
+                         net (fo=1, routed)           0.000    11.091    u_validation/u_checker/first_expected[31]_i_58_n_0
+    SLICE_X46Y33         CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.376    11.467 r  u_validation/u_checker/first_expected_reg[31]_i_45/CO[3]
+                         net (fo=1, routed)           0.000    11.467    u_validation/u_checker/first_expected_reg[31]_i_45_n_0
+    SLICE_X46Y34         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    11.584 r  u_validation/u_checker/first_expected_reg[31]_i_29/CO[3]
+                         net (fo=1, routed)           0.000    11.584    u_validation/u_checker/first_expected_reg[31]_i_29_n_0
+    SLICE_X46Y35         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    11.701 r  u_validation/u_checker/first_expected_reg[31]_i_13/CO[3]
+                         net (fo=1, routed)           0.000    11.701    u_validation/u_checker/first_expected_reg[31]_i_13_n_0
+    SLICE_X46Y36         CARRY4 (Prop_carry4_CI_CO[0])
+                                                      0.254    11.955 f  u_validation/u_checker/first_expected_reg[31]_i_7/CO[0]
+                         net (fo=19, routed)          0.534    12.488    u_validation/u_checker/first_error323_in
+    SLICE_X47Y36         LUT3 (Prop_lut3_I1_O)        0.367    12.855 f  u_validation/u_checker/first_pc[12]_i_7/O
+                         net (fo=55, routed)          0.324    13.179    u_validation/u_checker/first_pc[12]_i_7_n_0
+    SLICE_X47Y36         LUT5 (Prop_lut5_I3_O)        0.124    13.303 r  u_validation/u_checker/first_pc[12]_i_4/O
+                         net (fo=55, routed)          0.588    13.891    u_validation/u_checker/sample_reg[1]_0
+    SLICE_X47Y37         LUT6 (Prop_lut6_I5_O)        0.124    14.015 r  u_validation/u_checker/first_actual[31]_i_1/O
+                         net (fo=14, routed)          0.551    14.566    u_validation/u_checker/first_actual[31]_i_1_n_0
+    SLICE_X47Y38         FDRE                                         r  u_validation/u_checker/first_actual_reg[26]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)   10.000    10.000 r
+    P17                                               0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         1.408    11.408 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.868    13.276    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091    13.367 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3326, routed)        1.445    14.812    u_validation/u_checker/clk_IBUF_BUFG
+    SLICE_X47Y38         FDRE                                         r  u_validation/u_checker/first_actual_reg[26]/C
+                         clock pessimism              0.273    15.085
+                         clock uncertainty           -0.035    15.050
+    SLICE_X47Y38         FDRE (Setup_fdre_C_R)       -0.429    14.621    u_validation/u_checker/first_actual_reg[26]
+  -------------------------------------------------------------------
+                         required time                         14.621
+                         arrival time                         -14.566
+  -------------------------------------------------------------------
+                         slack                                  0.055
+
+Slack (MET) :             0.055ns  (required time - arrival time)
+  Source:                 u_validation/u_checker/golden_id_reg[4]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_checker/first_actual_reg[30]/R
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk rise@10.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        9.465ns  (logic 3.066ns (32.393%)  route 6.399ns (67.607%))
+  Logic Levels:           14  (CARRY4=4 LUT3=3 LUT5=1 LUT6=5 MUXF7=1)
+  Clock Path Skew:        -0.016ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.812ns = ( 14.812 - 10.000 )
+    Source Clock Delay      (SCD):    5.101ns
+    Clock Pessimism Removal (CPR):    0.273ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         1.478     1.478 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.972     3.450    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.546 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3326, routed)        1.555     5.101    u_validation/u_checker/clk_IBUF_BUFG
+    SLICE_X45Y30         FDRE                                         r  u_validation/u_checker/golden_id_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X45Y30         FDRE (Prop_fdre_C_Q)         0.456     5.557 r  u_validation/u_checker/golden_id_reg[4]/Q
+                         net (fo=16, routed)          1.011     6.568    u_validation/u_checker/golden_id_reg_n_0_[4]
+    SLICE_X42Y31         LUT6 (Prop_lut6_I1_O)        0.124     6.692 r  u_validation/u_checker/first_expected[27]_i_11/O
+                         net (fo=1, routed)           0.000     6.692    u_validation/u_checker/first_expected[27]_i_11_n_0
+    SLICE_X42Y31         MUXF7 (Prop_muxf7_I1_O)      0.214     6.906 r  u_validation/u_checker/first_expected_reg[27]_i_9/O
+                         net (fo=8, routed)           0.665     7.572    u_validation/u_checker/first_expected_reg[27]_i_9_n_0
+    SLICE_X41Y32         LUT3 (Prop_lut3_I2_O)        0.297     7.869 r  u_validation/u_checker/first_expected[17]_i_5/O
+                         net (fo=35, routed)          0.947     8.816    u_validation/u_checker/first_expected[17]_i_5_n_0
+    SLICE_X42Y33         LUT6 (Prop_lut6_I0_O)        0.124     8.940 r  u_validation/u_checker/first_expected[31]_i_20/O
+                         net (fo=4, routed)           0.484     9.424    u_validation/u_checker/first_expected[31]_i_20_n_0
+    SLICE_X39Y33         LUT3 (Prop_lut3_I2_O)        0.124     9.548 r  u_validation/u_checker/first_expected[27]_i_5/O
+                         net (fo=2, routed)           0.667    10.216    u_validation/u_checker/first_expected[27]_i_5_n_0
+    SLICE_X44Y34         LUT6 (Prop_lut6_I4_O)        0.124    10.340 r  u_validation/u_checker/first_expected[23]_i_2/O
+                         net (fo=2, routed)           0.627    10.967    u_validation/u_checker/wb_ref[23]
+    SLICE_X46Y33         LUT6 (Prop_lut6_I1_O)        0.124    11.091 r  u_validation/u_checker/first_expected[31]_i_58/O
+                         net (fo=1, routed)           0.000    11.091    u_validation/u_checker/first_expected[31]_i_58_n_0
+    SLICE_X46Y33         CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.376    11.467 r  u_validation/u_checker/first_expected_reg[31]_i_45/CO[3]
+                         net (fo=1, routed)           0.000    11.467    u_validation/u_checker/first_expected_reg[31]_i_45_n_0
+    SLICE_X46Y34         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    11.584 r  u_validation/u_checker/first_expected_reg[31]_i_29/CO[3]
+                         net (fo=1, routed)           0.000    11.584    u_validation/u_checker/first_expected_reg[31]_i_29_n_0
+    SLICE_X46Y35         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    11.701 r  u_validation/u_checker/first_expected_reg[31]_i_13/CO[3]
+                         net (fo=1, routed)           0.000    11.701    u_validation/u_checker/first_expected_reg[31]_i_13_n_0
+    SLICE_X46Y36         CARRY4 (Prop_carry4_CI_CO[0])
+                                                      0.254    11.955 f  u_validation/u_checker/first_expected_reg[31]_i_7/CO[0]
+                         net (fo=19, routed)          0.534    12.488    u_validation/u_checker/first_error323_in
+    SLICE_X47Y36         LUT3 (Prop_lut3_I1_O)        0.367    12.855 f  u_validation/u_checker/first_pc[12]_i_7/O
+                         net (fo=55, routed)          0.324    13.179    u_validation/u_checker/first_pc[12]_i_7_n_0
+    SLICE_X47Y36         LUT5 (Prop_lut5_I3_O)        0.124    13.303 r  u_validation/u_checker/first_pc[12]_i_4/O
+                         net (fo=55, routed)          0.588    13.891    u_validation/u_checker/sample_reg[1]_0
+    SLICE_X47Y37         LUT6 (Prop_lut6_I5_O)        0.124    14.015 r  u_validation/u_checker/first_actual[31]_i_1/O
+                         net (fo=14, routed)          0.551    14.566    u_validation/u_checker/first_actual[31]_i_1_n_0
+    SLICE_X47Y38         FDRE                                         r  u_validation/u_checker/first_actual_reg[30]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)   10.000    10.000 r
+    P17                                               0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         1.408    11.408 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.868    13.276    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091    13.367 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3326, routed)        1.445    14.812    u_validation/u_checker/clk_IBUF_BUFG
+    SLICE_X47Y38         FDRE                                         r  u_validation/u_checker/first_actual_reg[30]/C
+                         clock pessimism              0.273    15.085
+                         clock uncertainty           -0.035    15.050
+    SLICE_X47Y38         FDRE (Setup_fdre_C_R)       -0.429    14.621    u_validation/u_checker/first_actual_reg[30]
+  -------------------------------------------------------------------
+                         required time                         14.621
+                         arrival time                         -14.566
+  -------------------------------------------------------------------
+                         slack                                  0.055
+
+Slack (MET) :             0.055ns  (required time - arrival time)
+  Source:                 u_validation/u_checker/golden_id_reg[4]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_checker/first_actual_reg[31]/R
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk rise@10.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        9.465ns  (logic 3.066ns (32.393%)  route 6.399ns (67.607%))
+  Logic Levels:           14  (CARRY4=4 LUT3=3 LUT5=1 LUT6=5 MUXF7=1)
+  Clock Path Skew:        -0.016ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.812ns = ( 14.812 - 10.000 )
+    Source Clock Delay      (SCD):    5.101ns
+    Clock Pessimism Removal (CPR):    0.273ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         1.478     1.478 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.972     3.450    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.546 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3326, routed)        1.555     5.101    u_validation/u_checker/clk_IBUF_BUFG
+    SLICE_X45Y30         FDRE                                         r  u_validation/u_checker/golden_id_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X45Y30         FDRE (Prop_fdre_C_Q)         0.456     5.557 r  u_validation/u_checker/golden_id_reg[4]/Q
+                         net (fo=16, routed)          1.011     6.568    u_validation/u_checker/golden_id_reg_n_0_[4]
+    SLICE_X42Y31         LUT6 (Prop_lut6_I1_O)        0.124     6.692 r  u_validation/u_checker/first_expected[27]_i_11/O
+                         net (fo=1, routed)           0.000     6.692    u_validation/u_checker/first_expected[27]_i_11_n_0
+    SLICE_X42Y31         MUXF7 (Prop_muxf7_I1_O)      0.214     6.906 r  u_validation/u_checker/first_expected_reg[27]_i_9/O
+                         net (fo=8, routed)           0.665     7.572    u_validation/u_checker/first_expected_reg[27]_i_9_n_0
+    SLICE_X41Y32         LUT3 (Prop_lut3_I2_O)        0.297     7.869 r  u_validation/u_checker/first_expected[17]_i_5/O
+                         net (fo=35, routed)          0.947     8.816    u_validation/u_checker/first_expected[17]_i_5_n_0
+    SLICE_X42Y33         LUT6 (Prop_lut6_I0_O)        0.124     8.940 r  u_validation/u_checker/first_expected[31]_i_20/O
+                         net (fo=4, routed)           0.484     9.424    u_validation/u_checker/first_expected[31]_i_20_n_0
+    SLICE_X39Y33         LUT3 (Prop_lut3_I2_O)        0.124     9.548 r  u_validation/u_checker/first_expected[27]_i_5/O
+                         net (fo=2, routed)           0.667    10.216    u_validation/u_checker/first_expected[27]_i_5_n_0
+    SLICE_X44Y34         LUT6 (Prop_lut6_I4_O)        0.124    10.340 r  u_validation/u_checker/first_expected[23]_i_2/O
+                         net (fo=2, routed)           0.627    10.967    u_validation/u_checker/wb_ref[23]
+    SLICE_X46Y33         LUT6 (Prop_lut6_I1_O)        0.124    11.091 r  u_validation/u_checker/first_expected[31]_i_58/O
+                         net (fo=1, routed)           0.000    11.091    u_validation/u_checker/first_expected[31]_i_58_n_0
+    SLICE_X46Y33         CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.376    11.467 r  u_validation/u_checker/first_expected_reg[31]_i_45/CO[3]
+                         net (fo=1, routed)           0.000    11.467    u_validation/u_checker/first_expected_reg[31]_i_45_n_0
+    SLICE_X46Y34         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    11.584 r  u_validation/u_checker/first_expected_reg[31]_i_29/CO[3]
+                         net (fo=1, routed)           0.000    11.584    u_validation/u_checker/first_expected_reg[31]_i_29_n_0
+    SLICE_X46Y35         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    11.701 r  u_validation/u_checker/first_expected_reg[31]_i_13/CO[3]
+                         net (fo=1, routed)           0.000    11.701    u_validation/u_checker/first_expected_reg[31]_i_13_n_0
+    SLICE_X46Y36         CARRY4 (Prop_carry4_CI_CO[0])
+                                                      0.254    11.955 f  u_validation/u_checker/first_expected_reg[31]_i_7/CO[0]
+                         net (fo=19, routed)          0.534    12.488    u_validation/u_checker/first_error323_in
+    SLICE_X47Y36         LUT3 (Prop_lut3_I1_O)        0.367    12.855 f  u_validation/u_checker/first_pc[12]_i_7/O
+                         net (fo=55, routed)          0.324    13.179    u_validation/u_checker/first_pc[12]_i_7_n_0
+    SLICE_X47Y36         LUT5 (Prop_lut5_I3_O)        0.124    13.303 r  u_validation/u_checker/first_pc[12]_i_4/O
+                         net (fo=55, routed)          0.588    13.891    u_validation/u_checker/sample_reg[1]_0
+    SLICE_X47Y37         LUT6 (Prop_lut6_I5_O)        0.124    14.015 r  u_validation/u_checker/first_actual[31]_i_1/O
+                         net (fo=14, routed)          0.551    14.566    u_validation/u_checker/first_actual[31]_i_1_n_0
+    SLICE_X47Y38         FDRE                                         r  u_validation/u_checker/first_actual_reg[31]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)   10.000    10.000 r
+    P17                                               0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         1.408    11.408 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.868    13.276    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091    13.367 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3326, routed)        1.445    14.812    u_validation/u_checker/clk_IBUF_BUFG
+    SLICE_X47Y38         FDRE                                         r  u_validation/u_checker/first_actual_reg[31]/C
+                         clock pessimism              0.273    15.085
+                         clock uncertainty           -0.035    15.050
+    SLICE_X47Y38         FDRE (Setup_fdre_C_R)       -0.429    14.621    u_validation/u_checker/first_actual_reg[31]
+  -------------------------------------------------------------------
+                         required time                         14.621
+                         arrival time                         -14.566
+  -------------------------------------------------------------------
+                         slack                                  0.055
+
+Slack (MET) :             0.057ns  (required time - arrival time)
+  Source:                 u_validation/u_checker/golden_id_reg[4]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_checker/first_actual_reg[1]/D
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk rise@10.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        9.911ns  (logic 3.190ns (32.186%)  route 6.721ns (67.814%))
+  Logic Levels:           15  (CARRY4=4 LUT3=3 LUT5=2 LUT6=5 MUXF7=1)
+  Clock Path Skew:        -0.029ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.813ns = ( 14.813 - 10.000 )
+    Source Clock Delay      (SCD):    5.101ns
+    Clock Pessimism Removal (CPR):    0.259ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         1.478     1.478 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.972     3.450    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.546 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3326, routed)        1.555     5.101    u_validation/u_checker/clk_IBUF_BUFG
+    SLICE_X45Y30         FDRE                                         r  u_validation/u_checker/golden_id_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X45Y30         FDRE (Prop_fdre_C_Q)         0.456     5.557 r  u_validation/u_checker/golden_id_reg[4]/Q
+                         net (fo=16, routed)          1.011     6.568    u_validation/u_checker/golden_id_reg_n_0_[4]
+    SLICE_X42Y31         LUT6 (Prop_lut6_I1_O)        0.124     6.692 r  u_validation/u_checker/first_expected[27]_i_11/O
+                         net (fo=1, routed)           0.000     6.692    u_validation/u_checker/first_expected[27]_i_11_n_0
+    SLICE_X42Y31         MUXF7 (Prop_muxf7_I1_O)      0.214     6.906 r  u_validation/u_checker/first_expected_reg[27]_i_9/O
+                         net (fo=8, routed)           0.665     7.572    u_validation/u_checker/first_expected_reg[27]_i_9_n_0
+    SLICE_X41Y32         LUT3 (Prop_lut3_I2_O)        0.297     7.869 r  u_validation/u_checker/first_expected[17]_i_5/O
+                         net (fo=35, routed)          0.947     8.816    u_validation/u_checker/first_expected[17]_i_5_n_0
+    SLICE_X42Y33         LUT6 (Prop_lut6_I0_O)        0.124     8.940 r  u_validation/u_checker/first_expected[31]_i_20/O
+                         net (fo=4, routed)           0.484     9.424    u_validation/u_checker/first_expected[31]_i_20_n_0
+    SLICE_X39Y33         LUT3 (Prop_lut3_I2_O)        0.124     9.548 r  u_validation/u_checker/first_expected[27]_i_5/O
+                         net (fo=2, routed)           0.667    10.216    u_validation/u_checker/first_expected[27]_i_5_n_0
+    SLICE_X44Y34         LUT6 (Prop_lut6_I4_O)        0.124    10.340 r  u_validation/u_checker/first_expected[23]_i_2/O
+                         net (fo=2, routed)           0.627    10.967    u_validation/u_checker/wb_ref[23]
+    SLICE_X46Y33         LUT6 (Prop_lut6_I1_O)        0.124    11.091 r  u_validation/u_checker/first_expected[31]_i_58/O
+                         net (fo=1, routed)           0.000    11.091    u_validation/u_checker/first_expected[31]_i_58_n_0
+    SLICE_X46Y33         CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.376    11.467 r  u_validation/u_checker/first_expected_reg[31]_i_45/CO[3]
+                         net (fo=1, routed)           0.000    11.467    u_validation/u_checker/first_expected_reg[31]_i_45_n_0
+    SLICE_X46Y34         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    11.584 r  u_validation/u_checker/first_expected_reg[31]_i_29/CO[3]
+                         net (fo=1, routed)           0.000    11.584    u_validation/u_checker/first_expected_reg[31]_i_29_n_0
+    SLICE_X46Y35         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117    11.701 r  u_validation/u_checker/first_expected_reg[31]_i_13/CO[3]
+                         net (fo=1, routed)           0.000    11.701    u_validation/u_checker/first_expected_reg[31]_i_13_n_0
+    SLICE_X46Y36         CARRY4 (Prop_carry4_CI_CO[0])
+                                                      0.254    11.955 r  u_validation/u_checker/first_expected_reg[31]_i_7/CO[0]
+                         net (fo=19, routed)          0.534    12.488    u_validation/u_checker/first_error323_in
+    SLICE_X47Y36         LUT3 (Prop_lut3_I1_O)        0.367    12.855 r  u_validation/u_checker/first_pc[12]_i_7/O
+                         net (fo=55, routed)          0.324    13.179    u_validation/u_checker/first_pc[12]_i_7_n_0
+    SLICE_X47Y36         LUT5 (Prop_lut5_I3_O)        0.124    13.303 f  u_validation/u_checker/first_pc[12]_i_4/O
+                         net (fo=55, routed)          0.887    14.190    u_validation/u_checker/sample_reg[1]_0
+    SLICE_X49Y34         LUT5 (Prop_lut5_I0_O)        0.124    14.314 r  u_validation/u_checker/first_actual[1]_i_2/O
+                         net (fo=1, routed)           0.574    14.888    u_validation/u_checker/first_actual[1]_i_2_n_0
+    SLICE_X48Y35         LUT6 (Prop_lut6_I2_O)        0.124    15.012 r  u_validation/u_checker/first_actual[1]_i_1/O
+                         net (fo=1, routed)           0.000    15.012    u_validation/u_checker/first_actual[1]_i_1_n_0
+    SLICE_X48Y35         FDRE                                         r  u_validation/u_checker/first_actual_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)   10.000    10.000 r
+    P17                                               0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         1.408    11.408 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.868    13.276    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091    13.367 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3326, routed)        1.446    14.813    u_validation/u_checker/clk_IBUF_BUFG
+    SLICE_X48Y35         FDRE                                         r  u_validation/u_checker/first_actual_reg[1]/C
+                         clock pessimism              0.259    15.072
+                         clock uncertainty           -0.035    15.037
+    SLICE_X48Y35         FDRE (Setup_fdre_C_D)        0.032    15.069    u_validation/u_checker/first_actual_reg[1]
+  -------------------------------------------------------------------
+                         required time                         15.069
+                         arrival time                         -15.012
+  -------------------------------------------------------------------
+                         slack                                  0.057
