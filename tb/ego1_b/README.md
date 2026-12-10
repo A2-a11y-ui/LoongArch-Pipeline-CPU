@@ -2,11 +2,11 @@
 
 ISA45 基线为 `8fa41f2839dfdd802918ad904173afca2d3dcd78`，集成了 PR #51 的 `1d32e5eeab66f3fbd1545ccb3e4e0434b9cfec62` 和 PR #50 的 `608cec0dc2171a0c7d21aedfadefc9e65df3473a`。顶层为 `ego1_b_top`，目标器件为 XC7A35T-CSG324-1，输入时钟为 100 MHz。按键和接口遵循《EGO1 按键控制器与 FPGA 顶层接口规范 V1.1》。
 
-G31V 工作区以 [PR #52](https://github.com/A2-a11y-ui/LoongArch-Pipeline-CPU/pull/52) 的 `2c60f8503a65cb09992a509b2565199d34fb872b` 为基线，复用 A 的 `6c3f8c08f73e6b3e5a111daee5c029bdc3334e22` 候选。性能、资源、时序和 Bitstream 复现见 [G31V 验证记录](evidence/g31v/README.md)。
+G31V 工作区以 [PR #52](https://github.com/A2-a11y-ui/LoongArch-Pipeline-CPU/pull/52) 的 `2c60f8503a65cb09992a509b2565199d34fb872b` 为基线，复用 A 的 `6c3f8c08f73e6b3e5a111daee5c029bdc3334e22` 候选。扩充版以 [PR #53](https://github.com/A2-a11y-ui/LoongArch-Pipeline-CPU/pull/53) 的 `6ce4769a52356c81d1382946a05171160f46ee91` 为基线。复现和现场流程见 [50 项 V0 验证记录](evidence/b25_v0/README.md) 与 [JTAG 验收](JTAG_ACCEPTANCE.md)。
 
 ## 用例
 
-待选 ID 为 `owner × 75 + opcode_idx × 3 + variant`。26 个正式镜像包括 A 的 25 个 V0（ID 0、3、…、72）和 B 的 AND/V0（ID 75）。其余 124 个逻辑 ID 及 150–255 在请求响应沿返回 unavailable。用 `ENABLE_A_ADDW=0` 可单独停用 ID 0。A 侧每项长度、终点和事件数见 [用例表](g31v_a25_cases.csv)。
+待选 ID 为 `owner × 75 + opcode_idx × 3 + variant`。50 个正式镜像覆盖 A 的 V0（ID 0、3、…、72）和 B 的 V0（ID 75、78、…、147）。100 个 V1/V2 逻辑 ID 及 150–255 在请求响应沿返回 unavailable。用 `ENABLE_A_ADDW=0` 可单独停用 ID 0。每项长度、终点和事件数见 [A 用例表](g31v_a25_cases.csv) 与 [新增 B 用例表](../personal_b/v0/cases.csv)。
 
 | ID | 用例 | ROM 字基址 | 真长 / 补齐 | 程序终点 | WB / Store / Branch / DMEM / MDU | 期望显示 |
 | ---: | --- | ---: | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ ID 0 使用 PR #51 的正式用例，写入 `r3=356`、`r4=113`，再执行 `ADD
 | `102C` | | `2A000407` |
 | `1030` | | `00149C88` |
 
-`personal_test_rom.v` 同步读取打包 ROM。Bank 保持字基址、真长、事件计数和展示值，Checker 按 Case ID 查询逐事件 Golden。程序按四字对齐，末行填充与取指窗口分别检查。打包脚本从 A 原始 ROM 和独立 CSV 生成综合输入。
+`personal_test_rom.v` 同步读取 512 字打包 ROM。50 项分配范围截至物理字 283。Bank 保持字基址、真长、事件计数和展示值，Checker 按 Case ID 读取逐事件 Golden。程序按四字对齐，末行填充与取指窗口分别检查。打包脚本使用 A 原始 ROM、独立 CSV、冻结 B25 ROM/Golden 和 B V0 选段表生成综合输入。
 
 ## V1.1 联合接口
 
@@ -59,11 +59,12 @@ LED[7:0] 指示当前状态对应 ID，忙时为运行 ID，有结果时为结�
 
 ```powershell
 .\scripts\ego1_b\run.ps1 -Mode Sim -Waveform -VivadoBin 'D:/Xilinx/Vivado/2019.1/bin'
-.\scripts\ego1_b\run.ps1 -Mode Sim -Only bank,checker,joint,stress,a25_g31v,personal_b25_g31v,subword_stream_g31v
+python -B scripts/ego1_b/pack_g31v.py --check
+.\scripts\ego1_b\run.ps1 -Mode Sim -Only bank,checker,joint,stress,pins,a25_g31v,b25_v0,isa45,personal_b25_g31v,subword_stream_g31v -Waveform
 .\scripts\ego1_b\run.ps1 -Mode Netlist
 .\scripts\ego1_b\run.ps1 -Mode Implementation -Strategy Explore -Bitstream
 ```
 
 脚本从自身目录定位 checkout。每次在 `build/ego1_b/` 新建带时间的运行目录，保存 XSim 编译、展开与运行日志、输入 SHA-256、源码基线、事件 CSV、综合与实现报告、引脚、时钟及 CDC 检查、DCP。`-Waveform` 为正式联合台架保存 `joint.vcd`，含握手、ARM、CPU 提交与结算信号。`Netlist` 分别运行 RTL 与综合后功能网表的引脚台架，并比较完整输出轨迹的 SHA-256。仿真中的物理按键整形和扫描周期采用缩短参数。时序满足时，`-Bitstream` 才调用 Vivado 的 DRC 和 bitstream 生成。
 
-历史记录见 [PR #52 正式联合验证](evidence/integration/README.md)、[B 单边复审](evidence/followup/README.md) 与 [首轮 B 侧记录](evidence/README.md)。
+历史记录见 [PR #52 正式联合验证](evidence/integration/README.md)、[PR #53 G31V 验证](evidence/g31v/README.md)、[B 单边复审](evidence/followup/README.md) 与 [首轮 B 侧记录](evidence/README.md)。
