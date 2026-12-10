@@ -22,7 +22,9 @@ module pipeline_cpu_fpga #(
     parameter integer DMEM_READ_LATENCY = 4,
     parameter integer DMEM_WRITE_LATENCY = 5,
     parameter integer DMEM_WORDS = 256,
-    parameter DMEM_INIT_FILE = ""
+    parameter DMEM_INIT_FILE = "",
+    // Default remains the validated production EX-forwarding configuration.
+    parameter integer ENABLE_EX_FORWARDING = 1
 )(
     input  wire        clk,
     input  wire        rst,
@@ -211,7 +213,8 @@ module pipeline_cpu_fpga #(
         .DMEM_READ_LATENCY(DMEM_READ_LATENCY),
         .DMEM_WRITE_LATENCY(DMEM_WRITE_LATENCY),
         .DMEM_WORDS(DMEM_WORDS),
-        .DMEM_INIT_FILE(DMEM_INIT_FILE)
+        .DMEM_INIT_FILE(DMEM_INIT_FILE),
+        .ENABLE_EX_FORWARDING(ENABLE_EX_FORWARDING)
     ) u_cpu (
         .clk(clk),
         .rst(rst),
