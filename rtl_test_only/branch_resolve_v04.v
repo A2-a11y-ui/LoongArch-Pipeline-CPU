@@ -31,42 +31,58 @@ module branch_resolve_v04 (
            (branch_type >= BR_BEQ) &&
            (branch_type <= BR_BGEU);
 
+    // Four parallel byte comparisons; combine by most significant unequal byte.
+    // For binary operands signed order differs from unsigned order only when
+    // the sign bits differ. No extra state or pipeline stage is introduced.
+    wire [3:0] lane_eq, lane_lt;
+    genvar lane;
+    generate for (lane = 0; lane < 4; lane = lane + 1) begin : g_compare_byte
+        assign lane_eq[lane] = (rs1_data[8*lane +: 8] == rs2_data[8*lane +: 8]);
+        assign lane_lt[lane] = (rs1_data[8*lane +: 8] <  rs2_data[8*lane +: 8]);
+    end endgenerate
+    wire eq_hi = lane_eq[3] && lane_eq[2];
+    wire lt_hi = lane_lt[3] || (lane_eq[3] && lane_lt[2]);
+    wire lt_lo = lane_lt[1] || (lane_eq[1] && lane_lt[0]);
+    wire cmp_eq = &lane_eq;
+    wire cmp_ltu = lt_hi || (eq_hi && lt_lo);
+    wire cmp_lts = (rs1_data[31] ^ rs2_data[31]) ? rs1_data[31] : cmp_ltu;
+
     always @(*) begin
         redirect_valid = 1'b0;
         redirect_pc = 32'd0;
         if (resolve_valid) begin
             case (branch_type)
                 BR_BEQ:  begin
-                    redirect_valid = (rs1_data == rs2_data);
+                    redirect_valid = cmp_eq;
                     redirect_pc = pc + imm;
                 end
                 BR_BNE:  begin
-                    redirect_valid = (rs1_data != rs2_data);
+                    redirect_valid = !cmp_eq;
                     redirect_pc = pc + imm;
                 end
 				                // Signed comparison branches.
                 BR_BLT: begin
                     redirect_valid =
-                        ($signed(rs1_data) < $signed(rs2_data));
+                        cmp_lts;
                     redirect_pc = pc + imm;
                 end
 
                 BR_BGE: begin
                     redirect_valid =
-                        ($signed(rs1_data) >= $signed(rs2_data));
+                        !cmp_lts;
                     redirect_pc = pc + imm;
                 end
 
                 // Unsigned comparison branches.
                 BR_BLTU: begin
                     redirect_valid =
-                        ($unsigned(rs1_data) < $unsigned(rs2_data));
+                        cmp_ltu;
                     redirect_pc = pc + imm;
                 end
 
                 BR_BGEU: begin
                     redirect_valid =
-                        ($unsigned(rs1_data) >= $unsigned(rs2_data));
+                        !cmp_ltu;
                     redirect_pc = pc + imm;
                 end
                 BR_B, BR_BL: begin
