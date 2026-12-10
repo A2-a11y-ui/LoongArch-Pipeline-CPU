@@ -42,7 +42,7 @@ try {
     Invoke-XTool 'xvlog' (@('-sv')+$inc+$files) 'compile.console.txt'
     foreach($case in 0,1,2){
         $snap="fwd_case$case"
-        Invoke-XTool 'xelab' @('tb_a_forwarding_stream','-s',$snap,'-timescale','1ns/1ps','-generic_top',"CASE_ID=$case") "$snap.elab.txt"
+        Invoke-XTool 'xelab' @('tb_a_forwarding_stream','-s',$snap,'-timescale','1ns/1ps','-generic_top',('"CASE_ID={0}"' -f $case)) "$snap.elab.txt"
         Invoke-XTool 'xsim' @($snap,'-runall') "$snap.sim.txt"
         $text=Get-Content -LiteralPath "$snap.sim.txt" -Raw
         $g=@($gold | Where-Object {$_.Case -eq "$case" -and $_.WBValid -eq '1'})
