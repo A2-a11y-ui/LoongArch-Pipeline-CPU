@@ -1,0 +1,5 @@
+pc,word,instruction,role
+00001000,02859003,"ADDI.W r3,r0,356",setup
+00001004,0281C404,"ADDI.W r4,r0,113",setup
+00001008,00101065,"ADD.W r5,r3,r4",target
+0000100C,02800000,"ADDI.W r0,r0,0",padding_not_executed
