@@ -8,6 +8,9 @@ module tb_a25_v0_final #(
     // {PC[31:0], instruction[31:0], rd[7:0], data[31:0]}; generated
     // from the independent reviewed golden.csv, NOT from DUT output.
     reg [103:0] expected [0:PROGRAM_WORDS-1];
+    // Keep the static index legal even for one-word non-MDU cases.
+    // Valid MDU cases are required to contain exactly three words below.
+    localparam integer MDU_B_INDEX = (PROGRAM_WORDS > 1) ? 1 : 0;
     integer i, reg_idx;
     reg [31:0] final_expected [0:31];
     reg [31:0] target_data;
@@ -24,6 +27,19 @@ module tb_a25_v0_final #(
     wire [31:0] wb_n, st_n, sb_errors;
     wire sb_done, sb_pass;
     integer cycles=0, errors=0, fetch_n=0, fd;
+    // Explicit connections for all wrapper observation outputs.
+    wire raw_hazard;
+    wire obs_mem_stall;
+    wire [31:0] obs_mem_fault_pc;
+    wire [31:0] obs_mem_fault_addr;
+    wire obs_mem_fault_store;
+    wire obs_if_resp_hold;
+    wire obs_adapter_busy;
+    wire [31:0] obs_cache_hits;
+    wire [31:0] obs_cache_misses;
+    wire [31:0] obs_cache_refills;
+    wire [31:0] obs_backing_transactions;
+    integer raw_accept_cycles=0;
     pipeline_cpu_fpga #(.PC_BASE(32'h1000), .PROGRAM_WORDS(PROGRAM_WORDS),
         .IMEM_FILE("program.mem"), .DMEM_READ_LATENCY(8),
         .DMEM_WRITE_LATENCY(11), .DMEM_WORDS(256)) dut (
@@ -35,7 +51,18 @@ module tb_a25_v0_final #(
         .fault_sticky(sticky), .program_done(done), .branch_resolve_valid(branch_valid),
         .branch_redirect(redirect), .branch_redirect_pc(redirect_pc_unused), .dmem_req_fire(dreq), .dmem_resp_fire(dresp),
         .mdu_start_fire(mstart), .mdu_result_fire(mresult), .if_resp_fire(fetch_fire),
-        .mdu_busy(mbusy), .mdu_done(mdone), .mdu_div_zero(mzero), .load_use_stall(load_use));
+        .mdu_busy(mbusy), .mdu_done(mdone), .mdu_div_zero(mzero), .load_use_stall(load_use),
+        .id_raw_hazard(raw_hazard),
+        .mem_stall(obs_mem_stall),
+        .mem_fault_pc(obs_mem_fault_pc),
+        .mem_fault_addr(obs_mem_fault_addr),
+        .mem_fault_store(obs_mem_fault_store),
+        .if_resp_hold(obs_if_resp_hold),
+        .adapter_busy(obs_adapter_busy),
+        .cache_hits(obs_cache_hits),
+        .cache_misses(obs_cache_misses),
+        .cache_refills(obs_cache_refills),
+        .backing_transactions(obs_backing_transactions));
     v09_commit_scoreboard sb(.clk(clk), .sb_rst(rst), .wb_commit_valid(wb),
         .wb_commit_pc(pc), .wb_commit_rd(rd), .wb_commit_data(data),
         .store_commit_valid(st), .store_commit_pc(st_pc), .store_commit_addr(st_addr),
@@ -46,6 +73,8 @@ module tb_a25_v0_final #(
     endtask
     always @(posedge clk) if (!rst) begin
         cycles=cycles+1;
+        if (raw_hazard === 1'b1) raw_accept_cycles=raw_accept_cycles+1;
+        else if (raw_hazard !== 1'b0) fail("unknown RAW diagnostic");
         if ({fault,fetch_err,unsupported,sticky,branch_valid,redirect,dreq,dresp,mzero,load_use} !== 10'b0)
             fail("unexpected control, transaction, or fault");
         if ((^{mstart,mresult,mbusy,mdone}) === 1'bx) fail("unknown MDU status");
@@ -53,9 +82,9 @@ module tb_a25_v0_final #(
         if (mbusy === 1'b1) busy_cycles=busy_cycles+1;
         if (mstart === 1'b1) begin
             if (starts!=0 || results!=0 || MDU_COUNT!=1 || mbusy!==1'b0 || mdone!==1'b0) fail("invalid MDU launch");
-            if (dut.u_cpu.ex_mdu_op !== expected_op ||
+            else if (dut.u_cpu.ex_mdu_op !== expected_op ||
                 dut.u_cpu.ex_forwarded_a !== expected[0][31:0] ||
-                dut.u_cpu.ex_forwarded_b !== expected[1][31:0]) fail("MDU opcode/operands mismatch");
+                dut.u_cpu.ex_forwarded_b !== expected[MDU_B_INDEX][31:0]) fail("MDU opcode/operands mismatch");
             starts=starts+1; start_cycle=cycles;
             $display("MDU START op=%0d a=%08h b=%08h cycle=%0d",dut.u_cpu.ex_mdu_op,dut.u_cpu.ex_forwarded_a,dut.u_cpu.ex_forwarded_b,cycles);
             $fdisplay(fd,"MDU_START,%0d,NA,NA,NA",cycles);
@@ -121,6 +150,7 @@ module tb_a25_v0_final #(
             end
         target_data = dut.u_cpu.u_regfile.regs[expected[PROGRAM_WORDS-1][36:32]];
         if(starts!=MDU_COUNT || results!=MDU_COUNT || (MDU_COUNT==1 && busy_cycles==0) || mbusy!==1'b0 || mdone!==1'b0) fail("MDU transaction total or final status mismatch");
+        $display("A25 OBS CASE=%0d RAW_ACCEPT_CYCLES=%0d", CASE_ID, raw_accept_cycles);
         $fclose(fd);
         $display("MDU OBSERVED START=%0d RESULT=%0d BUSY_CYCLES=%0d",starts,results,busy_cycles);
         $display("A25 FINAL CASE=%0d RESULT WB=%0d/%0d STORE=%0d/0 FETCH=%0d/%0d TARGET=%08h MDU_START=%0d/%0d MDU_RESULT=%0d/%0d SB_ERRORS=%0d OTHER_ERRORS=%0d",CASE_ID,wb_n,PROGRAM_WORDS,st_n,fetch_n,PROGRAM_WORDS,target_data,starts,MDU_COUNT,results,MDU_COUNT,sb_errors,errors);

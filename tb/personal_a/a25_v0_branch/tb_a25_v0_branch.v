@@ -18,6 +18,22 @@ module tb_a25_v0_branch #(
     integer i, reg_idx, fetch_idx;
     integer cycles=0, errors=0, fetch_n=0, br_n=0, redirect_n=0, fd;
     reg [4:0] fetched=0;
+    // Explicit connections for all wrapper observation outputs.
+    wire raw_hazard;
+    wire obs_mem_stall;
+    wire [31:0] obs_mem_fault_pc;
+    wire [31:0] obs_mem_fault_addr;
+    wire obs_mem_fault_store;
+    wire obs_mdu_busy;
+    wire obs_mdu_done;
+    wire obs_mdu_div_zero;
+    wire obs_if_resp_hold;
+    wire obs_adapter_busy;
+    wire [31:0] obs_cache_hits;
+    wire [31:0] obs_cache_misses;
+    wire [31:0] obs_cache_refills;
+    wire [31:0] obs_backing_transactions;
+    integer raw_accept_cycles=0;
     pipeline_cpu_fpga #(.PC_BASE(32'h1000), .PROGRAM_WORDS(5),
         .IMEM_FILE("program.mem"), .DMEM_READ_LATENCY(8),
         .DMEM_WRITE_LATENCY(11), .DMEM_WORDS(256)) dut (
@@ -29,7 +45,21 @@ module tb_a25_v0_branch #(
         .fault_sticky(sticky), .program_done(done), .branch_resolve_valid(branch_valid),
         .branch_redirect(redirect), .branch_redirect_pc(redirect_pc), .dmem_req_fire(dreq),
         .dmem_resp_fire(dresp), .mdu_start_fire(mstart), .mdu_result_fire(mresult),
-        .if_resp_fire(fetch_fire), .load_use_stall(load_use));
+        .if_resp_fire(fetch_fire), .load_use_stall(load_use),
+        .id_raw_hazard(raw_hazard),
+        .mem_stall(obs_mem_stall),
+        .mem_fault_pc(obs_mem_fault_pc),
+        .mem_fault_addr(obs_mem_fault_addr),
+        .mem_fault_store(obs_mem_fault_store),
+        .mdu_busy(obs_mdu_busy),
+        .mdu_done(obs_mdu_done),
+        .mdu_div_zero(obs_mdu_div_zero),
+        .if_resp_hold(obs_if_resp_hold),
+        .adapter_busy(obs_adapter_busy),
+        .cache_hits(obs_cache_hits),
+        .cache_misses(obs_cache_misses),
+        .cache_refills(obs_cache_refills),
+        .backing_transactions(obs_backing_transactions));
     v09_commit_scoreboard sb(.clk(clk), .sb_rst(rst), .wb_commit_valid(wb),
         .wb_commit_pc(pc), .wb_commit_rd(rd), .wb_commit_data(data),
         .store_commit_valid(st), .store_commit_pc(st_pc), .store_commit_addr(st_addr),
@@ -40,6 +70,8 @@ module tb_a25_v0_branch #(
     endtask
     always @(posedge clk) if (!rst) begin
         cycles=cycles+1;
+        if (raw_hazard === 1'b1) raw_accept_cycles=raw_accept_cycles+1;
+        else if (raw_hazard !== 1'b0) fail("unknown RAW diagnostic");
         if ({fault,fetch_err,unsupported,sticky,dreq,dresp,mstart,mresult,load_use} !== 9'b0)
             fail("unexpected transaction, hazard, or fault");
         if (fetch_fire === 1'b1) begin
@@ -103,6 +135,7 @@ module tb_a25_v0_branch #(
                 $display("REG mismatch r%0d got=%08h expected=%08h",reg_idx,dut.u_cpu.u_regfile.regs[reg_idx],final_expected[reg_idx]);
                 fail("final register mismatch");
             end
+        $display("A25 OBS CASE=%0d RAW_ACCEPT_CYCLES=%0d", CASE_ID, raw_accept_cycles);
         $fclose(fd);
         $display("A25 BR CASE=%0d RESULT WB=%0d/%0d STORE=%0d/0 BR=%0d/1 REDIRECT=%0d/1 R5=%08h R7=%08h SB_ERRORS=%0d OTHER_ERRORS=%0d",CASE_ID,wb_n,WB_COUNT,st_n,br_n,redirect_n,dut.u_cpu.u_regfile.regs[5],dut.u_cpu.u_regfile.regs[7],sb_errors,errors);
         $display("A25 BR CASE=%0d FETCH_OBSERVED=%0d",CASE_ID,fetch_n);
