@@ -1,0 +1,10 @@
+CaseId,Instruction,Mem,ProgramWords,RomWords,WBCount,BranchCount,RedirectCount,RetireCount,EndPC,TargetRd,TargetData,Conditional,Jirl,Scenario
+29,BEQ,case029.mem,8,8,5,2,1,7,00001020,5,000001D6,1,0,taken then not taken; fresh operands
+32,BNE,case032.mem,8,8,5,2,1,7,00001020,5,000001D6,1,0,taken then not taken; fresh operands
+35,B,case035.mem,8,8,4,2,2,6,00001020,5,000001D6,0,0,two redirects; two poison writes skipped
+38,BL,case038.mem,10,12,6,3,3,8,00001028,5,000001D6,0,0,"call, subroutine increment, return, skip subroutine"
+41,JIRL,case041.mem,8,8,5,2,2,6,00001020,5,000001D6,0,1,fresh target and link r6; second redirect
+44,BLT,case044.mem,8,8,5,2,1,7,00001020,5,000001D6,1,0,taken then not taken; fresh operands
+47,BGE,case047.mem,8,8,5,2,1,7,00001020,5,000001D6,1,0,taken then not taken; fresh operands
+50,BLTU,case050.mem,8,8,5,2,1,7,00001020,5,000001D6,1,0,taken then not taken; fresh operands
+53,BGEU,case053.mem,8,8,5,2,1,7,00001020,5,000001D6,1,0,taken then not taken; fresh operands
