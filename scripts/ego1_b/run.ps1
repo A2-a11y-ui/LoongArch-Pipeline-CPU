@@ -128,6 +128,10 @@ try {
     $includeArgs = @()
     foreach ($dir in $includes) { $includeArgs += @('-i', (Join-Path $repo $dir)) }
     if ($doSim) {
+        if ($Waveform) {
+            # XSim 2019.1 re-parses the batch filename as Tcl on Windows.
+            Copy-Item -LiteralPath $files['scripts/ego1_b/joint_wave.tcl'] -Destination 'joint_wave.tcl'
+        }
         $xvlogArgs = $includeArgs + @($simRtl | ForEach-Object { $files[$_] })
         $svFiles = @()
         foreach ($name in $tests) {
@@ -159,7 +163,7 @@ try {
             $summary = 'Elaboration failed'
             if ((Run-Tool 'xelab' $elab "$name.elab.txt") -eq 0) {
                 $xsimArgs = if ($trace) {
-                    @($name, '-tclbatch', $files['scripts/ego1_b/joint_wave.tcl'])
+                    @($name, '-tclbatch', 'joint_wave.tcl')
                 } else { @($name, '-runall') }
                 $code = Run-Tool 'xsim' $xsimArgs "$name.sim.txt"
                 $output = Get-Content -Raw -LiteralPath "$name.sim.txt"

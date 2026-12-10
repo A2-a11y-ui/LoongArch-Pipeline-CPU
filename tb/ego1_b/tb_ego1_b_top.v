@@ -30,7 +30,7 @@ module tb_ego1_b_top;
 
     integer checks = 0, errors = 0, cycles = 0;
     integer successes = 0, golden_failures = 0, bank_failures = 0, aborts = 0, unavailable = 0;
-    integer accepted_edge = 0, init_pulses = 0, finish_pulses = 0;
+    integer accepted_edge = 0, arm_edges = 0, init_pulses = 0, finish_pulses = 0;
     integer wb_seen = 0, store_seen = 0, branch_seen = 0, req_seen = 0, resp_seen = 0;
     integer store_total = 0, stores_before_abort;
     integer first_fetch_seen = 0, pad_seen = 0, boundary_seen = 0, fetch_seen = 0;
@@ -161,6 +161,7 @@ module tb_ego1_b_top;
         if (dut.rst) begin
             last_run = 0;
             last_req = 0; last_quiet = 0; last_init = 0; last_finish = 0; last_done = 0;
+            accepted_edge = 0;
             last_finish_edge = 0;
         end else begin
             if (dut.case_req && !last_req) begin
@@ -172,6 +173,12 @@ module tb_ego1_b_top;
             if (dut.case_req && dut.case_ready && dut.case_available) begin
                 accepted_edge = cycles;
                 verify(dut.cpu_rst && !dut.run_enable, "bank only accepted while CPU reset");
+            end
+            if (accepted_edge != 0 && cycles > accepted_edge && cycles <= accepted_edge + 4) begin
+                verify(dut.cpu_rst && !dut.run_enable &&
+                       dut.check_init === (cycles == accepted_edge + 1),
+                       "every ARM edge holds CPU reset, with init on the first edge only");
+                arm_edges = arm_edges + 1;
             end
             if (dut.check_init) begin
                 init_pulses = init_pulses + 1;
@@ -341,11 +348,12 @@ module tb_ego1_b_top;
         press(5'b00100);
         complete(75);
         verify(successes == 5 && golden_failures == 5 && bank_failures == 5 && aborts == 1 &&
-               unavailable == 1 && init_pulses == 6 && finish_pulses == 5 && request_starts == 7,
+               unavailable == 1 && init_pulses == 6 && finish_pulses == 5 &&
+               request_starts == 7 && arm_edges == 24,
                "exact normal, injected, aborted, unavailable and rerun coverage");
-        $display("EGO1 JOINT CHECKS=%0d ERRORS=%0d PASS_RUNS=%0d GOLDEN_REJECTED=%0d BANK_REJECTED=%0d ABORT=%0d UNAVAILABLE=%0d INIT=%0d FINISH=%0d",
+        $display("EGO1 JOINT CHECKS=%0d ERRORS=%0d PASS_RUNS=%0d GOLDEN_REJECTED=%0d BANK_REJECTED=%0d ABORT=%0d UNAVAILABLE=%0d ARM=%0d INIT=%0d FINISH=%0d",
                  checks, errors, successes, golden_failures, bank_failures, aborts,
-                 unavailable, init_pulses, finish_pulses);
+                 unavailable, arm_edges, init_pulses, finish_pulses);
         if (errors) $fatal(1, "EGO1 joint verification failed");
         $display("ALL TESTS PASSED (EGO1 physical top with formal A and ISA45 CPU)");
         $finish;
