@@ -19,7 +19,9 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     parameter integer DMEM_READ_LATENCY=4,
     parameter integer DMEM_WRITE_LATENCY=5,
     parameter integer DMEM_WORDS=256,
-    parameter DMEM_INIT_FILE=""
+    parameter DMEM_INIT_FILE="",
+    // Default preserves the production datapath. OFF retains WB->ID bypass.
+    parameter integer ENABLE_EX_FORWARDING=1
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -71,11 +73,13 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     // Backpressure reaches the IF response acceptance boundary.
     // The fetch adapter retains an already-pending response until ready.
     wire front_stall, ex_operand_wait;
-    assign if_ready = !rst && !front_stall && !hold_if_req && !branch_redirect;
+    wire raw_interlock_req, raw_interlock_stall;
+    assign if_ready = !rst && !front_stall && !hold_if_req &&
+                      !raw_interlock_req && !branch_redirect;
     assign load_use_stall = hold_ifid_req;
 
     if_id_reg u_if_id (
-        .clk(clk), .rst(rst), .stall(hold_ifid_req || front_stall), .flush(branch_redirect),
+        .clk(clk), .rst(rst), .stall(hold_ifid_req || raw_interlock_req || front_stall), .flush(branch_redirect),
         .if_valid(if_valid), .if_pc(if_pc), .if_inst(if_inst),
         .id_valid(id_valid), .id_pc(id_pc), .id_inst(id_inst)
     );
@@ -228,7 +232,7 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     );
 
     id_ex_reg u_id_ex (
-        .clk(clk), .rst(rst), .stall(front_stall), .flush(branch_redirect || (bubble_idex_req && !front_stall)),
+        .clk(clk), .rst(rst), .stall(front_stall), .flush(branch_redirect || ((bubble_idex_req || raw_interlock_req) && !front_stall)),
         .id_valid(id_accept), .id_pc(id_pc), .id_pc_plus4(id_pc + 32'd4),
         .id_inst(id_inst), .id_rs1_addr(d_rs1_addr), .id_rs2_addr(d_rs2_addr),
         .id_rd_addr(d_rd_addr), .id_rs1_data(d_rs1_data), .id_rs2_data(d_rs2_data),
@@ -296,7 +300,7 @@ module pipeline_cpu_core_v08_mdu_datapath #(
     wire [31:0] fwd_wb_data = wb_valid ? wb_data : shadow_wb_data;
 
     forwarding_unit u_forwarding (
-        .ex_valid(ex_valid), .ex_rs1_addr(ex_rs1_addr),
+        .ex_valid(ex_valid && (ENABLE_EX_FORWARDING != 0)), .ex_rs1_addr(ex_rs1_addr),
         .ex_rs2_addr(ex_rs2_addr), .ex_rs1_used(ex_rs1_used),
         .ex_rs2_used(ex_rs2_used),
         .exmem_valid(mem_valid), .exmem_reg_write(mem_reg_write),
@@ -506,4 +510,21 @@ module pipeline_cpu_core_v08_mdu_datapath #(
                     (mem_pending && d_rs2_addr == mem_rd_addr) ||
                     (wb_pending  && d_rs2_addr == wb_rd_addr));
     assign id_raw_hazard = id_accept && !front_stall && !branch_redirect && (raw_rs1 || raw_rs2);
+
+    // Stall-only control group: an ID consumer must wait for all older
+    // matching EX/MEM writers. WB is intentionally excluded: the unchanged
+    // same-edge WB->ID bypass supplies its value at the ID/EX capture edge.
+    // Decoder source-use bits include ALU, branch, store payload and MDU.
+    wire interlock_rs1 = d_rs1_used && (d_rs1_addr != 5'd0) &&
+        ((ex_pending && d_rs1_addr == ex_rd_addr) ||
+         (mem_pending && d_rs1_addr == mem_rd_addr));
+    wire interlock_rs2 = d_rs2_used && (d_rs2_addr != 5'd0) &&
+        ((ex_pending && d_rs2_addr == ex_rd_addr) ||
+         (mem_pending && d_rs2_addr == mem_rd_addr));
+    assign raw_interlock_req = (ENABLE_EX_FORWARDING == 0) && id_accept &&
+                               (interlock_rs1 || interlock_rs2);
+    // Actual inserted ID/EX bubble, not a request hidden by a global hold
+    // or redirect. Overlap with load-use must not be added twice in CPI.
+    assign raw_interlock_stall = !rst && raw_interlock_req &&
+                                 !front_stall && !branch_redirect;
 endmodule
