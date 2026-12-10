@@ -74,6 +74,9 @@ module tb_ego1_b_pins;
             4'h0: expected_segments = 8'h3f;
             4'h1: expected_segments = 8'h06;
             4'h5: expected_segments = 8'h6d;
+            4'h8: expected_segments = 8'h7f;
+            4'ha: expected_segments = 8'h77;
+            4'hb: expected_segments = 8'h7c;
             4'hc: expected_segments = 8'h39;
             4'hd: expected_segments = 8'h5e;
             4'hf: expected_segments = 8'h71;
@@ -155,11 +158,10 @@ module tb_ego1_b_pins;
         expect_result(0, 1);
         scan_value(32'h000001d5);
 
-        press(5'b01000); // Variant 1 of A is unavailable.
+        press(5'b01000); // A ADD.W/V1.
         press(5'b00100);
-        expect_result(1, 0);
-        repeat (16) tick;
-        verify(digit === 0 && led[14], "unavailable result blanks data pins and shows reason");
+        expect_result(1, 1);
+        scan_value(32'h80000000);
         owner_raw = 1;
         repeat (12) tick;
         press(5'b00001); // Previous opcode wraps from B ID 75 to ID 147.
@@ -170,10 +172,18 @@ module tb_ego1_b_pins;
         press(5'b00100);
         expect_result(149, 1);
         scan_value(32'h0000000d);
+        owner_raw = 0;
+        repeat (12) tick;
+        verify(!led[13] && led[7:0] == 149 && led[9], "variant switch preserves B V2 result ID");
+        press(5'b00001); // Wrap A to LU12I.W.
+        repeat (2) press(5'b01000);
+        press(5'b00100);
+        expect_result(74, 1);
+        scan_value(32'habca5000);
         sys_rst_n = 0;
         repeat (8) tick;
         verify(led === 0 && digit === 0, "external system reset clears result and digit selection");
-        verify(results == 7, "pin test completed all seven requested cases");
+        verify(results == 8, "pin test completed all eight requested cases");
         trace_on = 0;
         $fclose(trace_fd);
         $display("EGO1 PINS CHECKS=%0d ERRORS=%0d RESULTS=%0d PIN_SAMPLES=%0d",
@@ -182,5 +192,5 @@ module tb_ego1_b_pins;
         $display("ALL TESTS PASSED (EGO1 pin validation)");
         $finish;
     end
-    initial #50000 $fatal(1, "EGO1 pin watchdog");
+    initial #75000 $fatal(1, "EGO1 pin watchdog");
 endmodule

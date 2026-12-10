@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// Test-only port adapter for the original B25 FPGA scoreboard. Its ROM
+// Test-only port adapter for the original FPGA scoreboards. Its ROM
 // fixture uses a separate image and window, with the production fetch path.
 module g31v_b25_fixture #(
     parameter [31:0] PC_BASE = 32'h1000,
@@ -23,7 +23,9 @@ module g31v_b25_fixture #(
     output wire        branch_resolve_valid, branch_redirect,
     output wire [31:0] branch_redirect_pc,
     output wire        mdu_start_fire, mdu_result_fire, mdu_div_zero,
-    output wire [31:0] cache_hits, cache_misses
+    output wire [31:0] cache_hits, cache_misses, cache_refills,
+    output wire        mdu_busy, mdu_done, if_resp_fire, adapter_busy, id_raw_hazard,
+    output reg  [31:0] backing_transactions
 );
     localparam [8:0] WORDS = PROGRAM_WORDS;
     initial if (PC_BASE != 32'h1000 || DMEM_WORDS != 256 || PROGRAM_WORDS < 1 || PROGRAM_WORDS > 256)
@@ -48,9 +50,21 @@ module g31v_b25_fixture #(
     assign id_unsupported = u_banked.unsupported;
     assign fetch_error_fire = u_banked.fetch_fault;
     assign mem_stall = u_banked.g_g31v_core.u_cpu.mem_stall;
+    assign id_raw_hazard = u_banked.g_g31v_core.u_cpu.id_raw_hazard;
     assign load_use_stall = u_banked.g_g31v_core.u_cpu.load_use_stall;
     assign if_resp_hold = u_banked.cache_valid && !u_banked.core_ready;
     assign mdu_div_zero = u_banked.g_g31v_core.u_cpu.mdu_div_zero;
     assign cache_hits = u_banked.g_credit.u_adapter.cache_hit_count;
     assign cache_misses = u_banked.g_credit.u_adapter.cache_miss_count;
+    assign cache_refills = u_banked.g_credit.u_adapter.cache_refill_words;
+    assign mdu_busy = u_banked.mdu_busy;
+    assign mdu_done = u_banked.mdu_done;
+    assign if_resp_fire = u_banked.cache_valid && u_banked.core_ready;
+    assign adapter_busy = u_banked.cache_busy;
+    always @(posedge clk) begin
+        if (rst)
+            backing_transactions <= 0;
+        else if (u_banked.rom_ready)
+            backing_transactions <= backing_transactions + 1'b1;
+    end
 endmodule

@@ -21,16 +21,18 @@ module ego1_b_validation #(
     `include "ego1_b_layout.vh"
     wire bank_valid;
     wire [7:0] bank_case_id;
-    wire [8:0] case_words;
+    wire [8:0] case_words, rom_words, golden_retired;
     wire [15:0] rom_base_word;
     wire [44:0] golden_counts;
-    wire [31:0] golden_value;
+    wire [31:0] golden_value, golden_end_pc;
+    wire [4:0] golden_rd;
     ego1_b_case_bank #(.ENABLE_A_ADDW(ENABLE_A_ADDW)) u_bank (
         .clk(clk), .rst(rst), .cpu_rst(cpu_rst), .case_req(case_req),
         .active_case_id(active_case_id), .case_ready(case_ready),
         .case_available(case_available), .bank_valid(bank_valid),
         .bank_case_id(bank_case_id), .case_words(case_words), .rom_base_word(rom_base_word),
-        .golden_counts(golden_counts), .golden_value(golden_value)
+        .rom_words(rom_words), .golden_counts(golden_counts), .golden_value(golden_value),
+        .golden_end_pc(golden_end_pc), .golden_retired(golden_retired), .golden_rd(golden_rd)
     );
 
     // Test-only selection is latched in ARM, never during a fetch. The
@@ -47,11 +49,14 @@ module ego1_b_validation #(
                              (bank_case_id == A_ADDW_ID ? B_AND_BASE : A_ADDW_BASE) :
                              rom_base_word;
     wire [8:0] fetch_words = wrong_bank ?
-                             (bank_case_id == A_ADDW_ID ? B_AND_WORDS : A_ADDW_WORDS) :
-                             case_words;
+                             (bank_case_id == A_ADDW_ID ? B_AND_ROM_WORDS : A_ADDW_ROM_WORDS) :
+                             rom_words;
     wire wb_valid, store_valid, branch_valid, branch_taken;
     wire [31:0] wb_pc, wb_data, store_pc, store_addr, store_data, branch_target;
     wire [4:0] wb_rd;
+    wire retire_valid;
+    wire [31:0] event_ex_pc, mdu_a, mdu_b, mdu_data;
+    wire [2:0] mdu_op;
     wire dmem_req, dmem_resp, mdu_start, mdu_result;
     wire fault_valid, fault_sticky, execution_idle;
     wire [2:0] fault_kind;
@@ -63,6 +68,8 @@ module ego1_b_validation #(
         .store_valid(store_valid), .store_pc(store_pc), .store_addr(store_addr),
         .store_data(store_data), .branch_valid(branch_valid),
         .branch_taken(branch_taken), .branch_target(branch_target),
+        .event_ex_pc(event_ex_pc), .retire_valid(retire_valid),
+        .mdu_op(mdu_op), .mdu_a(mdu_a), .mdu_b(mdu_b), .mdu_data(mdu_data),
         .dmem_req(dmem_req), .dmem_resp(dmem_resp), .mdu_start(mdu_start),
         .mdu_result(mdu_result), .fault_valid(fault_valid), .fault_kind(fault_kind),
         .fault_pc(fault_pc), .fault_addr(fault_addr), .fault_sticky(fault_sticky),
@@ -76,6 +83,7 @@ module ego1_b_validation #(
         .check_finish(check_finish), .run_enable(run_enable),
         .bank_valid(bank_valid), .bank_case_id(bank_case_id), .active_case_id(active_case_id),
         .case_words(case_words), .golden_counts(golden_counts), .golden_value(golden_value),
+        .golden_end_pc(golden_end_pc), .golden_retired(golden_retired), .golden_rd(golden_rd),
         .inject_bad_golden(test_inject == 1),
         .program_done(program_done), .execution_idle(execution_idle),
         .fault_sticky(fault_sticky), .stop_pc(stop_pc),
@@ -83,7 +91,9 @@ module ego1_b_validation #(
         .store_valid(store_valid), .store_pc(store_pc), .store_addr(store_addr),
         .store_data(store_data), .branch_valid(branch_valid), .branch_taken(branch_taken),
         .branch_target(branch_target), .dmem_req(dmem_req), .dmem_resp(dmem_resp),
+        .event_ex_pc(event_ex_pc), .retire_valid(retire_valid),
         .mdu_start(mdu_start), .mdu_result(mdu_result),
+        .mdu_op(mdu_op), .mdu_a(mdu_a), .mdu_b(mdu_b), .mdu_data(mdu_data),
         .fault_valid(fault_valid), .fault_kind(fault_kind),
         .fault_pc(fault_pc), .fault_addr(fault_addr),
         .check_done(check_done), .check_pass(check_pass),

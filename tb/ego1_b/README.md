@@ -2,11 +2,11 @@
 
 ISA45 基线为 `8fa41f2839dfdd802918ad904173afca2d3dcd78`，集成了 PR #51 的 `1d32e5eeab66f3fbd1545ccb3e4e0434b9cfec62` 和 PR #50 的 `608cec0dc2171a0c7d21aedfadefc9e65df3473a`。顶层为 `ego1_b_top`，目标器件为 XC7A35T-CSG324-1，输入时钟为 100 MHz。按键和接口遵循《EGO1 按键控制器与 FPGA 顶层接口规范 V1.1》。
 
-G31V 工作区以 [PR #52](https://github.com/A2-a11y-ui/LoongArch-Pipeline-CPU/pull/52) 的 `2c60f8503a65cb09992a509b2565199d34fb872b` 为基线，复用 A 的 `6c3f8c08f73e6b3e5a111daee5c029bdc3334e22` 候选。当前扩充从 [PR #54](https://github.com/A2-a11y-ui/LoongArch-Pipeline-CPU/pull/54) 的 `787ab5b140e8f9ee3cbe45ee945545d1b986aca0` 继续。复现和现场流程见 [B25 V1/V2 验证记录](evidence/b25_v12/README.md) 与 [JTAG 验收](JTAG_ACCEPTANCE.md)。
+G31V 以 [PR #52](https://github.com/A2-a11y-ui/LoongArch-Pipeline-CPU/pull/52) 的 `2c60f8503a65cb09992a509b2565199d34fb872b` 为基线，复用 A 的 `6c3f8c08f73e6b3e5a111daee5c029bdc3334e22` 候选。150 项集成从 [PR #55](https://github.com/A2-a11y-ui/LoongArch-Pipeline-CPU/pull/55) 的 `7676741735e5a84fbd2a864db67286653a46097c` 继续。实测和现场流程见 [150 项验证记录](evidence/final150/README.md) 与 [JTAG 验收](JTAG_ACCEPTANCE.md)。
 
 ## 用例
 
-待选 ID 为 `owner × 75 + opcode_idx × 3 + variant`。100 个镜像覆盖 A 的 25 个 V0（ID 0、3、…、72）和 B 的全部 75 项（ID 75–149）。A 的 50 个 V1/V2 和 150–255 在响应沿返回 unavailable。`ENABLE_A_ADDW=0` 可单独停用 ID 0。每项长度、终点和事件数见 [A V0](g31v_a25_cases.csv)、[B V0](../personal_b/v0/cases.csv) 与 [B V1/V2](../personal_b/v12/cases.csv)。
+待选 ID 为 `owner × 75 + opcode_idx × 3 + variant`。150 个镜像覆盖 A 的 V0/V1/V2（ID 0–74）和 B 的 V0/V1/V2（ID 75–149）。150–255 在响应沿返回 unavailable。`ENABLE_A_ADDW=0` 可单独停用 ID 0。每项长度、终点和事件数见 [A 75 项 Manifest](../personal_a/handoff_75/case_manifest.csv)、[B V0](../personal_b/v0/cases.csv) 与 [B V1/V2](../personal_b/v12/cases.csv)。
 
 | ID | 用例 | ROM 字基址 | 真长 / 补齐 | 程序终点 | WB / Store / Branch / DMEM / MDU | 期望显示 |
 | ---: | --- | ---: | --- | --- | --- | --- |
@@ -31,14 +31,14 @@ ID 0 使用 PR #51 的正式用例，写入 `r3=356`、`r4=113`，再执行 `ADD
 | `102C` | | `2A000407` |
 | `1030` | | `00149C88` |
 
-`personal_test_rom.v` 同步读取 1024 字打包 ROM。100 项的分配范围截至物理字 783，原有用例的分配范围仍截至字 283。Bank 保持字基址、真长、事件计数和展示值。Checker 为 WB、Store、分支与 Fault 分别读取打包的逐事件参考。程序按四字对齐，末行填充与取指窗口分别检查。
+`personal_test_rom.v` 同步读取 2048 字打包 ROM。PR #55 原有物理字 0–783 保持一致，A 的 V1/V2 追加到物理字 1123。Bank 分别交付物理字基址、可执行真长、Cache Line 分配长度、终点、退休数、事件数和展示寄存器。Checker 为 WB、Store、Branch、Fault 和 A 的 MDU 分别同步读取下一条参考。
 
 ## V1.1 联合接口
 
 - 板级入口为 `rtl/fpga/ego1_b/ego1_b_top.v`。默认 `USE_MOCK_A=0`，通过 V1.1 端口连接正式的 `button_conditioner`、`owner_switch_conditioner` 和 `ego1_test_controller`。B 侧入口为 `ego1_b_validation`。
 - B 只用 `active_case_id` 响应。A 在 PREP 先保持 `case_req=0` 并采到 `case_ready=0`，随后拉高请求直到响应或取消。B 从首次采到高请求到采样响应共四个上升沿，available 在 ready 之前一拍准备。低请求取消所有未握手工作。同 ID 新请求独立。只在可用响应沿、CPU 复位有效时更新 Bank。
 - A 在响应后提供至少四个 ARM 复位沿。首沿给 `check_init`，同时完成旧结果清除。之后 RUN 和 CHECK 都保持 `run_enable=1`、`cpu_rst=0`。RUN 收到 `program_done` 后，CHECK 首沿给单拍 `check_finish`。在没有新事件时，A 最早在 finish 后第三个采样沿看到 `check_done`。正式控制器建议使用规范默认的 4096 周期 CHECK 超时。
-- Wrapper 使用独立 G31V Core 变体，共用 ISA45 的译码、流水寄存器、I-Cache、DMEM 和迭代 MDU。各轮 ARM 清理 PC、Cache 和未完成存储事务。DMEM 内容跨 CPU 复位保留。Checker 对照 WB 的 PC、rd、32 位数据与 Store 的 PC、地址、32 位数据，也核对分支方向和目标、DMEM/MDU 事件数及顺序、Fault 和程序终点。A25 台架另对照分支 PC 与 EX 机器码。B AND/V0 用整字读回检查窄写结果。
+- Wrapper 使用独立 G31V Core 变体，共用 ISA45 的译码、流水寄存器、I-Cache、DMEM 和迭代 MDU。各轮 ARM 清理 PC、Cache 和未完成存储事务。DMEM 内容跨 CPU 复位保留。Checker 逐条核对 WB、Store 和 Branch 的完整记录，也核对 DMEM/MDU 次数、顺序、Fault、退休数和程序终点。A 的 MDU 另外核对 Start 的 PC、Op 和两个操作数，以及 Result 的 PC 和数据。XSim 核对执行 PC、机器码、退休 PC 序列和全部 GPR。B AND/V0 用整字读回检查窄写结果。
 - Core 在分支解析沿阻断 IF 交付并清除 IF/ID 有效位。Wrapper 沿用一个 Redirect 寄存器，下一拍通知 PC 和双槽 Adapter。Adapter 撤销队列中旧路径指令，完成已受理的物理 Cache 回填后才接受新路径。ROM 只在 Cache Line 粒度计算 Bank 偏移，直接保留组内两位地址。
 - Checker 将事件采集、排空、结算分开，允许 finish 沿及之后的有效事件结算。CPU reset 保留已发布结果，系统 reset 或下一轮 init 清除结果。未发布的结算在运行中止时取消。`TEST_INJECT=1` 破坏第一条 WB Golden，`2` 选择错误物理 Bank。正常板级配置为 0。
 
@@ -60,7 +60,7 @@ LED[7:0] 指示当前状态对应 ID，忙时为运行 ID，有结果时为结�
 ```powershell
 .\scripts\ego1_b\run.ps1 -Mode Sim -Waveform -VivadoBin 'D:/Xilinx/Vivado/2019.1/bin'
 python -B scripts/ego1_b/pack_g31v.py --check
-.\scripts\ego1_b\run.ps1 -Mode Sim -Only bank,checker,joint,stress,pins,a25_g31v,b25_v0,b25_v12,isa45,personal_b25_g31v,subword_stream_g31v -Waveform
+.\scripts\ego1_b\run.ps1 -Mode Sim -Only bank,checker,joint,stress,pins,a75_g31v,b25_v0,b25_v12,isa45,isa45_g31v,personal_b25_g31v,subword_stream_g31v,smoke -Waveform
 .\scripts\ego1_b\run.ps1 -Mode Netlist
 .\scripts\ego1_b\run.ps1 -Mode Implementation -Strategy Explore -Bitstream
 ```

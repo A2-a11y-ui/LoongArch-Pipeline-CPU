@@ -8,20 +8,26 @@ module ego1_b_case_bank #(
     output wire        case_ready, case_available,
     output reg         bank_valid,
     output reg  [7:0]  bank_case_id,
-    output reg  [8:0]  case_words,
+    output reg  [8:0]  case_words, rom_words,
     output reg  [15:0] rom_base_word,
     // Packed 9-bit counts, in order WB, Store, branch, DMEM, MDU.
     output reg  [44:0] golden_counts,
-    output reg  [31:0] golden_value
+    output reg  [31:0] golden_value,
+    output wire [31:0] golden_end_pc,
+    output reg  [8:0]  golden_retired,
+    output reg  [4:0]  golden_rd
 );
     `include "ego1_b_layout.vh"
     localparam [2:0] IDLE = 0, LOOKUP = 1, PREPARED = 2, OFFER = 3, ACK = 4;
     reg [2:0] state;
     reg [7:0] requested_id;
-    reg [8:0] pending_words;
+    reg [8:0] pending_words, pending_rom_words;
     reg [15:0] pending_base;
     reg [44:0] pending_counts;
     reg [31:0] pending_value;
+    reg [8:0] pending_end, pending_retired, end_word;
+    reg [4:0] pending_rd;
+    assign golden_end_pc = {20'h00001, 1'b0, end_word, 2'b0};
 
     assign case_ready = state == OFFER;
     // CPU reset is a precondition of a usable handshake. It remains high
@@ -34,12 +40,20 @@ module ego1_b_case_bank #(
             state <= IDLE;
             requested_id <= 0;
             pending_words <= 0;
+            pending_rom_words <= 0;
+            pending_end <= 0;
+            pending_retired <= 0;
+            pending_rd <= 0;
             pending_base <= 0;
             pending_counts <= 0;
             pending_value <= 0;
             bank_valid <= 0;
             bank_case_id <= 0;
             case_words <= 0;
+            rom_words <= 0;
+            end_word <= 0;
+            golden_retired <= 0;
+            golden_rd <= 0;
             rom_base_word <= 0;
             golden_counts <= 0;
             golden_value <= 0;
@@ -56,15 +70,14 @@ module ego1_b_case_bank #(
                 end
                 LOOKUP: begin
                     pending_words <= 0;
+                    pending_rom_words <= 0;
+                    pending_end <= 0;
+                    pending_retired <= 0;
+                    pending_rd <= 0;
                     pending_base <= 0;
                     pending_counts <= 0;
                     pending_value <= 0;
-                    if (requested_id == B_AND_ID) begin
-                        pending_words <= B_AND_WORDS;
-                        pending_base <= B_AND_BASE;
-                        pending_counts <= {9'd9, 9'd2, 9'd1, 9'd4, 9'd0};
-                        pending_value <= 32'h00000001;
-                    end else if (requested_id != A_ADDW_ID || ENABLE_A_ADDW) begin
+                    if (requested_id != A_ADDW_ID || ENABLE_A_ADDW) begin
                         case (requested_id)
                             `include "g31v_case_directory.vh"
                             default: begin end
@@ -78,6 +91,10 @@ module ego1_b_case_bank #(
                         bank_valid <= 1'b1;
                         bank_case_id <= requested_id;
                         case_words <= pending_words;
+                        rom_words <= pending_rom_words;
+                        end_word <= pending_end;
+                        golden_retired <= pending_retired;
+                        golden_rd <= pending_rd;
                         rom_base_word <= pending_base;
                         golden_counts <= pending_counts;
                         golden_value <= pending_value;
