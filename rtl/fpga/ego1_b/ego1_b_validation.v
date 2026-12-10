@@ -2,7 +2,7 @@
 // B endpoint of the V1.1 controller contract. Board inputs and the A FSM
 // remain outside this module.
 module ego1_b_validation #(
-    parameter ENABLE_TEMP_A = 1,
+    parameter ENABLE_A_ADDW = 1,
     parameter integer SCAN_CYCLES = 12500
 ) (
     input  wire        clk, rst, sel_owner,
@@ -25,7 +25,7 @@ module ego1_b_validation #(
     wire [15:0] rom_base_word;
     wire [44:0] golden_counts;
     wire [31:0] golden_value;
-    ego1_b_case_bank #(.ENABLE_TEMP_A(ENABLE_TEMP_A)) u_bank (
+    ego1_b_case_bank #(.ENABLE_A_ADDW(ENABLE_A_ADDW)) u_bank (
         .clk(clk), .rst(rst), .cpu_rst(cpu_rst), .case_req(case_req),
         .active_case_id(active_case_id), .case_ready(case_ready),
         .case_available(case_available), .bank_valid(bank_valid),
@@ -44,10 +44,10 @@ module ego1_b_validation #(
     end
     wire cpu_reset = rst || cpu_rst || !bank_valid;
     wire [15:0] fetch_base = wrong_bank ?
-                             (bank_case_id == TEMP_A_ID ? B_AND_BASE : TEMP_A_BASE) :
+                             (bank_case_id == A_ADDW_ID ? B_AND_BASE : A_ADDW_BASE) :
                              rom_base_word;
     wire [8:0] fetch_words = wrong_bank ?
-                             (bank_case_id == TEMP_A_ID ? B_AND_WORDS : TEMP_A_WORDS) :
+                             (bank_case_id == A_ADDW_ID ? B_AND_WORDS : A_ADDW_WORDS) :
                              case_words;
     wire wb_valid, store_valid, branch_valid, branch_taken;
     wire [31:0] wb_pc, wb_data, store_pc, store_addr, store_data, branch_target;

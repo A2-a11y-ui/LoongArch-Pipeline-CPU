@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 module ego1_b_case_bank #(
-    parameter ENABLE_TEMP_A = 1
+    parameter ENABLE_A_ADDW = 1
 ) (
     input  wire        clk, rst, cpu_rst,
     input  wire        case_req,
@@ -59,10 +59,10 @@ module ego1_b_case_bank #(
                     pending_base <= 0;
                     pending_counts <= 0;
                     pending_value <= 0;
-                    if (requested_id == TEMP_A_ID && ENABLE_TEMP_A) begin
-                        pending_words <= TEMP_A_WORDS;
-                        pending_base <= TEMP_A_BASE;
-                        pending_counts <= {9'd4, 9'd1, 9'd0, 9'd2, 9'd0};
+                    if (requested_id == A_ADDW_ID && ENABLE_A_ADDW) begin
+                        pending_words <= A_ADDW_WORDS;
+                        pending_base <= A_ADDW_BASE;
+                        pending_counts <= {9'd3, 9'd0, 9'd0, 9'd0, 9'd0};
                         pending_value <= 32'h000001D5;
                     end else if (requested_id == B_AND_ID) begin
                         pending_words <= B_AND_WORDS;

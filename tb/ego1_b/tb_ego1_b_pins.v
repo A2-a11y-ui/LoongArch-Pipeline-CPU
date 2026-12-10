@@ -10,7 +10,8 @@ module tb_ego1_b_pins;
     `ifdef EGO1_NETLIST
     ego1_b_top dut (
     `else
-    ego1_b_top #(.RESET_RELEASE_CYCLES(3), .MOCK_DEBOUNCE_CYCLES(3), .SCAN_CYCLES(32)) dut (
+    ego1_b_top #(.USE_MOCK_A(0), .RESET_RELEASE_CYCLES(3),
+                 .A_DEBOUNCE_CYCLES(3), .SCAN_CYCLES(32)) dut (
     `endif
         .clk(clk), .sys_rst_n(sys_rst_n), .btn_raw(btn_raw), .owner_raw(owner_raw),
         .led(led), .seg0(seg0), .seg1(seg1), .digit(digit)

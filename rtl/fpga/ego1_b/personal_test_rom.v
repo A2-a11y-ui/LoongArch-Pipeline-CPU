@@ -18,7 +18,7 @@ module personal_test_rom (
     // Both banks start on a line boundary. Within-line bits bypass the
     // address adder, and the final line can be read through its padding.
     wire [13:0] image_line = rom_base_word[15:2] + {7'b0, word_offset[8:2]};
-    wire layout_ok = (rom_base_word == TEMP_A_BASE && case_words == TEMP_A_WORDS) ||
+    wire layout_ok = (rom_base_word == A_ADDW_BASE && case_words == A_ADDW_WORDS) ||
                      (rom_base_word == B_AND_BASE && case_words == B_AND_WORDS);
     reg pending, pending_legal, pending_padding;
     reg [15:0] pending_word;
@@ -26,11 +26,10 @@ module personal_test_rom (
     function [31:0] image_word;
         input [15:0] word_addr;
         case (word_addr)
-            16'd0: image_word = 32'h02859002; // addi.w r2,r0,356
-            16'd1: image_word = 32'h0281C403; // addi.w r3,r0,113
-            16'd2: image_word = 32'h00100C44; // add.w r4,r2,r3
-            16'd3: image_word = 32'h29800004; // st.w r4,r0,0
-            16'd4: image_word = 32'h28800005; // ld.w r5,r0,0
+            // PR #51 image: a_case000_addw_v0.mem. Word 3 is NOP padding.
+            16'd0: image_word = 32'h02859003; // addi.w r3,r0,356
+            16'd1: image_word = 32'h0281C404; // addi.w r4,r0,113
+            16'd2: image_word = 32'h00101065; // add.w r5,r3,r4
             16'd8: image_word = 32'h14F14E21; // lu12i.w r1,0x78a71
             16'd9: image_word = 32'h03BC0421; // ori r1,r1,0xf01
             16'd10: image_word = 32'h0285C402; // addi.w r2,r0,369

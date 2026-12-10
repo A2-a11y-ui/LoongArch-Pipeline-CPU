@@ -15,8 +15,8 @@ module tb_ego1_b_stress;
     wire [1:0] page;
     wire [31:0] run_cycles;
 
-    ego1_b_mock_controller #(
-        .PREP_TIMEOUT(16), .RUN_TIMEOUT(224), .CHECK_TIMEOUT(12)
+    ego1_test_controller #(
+        .PREP_TIMEOUT_CYCLES(16), .RUN_TIMEOUT_CYCLES(224), .CHECK_TIMEOUT_CYCLES(12)
     ) u_controller (
         .clk(clk), .rst(rst), .key_pulse(keys), .owner_stable(owner), .owner_ready(1'b1),
         .case_ready(case_ready), .case_available(case_available),
@@ -32,7 +32,7 @@ module tb_ego1_b_stress;
 
     // Normal V1.1 FINISH follows drain. Three fixture modes deliberately
     // place it one edge before, on, or one edge after a real final WB.
-    wire [31:0] final_pc = active_id == 0 ? 32'h1010 : 32'h1030;
+    wire [31:0] final_pc = active_id == 0 ? 32'h1008 : 32'h1030;
     wire final_wb = dut.wb_valid && dut.wb_pc == final_pc;
     wire final_mem = dut.u_banked.u_cpu.mem_slot_writeback &&
                      dut.u_banked.u_cpu.mem_pc == final_pc;
@@ -115,10 +115,10 @@ module tb_ego1_b_stress;
             await_result(1, 0);
             verify(check_done && check_pass && dut.snapshot_id == active_id &&
                    dut.snapshot_actual == value && dut.snapshot_expected == value &&
-                   dut.snapshot_pc == (selected_owner ? 32'h1034 : 32'h1014),
+                   dut.snapshot_pc == (selected_owner ? 32'h1034 : 32'h100C),
                    "independent result and terminal PC for the selected image");
-            verify(wb_count == (selected_owner ? 9 : 4) &&
-                   store_count == (selected_owner ? 2 : 1),
+            verify(wb_count == (selected_owner ? 9 : 3) &&
+                   store_count == (selected_owner ? 2 : 0),
                    "retirement counts agree with the program");
             if (selected_owner)
                 verify(refills_at_redirect == prev_refills + 1 &&
@@ -220,7 +220,7 @@ module tb_ego1_b_stress;
         prev_transactions = transactions;
         delay_request = 1;
         start(0);
-        while (u_controller.timer != 14) tick;
+        repeat (14) tick;
         delay_request = 0;
         await_result(0, 3);
         verify(transactions == prev_transactions && dut.u_bank.state == 2 && !case_ready &&

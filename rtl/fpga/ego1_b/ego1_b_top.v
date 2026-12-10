@@ -1,11 +1,12 @@
 `timescale 1ns/1ps
 module ego1_b_top #(
-    parameter USE_MOCK_A = 1,
-    parameter ENABLE_TEMP_A = 1,
+    parameter USE_MOCK_A = 0,
+    parameter ENABLE_A_ADDW = 1,
     parameter integer RESET_RELEASE_CYCLES = 1000000,
     parameter integer MOCK_DEBOUNCE_CYCLES = 1000000,
     parameter integer SCAN_CYCLES = 12500,
-    parameter [1:0] TEST_INJECT = 0
+    parameter [1:0] TEST_INJECT = 0,
+    parameter integer A_DEBOUNCE_CYCLES = 1000000
 ) (
     input  wire        clk, sys_rst_n,
     input  wire [4:0]  btn_raw,
@@ -53,12 +54,12 @@ module ego1_b_top #(
         );
     end else begin : g_real_a
         for (key = 0; key < 5; key = key + 1) begin : g_key
-            button_conditioner u_button (
+            button_conditioner #(.DEBOUNCE_CYCLES(A_DEBOUNCE_CYCLES)) u_button (
                 .clk(clk), .rst(rst), .btn_raw(btn_raw[key]),
                 .btn_level(), .press_pulse(key_pulse[key])
             );
         end
-        owner_switch_conditioner u_owner (
+        owner_switch_conditioner #(.STABLE_CYCLES(A_DEBOUNCE_CYCLES)) u_owner (
             .clk(clk), .rst(rst), .owner_raw(owner_raw),
             .owner_stable(owner_stable), .owner_ready(owner_ready)
         );
@@ -76,7 +77,7 @@ module ego1_b_top #(
         );
     end endgenerate
 
-    ego1_b_validation #(.ENABLE_TEMP_A(ENABLE_TEMP_A), .SCAN_CYCLES(SCAN_CYCLES)) u_validation (
+    ego1_b_validation #(.ENABLE_A_ADDW(ENABLE_A_ADDW), .SCAN_CYCLES(SCAN_CYCLES)) u_validation (
         .clk(clk), .rst(rst), .sel_owner(sel_owner), .sel_case_id(sel_case_id), .active_case_id(active_case_id),
         .case_req(case_req), .cpu_rst(cpu_rst), .check_init(check_init), .run_enable(run_enable),
         .check_finish(check_finish), .case_ready(case_ready), .case_available(case_available),

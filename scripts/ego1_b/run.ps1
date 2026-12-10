@@ -6,6 +6,7 @@ param(
     [string]$Strategy = 'Default',
     [string[]]$Only = @(),
     [switch]$Bitstream,
+    [switch]$Waveform,
     [string[]]$AControllerRtl = @()
 )
 $ErrorActionPreference = 'Stop'
@@ -31,22 +32,32 @@ function Run-Tool([string]$Tool, [string[]]$Arguments, [string]$Log) {
     }
 }
 
-function New-Case($File, $Inputs = @{}, $Generic = @()) {
-    @{ File = $File; Inputs = $Inputs; Generic = $Generic }
+function New-Case($File, $Inputs = @{}, $Generic = @(), [switch]$SystemVerilog,
+    [string]$PassPattern = '(?m)^\s*ALL TESTS PASSED\b') {
+    @{ File = $File; Inputs = $Inputs; Generic = $Generic
+       SystemVerilog = $SystemVerilog; PassPattern = $PassPattern }
 }
-function Test-SimPass([int]$Code, [string]$Output) {
+function Test-SimPass([int]$Code, [string]$Output,
+    [string]$PassPattern = '(?m)^\s*ALL TESTS PASSED\b') {
     return ($Code -eq 0 -and
-        $Output -match '(?m)^\s*ALL TESTS PASSED\b' -and
-        $Output -notmatch '(?im)^\s*(FAIL\b|FATAL\b|ERROR:)' -and
+        $Output -match $PassPattern -and
+        $Output -notmatch '(?im)^\s*(FAIL\b|FATAL\b|ERROR\b)' -and
         $Output -notmatch '(?i)errors\s*=\s*[1-9][0-9]*')
 }
 $b25 = 'tb/personal_b/programs'
 $cases = [ordered]@{
     bank = New-Case 'tb/ego1_b/tb_ego1_b_bank.v'
     checker = New-Case 'tb/ego1_b/tb_ego1_b_checker.v'
-    joint = New-Case 'tb/ego1_b/tb_ego1_b_top.v'
+    joint = New-Case 'tb/ego1_b/tb_ego1_b_top.v' @{
+        'a_case000_addw_v0.mem' = 'tb/personal_a/programs/a_case000_addw_v0.mem'
+        'golden_a_case000_addw_v0.csv' = 'tb/personal_a/golden_a_case000_addw_v0.csv'
+    }
     stress = New-Case 'tb/ego1_b/tb_ego1_b_stress.v'
     pins = New-Case 'tb/ego1_b/tb_ego1_b_pins.v'
+    a_addw = New-Case 'tb/personal_a/tb_a_case000_addw_v0.v' @{
+        'a_case000_addw_v0.mem' = 'tb/personal_a/programs/a_case000_addw_v0.mem'
+        'golden_a_case000_addw_v0.csv' = 'tb/personal_a/golden_a_case000_addw_v0.csv'
+    } -SystemVerilog -PassPattern '(?m)^A CASE000 VERIFIED PASS\b'
     isa45 = New-Case 'tb/personal_a/tb_v09_isa45_full.v' @{
         'v09_isa45_full.mem' = 'tb/personal_a/programs/v09_isa45_full.mem'
     }
@@ -73,6 +84,9 @@ if ($AControllerRtl.Count -gt 0 -and $Mode -ne 'Implementation') {
     throw '-AControllerRtl requires Implementation mode'
 }
 $tests = @($cases.Keys | Where-Object { $Only.Count -eq 0 -or $_ -in $Only })
+if ($Waveform -and (-not $doSim -or 'joint' -notin $tests)) {
+    throw '-Waveform requires the joint simulation'
+}
 foreach ($name in $Only) {
     if ($name -notin $tests) { throw "Unknown test $name" }
 }
@@ -91,6 +105,7 @@ if ($doSim) {
     }
 }
 if ($doNetlist) { $inputs += @($cases.pins.File, 'scripts/ego1_b/synth_pins.tcl') }
+if ($Waveform) { $inputs += 'scripts/ego1_b/joint_wave.tcl' }
 $files = @{}
 foreach ($rel in ($inputs | Sort-Object -Unique)) {
     $files[$rel] = (Resolve-Path -LiteralPath (Join-Path $repo $rel)).Path
@@ -114,6 +129,7 @@ try {
     foreach ($dir in $includes) { $includeArgs += @('-i', (Join-Path $repo $dir)) }
     if ($doSim) {
         $xvlogArgs = $includeArgs + @($simRtl | ForEach-Object { $files[$_] })
+        $svFiles = @()
         foreach ($name in $tests) {
             $test = $cases[$name]
             foreach ($target in $test.Inputs.Keys) {
@@ -121,22 +137,39 @@ try {
                 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination) | Out-Null
                 Copy-Item -LiteralPath $files[$test.Inputs[$target]] -Destination $destination
             }
-            $xvlogArgs += $files[$test.File]
+            if ($test.SystemVerilog) {
+                $svFiles += $files[$test.File]
+            } else {
+                $xvlogArgs += $files[$test.File]
+            }
         }
         if ((Run-Tool 'xvlog' $xvlogArgs 'compile.txt') -ne 0) { throw 'xvlog failed' }
+        if ($svFiles.Count -gt 0 -and
+            (Run-Tool 'xvlog' (@('-sv') + $includeArgs + $svFiles) 'compile_sv.txt') -ne 0) {
+            throw 'SystemVerilog testbench compile failed'
+        }
         foreach ($name in $tests) {
             $test = $cases[$name]
+            $trace = $Waveform -and $name -eq 'joint'
             $top = [IO.Path]::GetFileNameWithoutExtension($test.File)
             $elab = @($top, '-s', $name, '-mt', '2', '-timescale', '1ns/1ps')
+            if ($trace) { $elab += @('-debug', 'typical') }
             foreach ($generic in $test.Generic) { $elab += @('-generic_top', ('"{0}"' -f $generic)) }
             $status = 'FAIL'
             $summary = 'Elaboration failed'
             if ((Run-Tool 'xelab' $elab "$name.elab.txt") -eq 0) {
-                $code = Run-Tool 'xsim' @($name, '-runall') "$name.sim.txt"
+                $xsimArgs = if ($trace) {
+                    @($name, '-tclbatch', $files['scripts/ego1_b/joint_wave.tcl'])
+                } else { @($name, '-runall') }
+                $code = Run-Tool 'xsim' $xsimArgs "$name.sim.txt"
                 $output = Get-Content -Raw -LiteralPath "$name.sim.txt"
                 $summary = @($output -split '\r?\n' |
                     Where-Object { $_ -match '(?i)errors\s*=|\btotal checks\s*=' }) -join ' | '
-                $status = if (Test-SimPass $code $output) { 'PASS' } else { 'FAIL' }
+                $status = if (Test-SimPass $code $output $test.PassPattern) { 'PASS' } else { 'FAIL' }
+                if ($trace -and -not (Test-Path -LiteralPath 'joint.vcd' -PathType Leaf)) {
+                    $status = 'FAIL'
+                    $summary += ' | Missing joint.vcd'
+                }
             }
             $results += [pscustomobject]@{ Test = $name; Status = $status; Summary = $summary }
         }

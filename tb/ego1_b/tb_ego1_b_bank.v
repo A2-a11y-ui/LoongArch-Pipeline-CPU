@@ -96,8 +96,8 @@ module tb_ego1_b_bank;
             if (id == 0 || id == 75) begin
                 verify(bank_valid && bank_id == id[7:0], "requested bank committed");
                 if (id == 0)
-                    verify(words == 5 && base_word == 0 && value == 469 &&
-                           counts == {9'd4,9'd1,9'd0,9'd2,9'd0}, "temporary A metadata");
+                    verify(words == 3 && base_word == 0 && value == 469 &&
+                           counts == {9'd3,9'd0,9'd0,9'd0,9'd0}, "official A ADD.W metadata");
                 else
                     verify(words == 13 && base_word == 8 && value == 1 &&
                            counts == {9'd9,9'd2,9'd1,9'd4,9'd0}, "B AND metadata");
@@ -121,7 +121,7 @@ module tb_ego1_b_bank;
             offer(0, 1);
             active_case_id = 75;
             retire;
-            verify(bank_id == 0 && words == 5, "new same-ID request keeps its captured ID");
+            verify(bank_id == 0 && words == 3, "new same-ID request keeps its captured ID");
             offer(75, 1);
             retire;
             cancels = cancels + 1;
@@ -134,12 +134,13 @@ module tb_ego1_b_bank;
         cpu_rst = 1;
         offer(0, 1);
         retire;
-        read_rom(0, 32'h02859002, 1);
-        read_rom(16, 32'h28800005, 1);
-        read_rom(20, 32'h02800000, 1);
-        read_rom(28, 32'h02800000, 1);
+        read_rom(0, 32'h02859003, 1);
+        read_rom(4, 32'h0281C404, 1);
+        read_rom(8, 32'h00101065, 1);
+        read_rom(12, 32'h02800000, 1);
+        read_rom(16, 0, 0);
         read_rom(32, 0, 0);
-        read_rom(21, 0, 0);
+        read_rom(9, 0, 0);
         read_rom(1024, 0, 0);
 
         mem_addr = 0;

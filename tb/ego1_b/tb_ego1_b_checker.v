@@ -4,7 +4,7 @@ module tb_ego1_b_checker;
     always #5 clk = !clk;
     reg rst = 1, cpu_rst = 1, check_init = 0, check_finish = 0, run_enable = 0;
     reg inject_bad_golden = 0, program_done = 0, execution_idle = 0, fault_sticky = 0;
-    reg [31:0] stop_pc = 32'h1014;
+    reg [31:0] stop_pc = 32'h100C;
     reg wb_valid = 0, store_valid = 0, branch_valid = 0, branch_taken = 0;
     reg [31:0] wb_pc = 0, wb_data = 0, store_pc = 0, store_addr = 0, store_data = 0;
     reg [4:0] wb_rd = 0;
@@ -19,8 +19,8 @@ module tb_ego1_b_checker;
     ego1_b_checker dut (
         .clk(clk), .rst(rst), .cpu_rst(cpu_rst), .check_init(check_init),
         .check_finish(check_finish), .run_enable(run_enable), .bank_valid(1'b1),
-        .bank_case_id(8'd0), .active_case_id(8'd0), .case_words(9'd5),
-        .golden_counts({9'd4,9'd1,9'd0,9'd2,9'd0}), .golden_value(32'd469),
+        .bank_case_id(8'd0), .active_case_id(8'd0), .case_words(9'd3),
+        .golden_counts({9'd3,9'd0,9'd0,9'd0,9'd0}), .golden_value(32'd469),
         .inject_bad_golden(inject_bad_golden), .program_done(program_done),
         .execution_idle(execution_idle), .fault_sticky(fault_sticky), .stop_pc(stop_pc),
         .wb_valid(wb_valid), .wb_pc(wb_pc), .wb_rd(wb_rd), .wb_data(wb_data),
@@ -56,7 +56,7 @@ module tb_ego1_b_checker;
             program_done = 0;
             execution_idle = 0;
             fault_sticky = 0;
-            stop_pc = 32'h1014;
+            stop_pc = 32'h100C;
             inject_bad_golden = bad_golden;
             check_init = 1;
             wb_valid = 1; // Must be ignored during ARM, including the init edge.
@@ -87,27 +87,8 @@ module tb_ego1_b_checker;
     endtask
     task prefix_events;
         begin
-            wb(32'h1000, 2, 356);
-            wb(32'h1004, 3, 113);
-            dmem_req = 1;
-            wb(32'h1008, 4, 469);
-            dmem_req = 0;
-            tick;
-            store_valid = 1;
-            store_pc = 32'h100C;
-            store_addr = 0;
-            store_data = 469;
-            dmem_resp = 1;
-            tick;
-            store_valid = 0;
-            dmem_resp = 0;
-            dmem_req = 1;
-            tick;
-            dmem_req = 0;
-            tick;
-            dmem_resp = 1;
-            tick;
-            dmem_resp = 0;
+            wb(32'h1000, 3, 356);
+            wb(32'h1004, 4, 113);
         end
     endtask
     task finish_request;
@@ -150,29 +131,29 @@ module tb_ego1_b_checker;
         init_run(0);
         prefix_events;
         finish_request;
-        wb(32'h1010, 5, 469); // Legal late WB after finish was sampled.
+        wb(32'h1008, 5, 469); // Legal late WB after finish was sampled.
         verify(!done, "late WB must settle");
-        expect_result(0, 32'h1014, 469, 469);
+        expect_result(0, 32'h100C, 469, 469);
 
         init_run(1);
         prefix_events;
         check_finish = 1;
         program_done = 1;
-        wb(32'h1010, 5, 469); // Last WB on finish edge.
+        wb(32'h1008, 5, 469); // Last WB on finish edge.
         check_finish = 0;
         expect_result(2, 32'h1000, 356, 357);
 
         init_run(0);
         prefix_events;
         finish_request;
-        expect_result(7, 32'h1014, 3, 4); // Missing final WB.
+        expect_result(7, 32'h100C, 2, 3); // Missing final WB.
 
         init_run(0);
         prefix_events;
-        wb(32'h1010, 5, 469);
+        wb(32'h1008, 5, 469);
         finish_request;
-        wb(32'h1014, 6, 1); // Extra WB after finish.
-        expect_result(2, 32'h1014, 1, 0);
+        wb(32'h100C, 6, 1); // Extra WB after finish.
+        expect_result(2, 32'h100C, 1, 0);
 
         init_run(0);
         prefix_events;
@@ -180,21 +161,21 @@ module tb_ego1_b_checker;
         store_pc = 32'h1010;
         store_addr = 4;
         store_data = 42;
-        wb(32'h1010, 5, 469); // Concurrent WB must not mask extra Store.
+        wb(32'h1008, 5, 469); // Concurrent WB must not mask extra Store.
         store_valid = 0;
         finish_request;
         expect_result(3, 32'h1010, 42, 0);
 
         init_run(0);
         prefix_events;
-        wb(32'h1010, 5, 469);
+        wb(32'h1008, 5, 469);
         stop_pc = 32'h1200;
         finish_request;
-        expect_result(8, 32'h1200, 32'h1200, 32'h1014);
+        expect_result(8, 32'h1200, 32'h1200, 32'h100C);
 
         init_run(0);
         prefix_events;
-        wb(32'h1010, 5, 469);
+        wb(32'h1008, 5, 469);
         fault_valid = 1;
         fault_sticky = 1;
         fault_kind = 2;
@@ -217,9 +198,9 @@ module tb_ego1_b_checker;
         verify(!done && !passed, "aborted settlement cannot publish late");
         init_run(0);
         prefix_events;
-        wb(32'h1010, 5, 469);
+        wb(32'h1008, 5, 469);
         finish_request;
-        expect_result(0, 32'h1014, 469, 469);
+        expect_result(0, 32'h100C, 469, 469);
         rst = 1;
         tick;
         verify(!done && !passed && !snapshot_actual, "system reset clears prior snapshot");
