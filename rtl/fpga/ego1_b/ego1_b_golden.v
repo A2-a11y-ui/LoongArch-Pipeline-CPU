@@ -1,43 +1,61 @@
 `timescale 1ns/1ps
-// Independent reference for the deployed V0 cases. Indexes are per stream,
-// so simultaneous Writeback and Store are compared against separate entries.
+// Independent compact streams. Read the next tuple on the same edge that
+// samples CPU events, with one separate read per architecturally distinct event.
 module ego1_b_golden (
+    input  wire        clk, init,
     input  wire [7:0]  case_id,
-    input  wire [8:0]  wb_index, store_index, branch_index,
-    output reg  [68:0] wb_expected,
-    output reg  [95:0] store_expected,
-    output reg  [32:0] branch_expected
+    input  wire        advance_wb, advance_store, advance_branch, advance_fault,
+    output wire [68:0] wb_expected,
+    output wire [95:0] store_expected,
+    output wire [32:0] branch_expected,
+    output wire [66:0] fault_expected,
+    output reg  [8:0]  fault_count
 );
-    `include "ego1_b_layout.vh"
-    always @* begin
-        wb_expected = 0;
-        store_expected = 0;
-        branch_expected = 0;
-        case (case_id)
-            `include "g31v_a25_golden.vh"
-            `include "g31v_b25_golden.vh"
-            B_AND_ID: begin
-                case (wb_index)
-                    9'd0: wb_expected = {32'h1000, 5'd1, 32'h78A71000};
-                    9'd1: wb_expected = {32'h1004, 5'd1, 32'h78A71F01};
-                    9'd2: wb_expected = {32'h1008, 5'd2, 32'd369};
-                    9'd3: wb_expected = {32'h100C, 5'd3, 32'd139};
-                    9'd4: wb_expected = {32'h1010, 5'd4, 32'd1};
-                    9'd5: wb_expected = {32'h1018, 5'd6, 32'd1};
-                    9'd6: wb_expected = {32'h1028, 5'd5, 32'h78A70101};
-                    9'd7: wb_expected = {32'h102C, 5'd7, 32'd1};
-                    9'd8: wb_expected = {32'h1030, 5'd8, 32'd1};
-                    default: begin end
-                endcase
-                case (store_index)
-                    9'd0: store_expected = {32'h1014, 32'd0, 32'h78A71F01};
-                    9'd1: store_expected = {32'h1024, 32'd1, 32'd1};
-                    default: begin end
-                endcase
-                if (branch_index == 0)
-                    branch_expected = {1'b1, 32'h1024};
-            end
-            default: begin end
-        endcase
+    `include "g31v_golden_layout.vh"
+    reg [WB_ADDR_BITS-1:0] wb_ptr;
+    reg [STORE_ADDR_BITS-1:0] store_ptr;
+    reg [BRANCH_ADDR_BITS-1:0] branch_ptr;
+    reg [FAULT_ADDR_BITS-1:0] fault_ptr;
+    wire [WB_ADDR_BITS-1:0] wb_addr = wb_ptr + advance_wb;
+    wire [STORE_ADDR_BITS-1:0] store_addr = store_ptr + advance_store;
+    wire [BRANCH_ADDR_BITS-1:0] branch_addr = branch_ptr + advance_branch;
+    wire [FAULT_ADDR_BITS-1:0] fault_addr = fault_ptr + advance_fault;
+
+    (* rom_style = "block" *) reg [44:0] wb_rom [0:(1<<WB_ADDR_BITS)-1];
+    reg [49:0] store_rom [0:(1<<STORE_ADDR_BITS)-1];
+    reg [9:0] branch_rom [0:(1<<BRANCH_ADDR_BITS)-1];
+    reg [42:0] fault_rom [0:(1<<FAULT_ADDR_BITS)-1];
+    reg [44:0] wb_word;
+    reg [49:0] store_word;
+    reg [9:0] branch_word;
+    reg [42:0] fault_word;
+    initial begin
+        $readmemh("g31v_golden_wb.mem", wb_rom);
+        $readmemh("g31v_golden_store.mem", store_rom);
+        $readmemh("g31v_golden_branch.mem", branch_rom);
+        $readmemh("g31v_golden_fault.mem", fault_rom);
+    end
+
+    assign wb_expected = {20'h00001, 2'b0, wb_word[44:37], 2'b0, wb_word[36:0]};
+    assign store_expected = {20'h00001, 2'b0, store_word[49:42], 2'b0, 22'b0, store_word[41:0]};
+    assign branch_expected = branch_word[9] ? {1'b1, 20'h00001, 1'b0, branch_word[8:0], 2'b0} : 33'b0;
+    assign fault_expected = {fault_word[42:40], 20'h00001, 2'b0, fault_word[39:32], 2'b0, fault_word[31:0]};
+
+    always @(posedge clk) begin
+        wb_word <= wb_rom[wb_addr];
+        store_word <= store_rom[store_addr];
+        branch_word <= branch_rom[branch_addr];
+        fault_word <= fault_rom[fault_addr];
+        if (init) begin
+            case (case_id)
+                `include "g31v_golden_bases.vh"
+                default: {wb_ptr, store_ptr, branch_ptr, fault_ptr, fault_count} <= 0;
+            endcase
+        end else begin
+            wb_ptr <= wb_addr;
+            store_ptr <= store_addr;
+            branch_ptr <= branch_addr;
+            fault_ptr <= fault_addr;
+        end
     end
 endmodule

@@ -166,10 +166,14 @@ module tb_ego1_b_pins;
         press(5'b00100);
         expect_result(147, 1);
         scan_value(32'h000001fc);
+        repeat (2) press(5'b01000);
+        press(5'b00100);
+        expect_result(149, 1);
+        scan_value(32'h0000000d);
         sys_rst_n = 0;
         repeat (8) tick;
         verify(led === 0 && digit === 0, "external system reset clears result and digit selection");
-        verify(results == 6, "pin test completed all six requested cases");
+        verify(results == 7, "pin test completed all seven requested cases");
         trace_on = 0;
         $fclose(trace_fd);
         $display("EGO1 PINS CHECKS=%0d ERRORS=%0d RESULTS=%0d PIN_SAMPLES=%0d",

@@ -17,6 +17,8 @@ if {[info exists a_sources]} {
     }
 }
 set includes [list [file join $root rtl common] [file join $root rtl fpga ego1_b]]
-file copy -force [file join $root rtl fpga ego1_b g31v_program.mem] [pwd]
+foreach asset {program golden_wb golden_store golden_branch golden_fault} {
+    file copy -force [file join $root rtl fpga ego1_b g31v_${asset}.mem] [pwd]
+}
 read_xdc [file join $root rtl fpga ego1_b ego1_b_pins.xdc]
 set_param general.maxThreads 4
