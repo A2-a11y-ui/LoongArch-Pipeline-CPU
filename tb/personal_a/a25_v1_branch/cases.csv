@@ -1,0 +1,10 @@
+CaseId,Instruction,Mem,ProgramWords,RomWords,WBCount,BranchCount,RedirectCount,EndPC,TargetRd,TargetData,Scenario
+28,BEQ,case028.mem,5,8,4,1,0,00001014,5,000001D6,unequal: not taken
+31,BNE,case031.mem,5,8,4,1,0,00001014,5,000001D6,equal: not taken
+34,B,case034.mem,7,8,2,3,3,0000101C,5,000001D6,negative offs26; link for BL
+37,BL,case037.mem,7,8,3,3,3,0000101C,5,000001D6,negative offs26; link for BL
+40,JIRL,case040.mem,8,8,5,3,3,00001020,5,000001D6,negative offs16; non-r1 link
+43,BLT,case043.mem,5,8,4,1,0,00001014,5,000001D6,equal signed minimum: not taken
+46,BGE,case046.mem,5,8,4,1,0,00001014,5,000001D6,signed negative vs positive: not taken
+49,BLTU,case049.mem,5,8,4,1,0,00001014,5,000001D6,unsigned maximum vs one: not taken
+52,BGEU,case052.mem,5,8,4,1,0,00001014,5,000001D6,unsigned zero vs high bit: not taken
