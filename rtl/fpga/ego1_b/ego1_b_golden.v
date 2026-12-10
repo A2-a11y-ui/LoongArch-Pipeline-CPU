@@ -14,14 +14,7 @@ module ego1_b_golden (
         store_expected = 0;
         branch_expected = 0;
         case (case_id)
-            A_ADDW_ID: begin // PR #51 Golden: golden_a_case000_addw_v0.csv.
-                case (wb_index)
-                    9'd0: wb_expected = {32'h1000, 5'd3, 32'd356};
-                    9'd1: wb_expected = {32'h1004, 5'd4, 32'd113};
-                    9'd2: wb_expected = {32'h1008, 5'd5, 32'd469};
-                    default: begin end
-                endcase
-            end
+            `include "g31v_a25_golden.vh"
             B_AND_ID: begin
                 case (wb_index)
                     9'd0: wb_expected = {32'h1000, 5'd1, 32'h78A71000};

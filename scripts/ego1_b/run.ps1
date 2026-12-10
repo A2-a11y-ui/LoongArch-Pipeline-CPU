@@ -33,9 +33,9 @@ function Run-Tool([string]$Tool, [string[]]$Arguments, [string]$Log) {
 }
 
 function New-Case($File, $Inputs = @{}, $Generic = @(), [switch]$SystemVerilog,
-    [string]$PassPattern = '(?m)^\s*ALL TESTS PASSED\b') {
+    [string]$PassPattern = '(?m)^\s*ALL TESTS PASSED\b', [string]$Variant = '') {
     @{ File = $File; Inputs = $Inputs; Generic = $Generic
-       SystemVerilog = $SystemVerilog; PassPattern = $PassPattern }
+       SystemVerilog = $SystemVerilog; PassPattern = $PassPattern; Variant = $Variant }
 }
 function Test-SimPass([int]$Code, [string]$Output,
     [string]$PassPattern = '(?m)^\s*ALL TESTS PASSED\b') {
@@ -45,6 +45,16 @@ function Test-SimPass([int]$Code, [string]$Output,
         $Output -notmatch '(?i)errors\s*=\s*[1-9][0-9]*')
 }
 $b25 = 'tb/personal_b/programs'
+$romImage = 'rtl/fpga/ego1_b/g31v_program.mem'
+$a25Inputs = @{
+    'g31v_a25_cases.csv' = 'tb/ego1_b/g31v_a25_cases.csv'
+    'a25/case000.mem' = 'tb/personal_a/programs/a_case000_addw_v0.mem'
+}
+foreach ($id in 1..24) {
+    $name = 'case{0:D3}.mem' -f (3 * $id)
+    $batch = if ($id -lt 9) { 'a25_v0' } elseif ($id -lt 18) { 'a25_v0_branch' } else { 'a25_v0_final' }
+    $a25Inputs["a25/$name"] = "tb/personal_a/$batch/$name"
+}
 $cases = [ordered]@{
     bank = New-Case 'tb/ego1_b/tb_ego1_b_bank.v'
     checker = New-Case 'tb/ego1_b/tb_ego1_b_checker.v'
@@ -54,6 +64,7 @@ $cases = [ordered]@{
     }
     stress = New-Case 'tb/ego1_b/tb_ego1_b_stress.v'
     pins = New-Case 'tb/ego1_b/tb_ego1_b_pins.v'
+    a25_g31v = New-Case 'tb/ego1_b/tb_ego1_g31v_a25.v' $a25Inputs
     a_addw = New-Case 'tb/personal_a/tb_a_case000_addw_v0.v' @{
         'a_case000_addw_v0.mem' = 'tb/personal_a/programs/a_case000_addw_v0.mem'
         'golden_a_case000_addw_v0.csv' = 'tb/personal_a/golden_a_case000_addw_v0.csv'
@@ -75,6 +86,9 @@ $cases = [ordered]@{
         'fpga_demo.mem' = 'rtl/fpga/fpga_demo.mem'
     }
 }
+$cases.personal_b25_g31v = New-Case $cases.personal_b25.File $cases.personal_b25.Inputs $cases.personal_b25.Generic -Variant 'Board'
+$cases.subword_stream_g31v = New-Case $cases.subword_stream.File $cases.subword_stream.Inputs -Variant 'Core'
+$b25Fixture = 'tb/ego1_b/g31v_b25_fixture.v'
 $doSim = $Mode -in @('Full', 'Sim')
 $doImpl = $Mode -in @('Full', 'Implementation')
 $doNetlist = $Mode -eq 'Netlist'
@@ -92,6 +106,7 @@ foreach ($name in $Only) {
 }
 $inputs = @($rtl + 'rtl/common/cpu_defs.vh' + 'rtl/fpga/ego1_b/ego1_b_layout.vh' +
     'rtl/fpga/ego1_b/ego1_b_counter.vh' +
+    $romImage + 'rtl/fpga/ego1_b/g31v_case_directory.vh' + 'rtl/fpga/ego1_b/g31v_a25_golden.vh' +
     'rtl/fpga/ego1_b/ego1_b_pins.xdc' + 'scripts/ego1_b/implement.tcl' +
     'scripts/ego1_b/run.ps1' + 'scripts/ego1_b/sources.txt' +
     'scripts/ego1_b/read_sources.tcl' + 'scripts/ego1_b/audit_board.tcl')
@@ -103,6 +118,7 @@ if ($doSim) {
     foreach ($name in $tests) {
         $inputs += @($cases[$name].File) + @($cases[$name].Inputs.Values)
     }
+    if ('personal_b25_g31v' -in $tests) { $inputs += $b25Fixture }
 }
 if ($doNetlist) { $inputs += @($cases.pins.File, 'scripts/ego1_b/synth_pins.tcl') }
 if ($Waveform) { $inputs += 'scripts/ego1_b/joint_wave.tcl' }
@@ -128,11 +144,13 @@ try {
     $includeArgs = @()
     foreach ($dir in $includes) { $includeArgs += @('-i', (Join-Path $repo $dir)) }
     if ($doSim) {
+        Copy-Item -LiteralPath $files[$romImage] -Destination 'g31v_program.mem'
         if ($Waveform) {
             # XSim 2019.1 re-parses the batch filename as Tcl on Windows.
             Copy-Item -LiteralPath $files['scripts/ego1_b/joint_wave.tcl'] -Destination 'joint_wave.tcl'
         }
         $xvlogArgs = $includeArgs + @($simRtl | ForEach-Object { $files[$_] })
+        if ('personal_b25_g31v' -in $tests) { $xvlogArgs += $files[$b25Fixture] }
         $svFiles = @()
         foreach ($name in $tests) {
             $test = $cases[$name]
@@ -141,7 +159,22 @@ try {
                 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination) | Out-Null
                 Copy-Item -LiteralPath $files[$test.Inputs[$target]] -Destination $destination
             }
-            if ($test.SystemVerilog) {
+            if ($test.Variant) {
+                # Reuse the untouched Golden and assertions. Only the DUT
+                # module and, for the board fixture, probe hierarchy change.
+                $path = $files[$test.File]
+                $original = [IO.Path]::GetFileNameWithoutExtension($path)
+                $source = (Get-Content -Raw -LiteralPath $path).Replace("module ${original};", "module ${name};")
+                if ($test.Variant -eq 'Board') {
+                    $source = $source.Replace('pipeline_cpu_fpga #(', 'g31v_b25_fixture #(')
+                    $source = $source.Replace('dut.u_cpu.', 'dut.u_banked.g_g31v_core.u_cpu.')
+                } else {
+                    $source = $source.Replace('pipeline_cpu_core_v08_mdu_datapath #(', 'pipeline_cpu_core_g31v #(')
+                }
+                $generated = Join-Path $run "$name.v"
+                $source | Set-Content -Encoding ascii -LiteralPath $generated
+                $xvlogArgs += $generated
+            } elseif ($test.SystemVerilog) {
                 $svFiles += $files[$test.File]
             } else {
                 $xvlogArgs += $files[$test.File]
@@ -155,7 +188,7 @@ try {
         foreach ($name in $tests) {
             $test = $cases[$name]
             $trace = $Waveform -and $name -eq 'joint'
-            $top = [IO.Path]::GetFileNameWithoutExtension($test.File)
+            $top = if ($test.Variant) { $name } else { [IO.Path]::GetFileNameWithoutExtension($test.File) }
             $elab = @($top, '-s', $name, '-mt', '2', '-timescale', '1ns/1ps')
             if ($trace) { $elab += @('-debug', 'typical') }
             foreach ($generic in $test.Generic) { $elab += @('-generic_top', ('"{0}"' -f $generic)) }
@@ -199,6 +232,8 @@ try {
                 if ($model -eq 'netlist') {
                     $compile = @('-d', 'EGO1_NETLIST', $netlist, $glbl, $pinBench)
                     $elaborate += @('glbl', '-L', 'unisims_ver', '-L', 'unimacro_ver', '-L', 'secureip')
+                } else {
+                    Copy-Item -LiteralPath $files[$romImage] -Destination 'g31v_program.mem'
                 }
                 if ((Run-Tool 'xvlog' $compile 'compile.txt') -ne 0) { throw "$model pin compile failed" }
                 if ((Run-Tool 'xelab' $elaborate 'pins.elab.txt') -ne 0) { throw "$model pin elaboration failed" }

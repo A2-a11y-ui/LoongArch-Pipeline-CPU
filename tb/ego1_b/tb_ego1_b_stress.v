@@ -34,8 +34,8 @@ module tb_ego1_b_stress;
     // place it one edge before, on, or one edge after a real final WB.
     wire [31:0] final_pc = active_id == 0 ? 32'h1008 : 32'h1030;
     wire final_wb = dut.wb_valid && dut.wb_pc == final_pc;
-    wire final_mem = dut.u_banked.u_cpu.mem_slot_writeback &&
-                     dut.u_banked.u_cpu.mem_pc == final_pc;
+    wire final_mem = dut.u_banked.g_g31v_core.u_cpu.mem_slot_writeback &&
+                     dut.u_banked.g_g31v_core.u_cpu.mem_pc == final_pc;
     reg final_wb_q;
     always @(posedge clk) final_wb_q <= !rst && !cpu_rst && final_wb;
     wire finish_b = finish_mode == 1 ? final_mem : finish_mode == 2 ? final_wb :
@@ -167,17 +167,17 @@ module tb_ego1_b_stress;
                            "exact final CPU commit data and register");
             end
             if (check_drain_entry) begin
-                verify(dut.u_banked.u_adapter.state == 3, "adapter transitions to ST_DRAIN");
+                verify(dut.u_banked.g_credit.u_adapter.draining, "adapter drains the abandoned miss");
                 drained = drained + 1;
                 check_drain_entry = 0;
             end
             if (dut.u_banked.redirect_q && inject != 2 && active_id == 75) begin
-                verify(dut.u_banked.u_adapter.state == 1 &&
-                       (dut.u_banked.u_adapter.u_icache.state == 1 ||
-                        dut.u_banked.u_adapter.u_icache.state == 2) &&
-                       dut.u_banked.u_adapter.pending_pc == 32'h20 &&
-                       dut.u_banked.u_adapter.u_icache.miss_addr == 32'h20 &&
-                       dut.u_banked.u_adapter.u_icache.miss_count >= 3,
+                verify(dut.u_banked.g_credit.u_adapter.pending &&
+                       (dut.u_banked.g_credit.u_adapter.u_icache.state == 1 ||
+                        dut.u_banked.g_credit.u_adapter.u_icache.state == 2) &&
+                       dut.u_banked.g_credit.u_adapter.pending_pc == 32'h20 &&
+                       dut.u_banked.g_credit.u_adapter.u_icache.miss_addr == 32'h20 &&
+                       dut.u_banked.g_credit.u_adapter.u_icache.miss_count >= 3,
                        "redirect reached a previously started miss refill for old PC 1020");
                 verify(!dut.u_banked.cache_valid && !dut.u_banked.cache_req_ready,
                        "redirect suppresses old response and request");
@@ -185,7 +185,7 @@ module tb_ego1_b_stress;
                 check_drain_entry = 1;
                 expect_target = 1;
             end else if (expect_target) begin
-                if (dut.u_banked.u_adapter.state == 3)
+                if (dut.u_banked.g_credit.u_adapter.draining)
                     verify(!dut.u_banked.cache_valid && !dut.u_banked.cache_req_ready,
                            "no instruction escapes the abandoned refill");
                 if (dut.u_banked.cache_valid && dut.u_banked.core_ready) begin
@@ -262,7 +262,7 @@ module tb_ego1_b_stress;
         good(1);
 
         start(1);
-        wait (dut.u_banked.u_adapter.state == 3);
+        wait (dut.u_banked.g_credit.u_adapter.draining);
         #1;
         rst = 1; // Cancel during the physical refill drain.
         repeat (2) tick;

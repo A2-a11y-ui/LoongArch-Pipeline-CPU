@@ -32,7 +32,7 @@ if {$routed_setup ne "" && $routed_setup < 0} {
 report_utilization -file utilization_post_route.rpt
 report_timing_summary -delay_type min_max -check_timing_verbose -report_unconstrained -file timing_post_route.rpt
 report_timing -delay_type min_max -max_paths 5 -file paths_post_route.rpt
-set core_regs [get_cells -quiet -hierarchical -filter {IS_SEQUENTIAL == 1 && NAME =~ u_validation/u_banked/u_cpu/*}]
+set core_regs [get_cells -quiet -hierarchical -filter {IS_SEQUENTIAL == 1 && NAME =~ u_validation/u_banked/g_g31v_core.u_cpu/*}]
 if {[llength $core_regs]} {
     report_timing -delay_type max -max_paths 3 -from $core_regs -to $core_regs -file paths_core_post_route.rpt
 }

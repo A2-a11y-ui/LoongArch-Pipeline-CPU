@@ -1,8 +1,11 @@
 `timescale 1ns/1ps
-// Dynamic counterpart of pipeline_cpu_fpga. CPU, cache and DMEM are reused.
+// Dynamic counterpart of pipeline_cpu_fpga. Both configurations share
+// the program window, ROM interface and terminal-drain accounting.
 module pipeline_cpu_fpga_banked #(
     parameter integer DMEM_READ_LATENCY = 4,
-    parameter integer DMEM_WRITE_LATENCY = 5
+    parameter integer DMEM_WRITE_LATENCY = 5,
+    parameter USE_G31V = 1,
+    parameter ROM_IMAGE = "g31v_program.mem"
 ) (
     input  wire        clk, rst,
     input  wire [8:0]  case_words,
@@ -30,8 +33,10 @@ module pipeline_cpu_fpga_banked #(
     wire [31:0] next_pc;
     wire in_window = next_pc[31:12] == PC_BASE[31:12] &&
                      next_pc[1:0] == 0 && next_pc[11:2] < {1'b0, case_words};
-    // Stop both IF handshakes on the resolving edge. The registered pulse
-    // then moves the PC and drains the adapter without a Core-to-PC data path.
+    // The core kills the resolving edge through its raw redirect. G31V can
+    // issue a speculative request on that edge; the one registered redirect
+    // then stops the IF side, drops both credits, and moves to the target.
+    wire request_enabled = USE_G31V || !branch_taken;
     reg redirect_q;
     reg [31:0] redirect_pc_q;
     always @(posedge clk) begin
@@ -41,7 +46,7 @@ module pipeline_cpu_fpga_banked #(
     pc_if_controller #(.RESET_PC(PC_BASE)) u_pc (
         .clk(clk), .rst(rst), .redirect(redirect_q), .redirect_pc(redirect_pc_q),
         .if_req_valid(pc_valid), .if_req_addr(next_pc),
-        .if_req_ready(in_window && cache_req_ready && !branch_taken)
+        .if_req_ready(in_window && cache_req_ready && request_enabled)
     );
 
     wire cache_busy, cache_valid, cache_error, core_ready;
@@ -50,19 +55,33 @@ module pipeline_cpu_fpga_banked #(
     wire [31:0] rom_addr, rom_data;
     wire [31:0] architectural_if_pc = {PC_BASE[31:12], cache_pc[11:0]};
     // Core ready already includes Load-use, downstream hold and redirect.
-    icache_if_adapter u_adapter (
-        .clk(clk), .rst(rst),
-        .if_req_valid(pc_valid && in_window && !branch_taken),
-        .if_req_addr({20'b0, next_pc[11:0]}), .if_req_ready(cache_req_ready),
-        .if_resp_valid(cache_valid), .if_resp_ready(core_ready),
-        .if_resp_pc(cache_pc), .if_resp_inst(cache_inst), .if_resp_error(cache_error),
-        .redirect(redirect_q), .busy(cache_busy),
-        .mem_req(rom_req), .mem_addr(rom_addr), .mem_ready(rom_ready),
-        .mem_rdata(rom_data), .mem_addr_valid(rom_addr_valid),
-        .cache_hit_count(), .cache_miss_count(), .cache_refill_words()
-    );
+    generate if (USE_G31V) begin : g_credit
+        icache_if_adapter_credit_a u_adapter (
+            .clk(clk), .rst(rst),
+            .if_req_valid(pc_valid && in_window && request_enabled),
+            .if_req_addr({20'b0, next_pc[11:0]}), .if_req_ready(cache_req_ready),
+            .if_resp_valid(cache_valid), .if_resp_ready(core_ready),
+            .if_resp_pc(cache_pc), .if_resp_inst(cache_inst), .if_resp_error(cache_error),
+            .redirect(redirect_q), .busy(cache_busy),
+            .mem_req(rom_req), .mem_addr(rom_addr), .mem_ready(rom_ready),
+            .mem_rdata(rom_data), .mem_addr_valid(rom_addr_valid),
+            .cache_hit_count(), .cache_miss_count(), .cache_refill_words()
+        );
+    end else begin : g_legacy
+        icache_if_adapter u_adapter (
+            .clk(clk), .rst(rst),
+            .if_req_valid(pc_valid && in_window && request_enabled),
+            .if_req_addr({20'b0, next_pc[11:0]}), .if_req_ready(cache_req_ready),
+            .if_resp_valid(cache_valid), .if_resp_ready(core_ready),
+            .if_resp_pc(cache_pc), .if_resp_inst(cache_inst), .if_resp_error(cache_error),
+            .redirect(redirect_q), .busy(cache_busy),
+            .mem_req(rom_req), .mem_addr(rom_addr), .mem_ready(rom_ready),
+            .mem_rdata(rom_data), .mem_addr_valid(rom_addr_valid),
+            .cache_hit_count(), .cache_miss_count(), .cache_refill_words()
+        );
+    end endgenerate
 
-    personal_test_rom u_rom (
+    personal_test_rom #(.INIT_FILE(ROM_IMAGE)) u_rom (
         .clk(clk), .rst(rst), .bank_valid(case_words != 0),
         .rom_base_word(rom_base_word), .case_words(rom_words),
         .mem_req(rom_req), .mem_addr(rom_addr), .mem_ready(rom_ready),
@@ -73,26 +92,48 @@ module pipeline_cpu_fpga_banked #(
     wire [31:0] mem_fault_pc, mem_fault_addr;
     wire mdu_busy, mdu_done;
     wire fetch_fault = cache_valid && core_ready && cache_error;
-    pipeline_cpu_core_v08_mdu_datapath #(
-        .DMEM_READ_LATENCY(DMEM_READ_LATENCY),
-        .DMEM_WRITE_LATENCY(DMEM_WRITE_LATENCY)
-    ) u_cpu (
-        .clk(clk), .rst(rst),
-        .if_valid(cache_valid && !cache_error), .if_pc(architectural_if_pc),
-        .if_inst(cache_inst), .if_ready(core_ready),
-        .branch_resolve_valid(branch_valid), .branch_redirect(branch_taken),
-        .branch_redirect_pc(branch_target),
-        .wb_commit_valid(wb_valid), .wb_commit_pc(wb_pc),
-        .wb_commit_rd(wb_rd), .wb_commit_data(wb_data),
-        .mem_store_commit_valid(store_valid), .mem_store_commit_pc(store_pc),
-        .mem_store_commit_addr(store_addr), .mem_store_commit_data(store_data),
-        .load_use_stall(), .id_unsupported(unsupported), .id_raw_hazard(),
-        .mem_stall(), .dmem_req_fire(dmem_req), .dmem_resp_fire(dmem_resp),
-        .mem_fault_valid(mem_fault), .mem_fault_pc(mem_fault_pc),
-        .mem_fault_addr(mem_fault_addr), .mem_fault_store(mem_fault_store),
-        .mdu_start_fire(mdu_start), .mdu_busy(mdu_busy), .mdu_done(mdu_done),
-        .mdu_result_fire(mdu_result), .mdu_div_zero()
-    );
+    generate if (USE_G31V) begin : g_g31v_core
+        pipeline_cpu_core_g31v #(
+            .DMEM_READ_LATENCY(DMEM_READ_LATENCY), .DMEM_WRITE_LATENCY(DMEM_WRITE_LATENCY),
+            .ENABLE_EX_FORWARDING(1)
+        ) u_cpu (
+            .clk(clk), .rst(rst),
+            .if_valid(cache_valid && !cache_error), .if_pc(architectural_if_pc),
+            .if_inst(cache_inst), .if_ready(core_ready),
+            .branch_resolve_valid(branch_valid), .branch_redirect(branch_taken),
+            .branch_redirect_pc(branch_target),
+            .wb_commit_valid(wb_valid), .wb_commit_pc(wb_pc),
+            .wb_commit_rd(wb_rd), .wb_commit_data(wb_data),
+            .mem_store_commit_valid(store_valid), .mem_store_commit_pc(store_pc),
+            .mem_store_commit_addr(store_addr), .mem_store_commit_data(store_data),
+            .load_use_stall(), .id_unsupported(unsupported), .id_raw_hazard(),
+            .mem_stall(), .dmem_req_fire(dmem_req), .dmem_resp_fire(dmem_resp),
+            .mem_fault_valid(mem_fault), .mem_fault_pc(mem_fault_pc),
+            .mem_fault_addr(mem_fault_addr), .mem_fault_store(mem_fault_store),
+            .mdu_start_fire(mdu_start), .mdu_busy(mdu_busy), .mdu_done(mdu_done),
+            .mdu_result_fire(mdu_result), .mdu_div_zero()
+        );
+    end else begin : g_legacy_core
+        pipeline_cpu_core_v08_mdu_datapath #(
+            .DMEM_READ_LATENCY(DMEM_READ_LATENCY), .DMEM_WRITE_LATENCY(DMEM_WRITE_LATENCY)
+        ) u_cpu (
+            .clk(clk), .rst(rst),
+            .if_valid(cache_valid && !cache_error), .if_pc(architectural_if_pc),
+            .if_inst(cache_inst), .if_ready(core_ready),
+            .branch_resolve_valid(branch_valid), .branch_redirect(branch_taken),
+            .branch_redirect_pc(branch_target),
+            .wb_commit_valid(wb_valid), .wb_commit_pc(wb_pc),
+            .wb_commit_rd(wb_rd), .wb_commit_data(wb_data),
+            .mem_store_commit_valid(store_valid), .mem_store_commit_pc(store_pc),
+            .mem_store_commit_addr(store_addr), .mem_store_commit_data(store_data),
+            .load_use_stall(), .id_unsupported(unsupported), .id_raw_hazard(),
+            .mem_stall(), .dmem_req_fire(dmem_req), .dmem_resp_fire(dmem_resp),
+            .mem_fault_valid(mem_fault), .mem_fault_pc(mem_fault_pc),
+            .mem_fault_addr(mem_fault_addr), .mem_fault_store(mem_fault_store),
+            .mdu_start_fire(mdu_start), .mdu_busy(mdu_busy), .mdu_done(mdu_done),
+            .mdu_result_fire(mdu_result), .mdu_div_zero()
+        );
+    end endgenerate
 
     // Bring fault source flags and their payloads across a clock boundary
     // before selection. In particular, IF backpressure only drives a flag.

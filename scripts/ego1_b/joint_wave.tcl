@@ -9,9 +9,13 @@ foreach signal {
     u_validation/store_valid u_validation/store_addr u_validation/store_data
     u_validation/dmem_req u_validation/dmem_resp u_validation/stop_pc
     u_validation/u_banked/redirect_q u_validation/u_banked/rom_req
-    u_validation/u_banked/u_adapter/state
 } {
     set signal_object [get_objects /tb_ego1_b_top/dut/$signal]
+    if {[llength $signal_object] != 1} {error "Missing joint waveform signal $signal"}
+    log_vcd $signal_object
+}
+foreach signal {credit_pending credit_draining credit_count} {
+    set signal_object [get_objects /tb_ego1_b_top/$signal]
     if {[llength $signal_object] != 1} {error "Missing joint waveform signal $signal"}
     log_vcd $signal_object
 }

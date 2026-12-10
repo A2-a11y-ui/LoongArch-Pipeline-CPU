@@ -18,6 +18,10 @@ rtl/alu_branch/mdu_iterative.v
 rtl_test_only/branch_resolve_v04.v
 rtl_test_only/mdu_decode_v08.v
 rtl_test_only/pipeline_cpu_core_v08_mdu_datapath.v
+rtl/performance/g31v/branch_resolve_g31v.v
+rtl/performance/g31v/if_id_reg_g31v.v
+rtl/performance/g31v/pipeline_cpu_core_g31v.v
+rtl/performance/g31v/icache_if_adapter_credit_a.v
 rtl/fpga/button_conditioner.v
 rtl/fpga/owner_switch_conditioner.v
 rtl/fpga/ego1_test_controller.v
