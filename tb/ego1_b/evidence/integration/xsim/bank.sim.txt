@@ -1,0 +1,16 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/bank/xsim_script.tcl
+# xsim {bank} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+EGO1 BANK CHECKS=1905 ERRORS=0 AVAILABLE=2 UNAVAILABLE=148 INVALID=106 CANCEL=3 READS=14
+ALL TESTS PASSED (EGO1 case protocol and packed ROM)
+$finish called at time : 19126 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-ab-validation/LoongArch-Pipeline-CPU/tb/ego1_b/tb_ego1_b_bank.v" Line 179
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 16:12:17 2026...

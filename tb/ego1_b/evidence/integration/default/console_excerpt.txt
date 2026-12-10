@@ -1,0 +1,13 @@
+****** Vivado v2019.1 (64-bit)
+synth_design completed successfully
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+EGO1 PIN AUDIT PASSED PORTS=48 CLOCK_NS=10.000
+EGO1 IMPLEMENTATION SETUP_SLACK=0.108 HOLD_SLACK=0.037
+INFO: [Vivado 12-3199] DRC finished with 0 Errors
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+write_bitstream completed successfully
+EGO1 BITSTREAM BYTES=2192118
+EGO1 IMPLEMENTATION PASSED

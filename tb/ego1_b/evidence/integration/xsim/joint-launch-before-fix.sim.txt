@@ -1,0 +1,13 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/joint/xsim_script.tcl
+# xsim {joint} -autoloadwcfg -tclbatch {C:\Users\shunlili\.codex\worktrees\ego1-ab-validation\LoongArch-Pipeline-CPU\scripts\ego1_b\joint_wave.tcl}
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+source C:Usersshunlili.codexworktreesego1-ab-validationLoongArch-Pipeline-CPUscriptsego1_bjoint_wave.tcl
+couldn't read file "C:Usersshunlili.codexworktreesego1-ab-validationLoongArch-Pipeline-CPUscriptsego1_bjoint_wave.tcl": no such file or directory
+xsim% INFO: [Common 17-206] Exiting xsim at Thu Dec 10 16:12:51 2026...

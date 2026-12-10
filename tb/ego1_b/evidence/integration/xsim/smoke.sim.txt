@@ -1,0 +1,16 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/smoke/xsim_script.tcl
+# xsim {smoke} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+V0.9 FPGA SMOKE RESULT WB=23/23 STORE=2/2 BR=1 MDU=15/15 DMEM=4/4 CACHE_HIT=20 CACHE_MISS=8 IF_HOLD=465 ERRORS=0
+ALL TESTS PASSED (V0.9 FPGA wrapper + BRAM I-Mem + I-Cache + V0.8 CPU)
+$finish called at time : 7865 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-ab-validation/LoongArch-Pipeline-CPU/tb/pipeline_cpu/tb_pipeline_cpu_v09_fpga_smoke.v" Line 278
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 16:15:29 2026...

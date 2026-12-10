@@ -1,0 +1,19 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/stress/xsim_script.tcl
+# xsim {stress} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+EGO1 FINISH EDGE MODE=1 FINISH=4115 FINAL_WB=4116
+EGO1 FINISH EDGE MODE=2 FINISH=4258 FINAL_WB=4258
+EGO1 FINISH EDGE MODE=3 FINISH=4401 FINAL_WB=4400
+EGO1 STRESS CHECKS=864 ERRORS=0 PASS_RUNS=50 TIMEOUTS=3 INJECTED_FAIL=2 ABORT=1 REFILL_REDIRECT=29 DRAIN=28 TARGET=28
+ALL TESTS PASSED (EGO1 CPU stress)
+$finish called at time : 57966 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-ab-validation/LoongArch-Pipeline-CPU/tb/ego1_b/tb_ego1_b_stress.v" Line 284
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 16:13:14 2026...
