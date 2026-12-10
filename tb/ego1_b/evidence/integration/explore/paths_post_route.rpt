@@ -1,0 +1,285 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date         : Thu Dec 10 16:17:50 2026
+| Host         : shun running 64-bit major release  (build 9200)
+| Command      : report_timing -delay_type min_max -max_paths 5 -file paths_post_route.rpt
+| Design       : ego1_b_top
+| Device       : 7a35t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+-------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.032ns  (arrival time - required time)
+  Source:                 u_validation/u_banked/u_cpu/u_mem_wb/wb_pc_reg[8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_checker/wb_sample_reg[45]/D
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (sys_clk rise@0.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        0.369ns  (logic 0.141ns (38.168%)  route 0.228ns (61.832%))
+  Logic Levels:           0
+  Clock Path Skew:        0.268ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.984ns
+    Source Clock Delay      (SCD):    1.471ns
+    Clock Pessimism Removal (CPR):    0.245ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.246     0.246 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.634     0.880    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.906 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3237, routed)        0.565     1.471    u_validation/u_banked/u_cpu/u_mem_wb/clk_IBUF_BUFG
+    SLICE_X45Y49         FDRE                                         r  u_validation/u_banked/u_cpu/u_mem_wb/wb_pc_reg[8]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X45Y49         FDRE (Prop_fdre_C_Q)         0.141     1.612 r  u_validation/u_banked/u_cpu/u_mem_wb/wb_pc_reg[8]/Q
+                         net (fo=1, routed)           0.228     1.840    u_validation/u_checker/wb_sample_reg[49]_0[45]
+    SLICE_X45Y50         FDRE                                         r  u_validation/u_checker/wb_sample_reg[45]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.434     0.434 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.689     1.123    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.152 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3237, routed)        0.833     1.984    u_validation/u_checker/clk_IBUF_BUFG
+    SLICE_X45Y50         FDRE                                         r  u_validation/u_checker/wb_sample_reg[45]/C
+                         clock pessimism             -0.245     1.739
+    SLICE_X45Y50         FDRE (Hold_fdre_C_D)         0.070     1.809    u_validation/u_checker/wb_sample_reg[45]
+  -------------------------------------------------------------------
+                         required time                         -1.809
+                         arrival time                           1.840
+  -------------------------------------------------------------------
+                         slack                                  0.032
+
+Slack (MET) :             0.037ns  (arrival time - required time)
+  Source:                 u_validation/u_banked/u_rom/mem_rdata_reg[15]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_15_17/RAMA/I
+                            (rising edge-triggered cell RAMD64E clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (sys_clk rise@0.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        0.197ns  (logic 0.141ns (71.611%)  route 0.056ns (28.389%))
+  Logic Levels:           0
+  Clock Path Skew:        0.013ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.982ns
+    Source Clock Delay      (SCD):    1.468ns
+    Clock Pessimism Removal (CPR):    0.501ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.246     0.246 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.634     0.880    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.906 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3237, routed)        0.562     1.468    u_validation/u_banked/u_rom/clk_IBUF_BUFG
+    SLICE_X39Y51         FDRE                                         r  u_validation/u_banked/u_rom/mem_rdata_reg[15]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X39Y51         FDRE (Prop_fdre_C_Q)         0.141     1.609 r  u_validation/u_banked/u_rom/mem_rdata_reg[15]/Q
+                         net (fo=1, routed)           0.056     1.665    u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_15_17/DIA
+    SLICE_X38Y51         RAMD64E                                      r  u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_15_17/RAMA/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.434     0.434 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.689     1.123    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.152 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3237, routed)        0.830     1.982    u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_15_17/WCLK
+    SLICE_X38Y51         RAMD64E                                      r  u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_15_17/RAMA/CLK
+                         clock pessimism             -0.501     1.481
+    SLICE_X38Y51         RAMD64E (Hold_ramd64e_CLK_I)
+                                                      0.147     1.628    u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_15_17/RAMA
+  -------------------------------------------------------------------
+                         required time                         -1.628
+                         arrival time                           1.665
+  -------------------------------------------------------------------
+                         slack                                  0.037
+
+Slack (MET) :             0.037ns  (arrival time - required time)
+  Source:                 u_validation/u_banked/u_rom/mem_rdata_reg[18]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_18_20/RAMA/I
+                            (rising edge-triggered cell RAMD64E clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (sys_clk rise@0.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        0.197ns  (logic 0.141ns (71.611%)  route 0.056ns (28.389%))
+  Logic Levels:           0
+  Clock Path Skew:        0.013ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.982ns
+    Source Clock Delay      (SCD):    1.468ns
+    Clock Pessimism Removal (CPR):    0.501ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.246     0.246 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.634     0.880    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.906 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3237, routed)        0.562     1.468    u_validation/u_banked/u_rom/clk_IBUF_BUFG
+    SLICE_X39Y52         FDRE                                         r  u_validation/u_banked/u_rom/mem_rdata_reg[18]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X39Y52         FDRE (Prop_fdre_C_Q)         0.141     1.609 r  u_validation/u_banked/u_rom/mem_rdata_reg[18]/Q
+                         net (fo=1, routed)           0.056     1.665    u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_18_20/DIA
+    SLICE_X38Y52         RAMD64E                                      r  u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_18_20/RAMA/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.434     0.434 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.689     1.123    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.152 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3237, routed)        0.830     1.982    u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_18_20/WCLK
+    SLICE_X38Y52         RAMD64E                                      r  u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_18_20/RAMA/CLK
+                         clock pessimism             -0.501     1.481
+    SLICE_X38Y52         RAMD64E (Hold_ramd64e_CLK_I)
+                                                      0.147     1.628    u_validation/u_banked/u_adapter/u_icache/lines_reg_0_63_18_20/RAMA
+  -------------------------------------------------------------------
+                         required time                         -1.628
+                         arrival time                           1.665
+  -------------------------------------------------------------------
+                         slack                                  0.037
+
+Slack (MET) :             0.051ns  (arrival time - required time)
+  Source:                 u_validation/u_banked/u_adapter/result_inst_reg[31]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_banked/u_cpu/u_if_id/id_inst_reg[31]/D
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (sys_clk rise@0.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        0.414ns  (logic 0.226ns (54.613%)  route 0.188ns (45.387%))
+  Logic Levels:           1  (LUT5=1)
+  Clock Path Skew:        0.271ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.984ns
+    Source Clock Delay      (SCD):    1.468ns
+    Clock Pessimism Removal (CPR):    0.245ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.246     0.246 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.634     0.880    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026     0.906 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3237, routed)        0.562     1.468    u_validation/u_banked/u_adapter/clk_IBUF_BUFG
+    SLICE_X39Y50         FDRE                                         r  u_validation/u_banked/u_adapter/result_inst_reg[31]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X39Y50         FDRE (Prop_fdre_C_Q)         0.128     1.596 r  u_validation/u_banked/u_adapter/result_inst_reg[31]/Q
+                         net (fo=1, routed)           0.188     1.784    u_validation/u_banked/u_adapter/cache_inst[31]
+    SLICE_X40Y45         LUT5 (Prop_lut5_I4_O)        0.098     1.882 r  u_validation/u_banked/u_adapter/id_inst[31]_i_1/O
+                         net (fo=1, routed)           0.000     1.882    u_validation/u_banked/u_cpu/u_if_id/id_inst_reg[31]_1[31]
+    SLICE_X40Y45         FDRE                                         r  u_validation/u_banked/u_cpu/u_if_id/id_inst_reg[31]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         0.434     0.434 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.689     1.123    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029     1.152 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3237, routed)        0.833     1.984    u_validation/u_banked/u_cpu/u_if_id/clk_IBUF_BUFG
+    SLICE_X40Y45         FDRE                                         r  u_validation/u_banked/u_cpu/u_if_id/id_inst_reg[31]/C
+                         clock pessimism             -0.245     1.739
+    SLICE_X40Y45         FDRE (Hold_fdre_C_D)         0.092     1.831    u_validation/u_banked/u_cpu/u_if_id/id_inst_reg[31]
+  -------------------------------------------------------------------
+                         required time                         -1.831
+                         arrival time                           1.882
+  -------------------------------------------------------------------
+                         slack                                  0.051
+
+Slack (MET) :             0.052ns  (required time - arrival time)
+  Source:                 u_validation/u_banked/u_cpu/u_mem_wb/wb_rd_addr_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_validation/u_banked/u_cpu/u_if_id/id_inst_reg[31]/R
+                            (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk rise@10.000ns - sys_clk rise@0.000ns)
+  Data Path Delay:        9.378ns  (logic 2.340ns (24.951%)  route 7.038ns (75.048%))
+  Logic Levels:           12  (CARRY4=4 LUT3=2 LUT4=2 LUT5=1 LUT6=3)
+  Clock Path Skew:        -0.105ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    4.814ns = ( 14.814 - 10.000 )
+    Source Clock Delay      (SCD):    5.106ns
+    Clock Pessimism Removal (CPR):    0.187ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk rise edge)    0.000     0.000 r
+    P17                                               0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         1.478     1.478 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.972     3.450    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     3.546 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3237, routed)        1.560     5.106    u_validation/u_banked/u_cpu/u_mem_wb/clk_IBUF_BUFG
+    SLICE_X31Y35         FDRE                                         r  u_validation/u_banked/u_cpu/u_mem_wb/wb_rd_addr_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X31Y35         FDRE (Prop_fdre_C_Q)         0.456     5.562 r  u_validation/u_banked/u_cpu/u_mem_wb/wb_rd_addr_reg[3]/Q
+                         net (fo=38, routed)          0.508     6.070    u_validation/u_banked/u_cpu/u_mem_wb/wb_rd_addr_reg[3]_0
+    SLICE_X30Y35         LUT3 (Prop_lut3_I0_O)        0.124     6.194 r  u_validation/u_banked/u_cpu/u_mem_wb/div_divisor[0]_i_16/O
+                         net (fo=3, routed)           1.027     7.221    u_validation/u_banked/u_cpu/u_mem_wb/fwd_wb_rd[3]
+    SLICE_X30Y37         LUT6 (Prop_lut6_I0_O)        0.124     7.345 f  u_validation/u_banked/u_cpu/u_mem_wb/div_r_negate_i_10/O
+                         net (fo=2, routed)           0.815     8.161    u_validation/u_banked/u_cpu/u_mem_wb/forward_a1
+    SLICE_X33Y36         LUT6 (Prop_lut6_I0_O)        0.124     8.285 f  u_validation/u_banked/u_cpu/u_mem_wb/div_r_negate_i_7/O
+                         net (fo=32, routed)          0.671     8.955    u_validation/u_banked/u_cpu/u_id_ex/result_reg[0]_1
+    SLICE_X32Y37         LUT6 (Prop_lut6_I3_O)        0.124     9.079 r  u_validation/u_banked/u_cpu/u_id_ex/div_quotient[2]_i_2/O
+                         net (fo=33, routed)          1.131    10.210    u_validation/u_banked/u_cpu/u_ex_mem/ex_forwarded_a[2]
+    SLICE_X36Y38         LUT4 (Prop_lut4_I1_O)        0.124    10.334 r  u_validation/u_banked/u_cpu/u_ex_mem/fetch_fault_q_i_124/O
+                         net (fo=1, routed)           0.000    10.334    u_validation/u_banked/u_cpu/u_ex_mem/fetch_fault_q_i_124_n_0
+    SLICE_X36Y38         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.550    10.884 r  u_validation/u_banked/u_cpu/u_ex_mem/fetch_fault_q_reg_i_83/CO[3]
+                         net (fo=1, routed)           0.000    10.884    u_validation/u_banked/u_cpu/u_ex_mem/fetch_fault_q_reg_i_83_n_0
+    SLICE_X36Y39         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    10.998 r  u_validation/u_banked/u_cpu/u_ex_mem/fetch_fault_q_reg_i_46/CO[3]
+                         net (fo=1, routed)           0.000    10.998    u_validation/u_banked/u_cpu/u_ex_mem/fetch_fault_q_reg_i_46_n_0
+    SLICE_X36Y40         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    11.112 r  u_validation/u_banked/u_cpu/u_ex_mem/fetch_fault_q_reg_i_11/CO[3]
+                         net (fo=1, routed)           0.000    11.112    u_validation/u_banked/u_cpu/u_ex_mem/fetch_fault_q_reg_i_11_n_0
+    SLICE_X36Y41         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    11.226 r  u_validation/u_banked/u_cpu/u_ex_mem/fetch_fault_q_reg_i_6/CO[3]
+                         net (fo=2, routed)           1.042    12.268    u_validation/u_banked/u_cpu/u_id_ex/fetch_fault_q_i_2_0[0]
+    SLICE_X36Y42         LUT5 (Prop_lut5_I0_O)        0.124    12.392 r  u_validation/u_banked/u_cpu/u_id_ex/fetch_fault_q_i_3/O
+                         net (fo=1, routed)           0.418    12.811    u_validation/u_banked/u_cpu/u_id_ex/fetch_fault_q_i_3_n_0
+    SLICE_X38Y42         LUT4 (Prop_lut4_I1_O)        0.124    12.935 f  u_validation/u_banked/u_cpu/u_id_ex/fetch_fault_q_i_2/O
+                         net (fo=39, routed)          0.557    13.492    g_real_a.u_controller/branch_redirect_raw
+    SLICE_X38Y43         LUT3 (Prop_lut3_I2_O)        0.124    13.616 r  g_real_a.u_controller/id_pc[11]_i_1_comp/O
+                         net (fo=45, routed)          0.869    14.484    u_validation/u_banked/u_cpu/u_if_id/SR[0]
+    SLICE_X40Y45         FDRE                                         r  u_validation/u_banked/u_cpu/u_if_id/id_inst_reg[31]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk rise edge)   10.000    10.000 r
+    P17                                               0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    P17                  IBUF (Prop_ibuf_I_O)         1.408    11.408 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           1.868    13.276    clk_IBUF
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091    13.367 r  clk_IBUF_BUFG_inst/O
+                         net (fo=3237, routed)        1.447    14.814    u_validation/u_banked/u_cpu/u_if_id/clk_IBUF_BUFG
+    SLICE_X40Y45         FDRE                                         r  u_validation/u_banked/u_cpu/u_if_id/id_inst_reg[31]/C
+                         clock pessimism              0.187    15.001
+                         clock uncertainty           -0.035    14.966
+    SLICE_X40Y45         FDRE (Setup_fdre_C_R)       -0.429    14.537    u_validation/u_banked/u_cpu/u_if_id/id_inst_reg[31]
+  -------------------------------------------------------------------
+                         required time                         14.537
+                         arrival time                         -14.484
+  -------------------------------------------------------------------
+                         slack                                  0.052

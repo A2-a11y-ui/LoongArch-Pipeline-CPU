@@ -1,0 +1,22 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/old_frame/xsim_script.tcl
+# xsim {old_frame} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+FAIL old data expires before frame end t=8647000 led=0100 digits=04 seg=06/00
+FAIL old data expires before frame end t=8657000 led=0100 digits=04 seg=06/00
+FAIL old data expires before frame end t=8667000 led=0100 digits=04 seg=06/00
+FAIL old data expires before frame end t=8677000 led=0100 digits=04 seg=06/00
+FAIL unavailable result blanks data pins and shows reason t=22947000 led=4a01 digits=40 seg=00/3f
+EGO1 PINS CHECKS=1508 ERRORS=5 RESULTS=5 PIN_SAMPLES=2285
+Fatal: EGO1 pin validation failed
+Time: 23027 ns  Iteration: 0  Process: /tb_ego1_b_pins/Initial103_49  File: C:/Users/shunlili/.codex/worktrees/b-ego1-rom-checker/LoongArch-Pipeline-CPU/tb/ego1_b/tb_ego1_b_pins.v
+$finish called at time : 23027 ns
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 18:07:53 2026...

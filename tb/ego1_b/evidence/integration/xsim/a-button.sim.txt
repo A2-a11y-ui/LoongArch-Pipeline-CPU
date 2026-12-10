@@ -1,0 +1,16 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/stage4_sim/xsim_script.tcl
+# xsim {stage4_sim} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+BUTTON RESULT CHECKS=23 ERRORS=0 PULSES_N3=3 PULSES_N1=2
+ALL TESTS PASSED (button K01-K03 input conditioning subset)
+$finish called at time : 1047 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-ab-validation/LoongArch-Pipeline-CPU/tb/ego1_a/tb_button_conditioner.v" Line 98
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 16:07:40 2026...

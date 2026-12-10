@@ -1,0 +1,18 @@
+
+****** xsim v2019.1 (64-bit)
+  **** SW Build 2552052 on Fri May 24 14:49:42 MDT 2019
+  **** IP Build 2548770 on Fri May 24 18:01:18 MDT 2019
+    ** Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/stage4_sim/xsim_script.tcl
+# xsim {stage4_sim} -autoloadwcfg -runall
+Vivado Simulator 2019.1
+Time resolution is 1 ps
+run -all
+K09 completion active_id=0 run_cycles=3
+K09 snapshot result_id=0 run_cycles=3
+CONTROLLER RESULT CHECKS=259 ERRORS=0
+ALL TESTS PASSED (FSM K04-K12 directed regression; input conditioners tested separately)
+$finish called at time : 5306 ns : File "C:/Users/shunlili/.codex/worktrees/ego1-ab-validation/LoongArch-Pipeline-CPU/tb/ego1_a/tb_ego1_test_controller.v" Line 398
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 10 16:08:15 2026...
