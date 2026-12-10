@@ -1,0 +1,26 @@
+## codex/ego1-b25-v1-v2
+ M rtl/fpga/ego1_b/ego1_b_checker.v
+ M rtl/fpga/ego1_b/ego1_b_golden.v
+ D rtl/fpga/ego1_b/g31v_a25_golden.vh
+ D rtl/fpga/ego1_b/g31v_b25_golden.vh
+ M rtl/fpga/ego1_b/g31v_case_directory.vh
+ M rtl/fpga/ego1_b/g31v_program.mem
+ M rtl/fpga/ego1_b/personal_test_rom.v
+ M scripts/ego1_b/measure_g31v.ps1
+ M scripts/ego1_b/pack_g31v.py
+ M scripts/ego1_b/read_sources.tcl
+ M scripts/ego1_b/run.ps1
+ M tb/ego1_b/g31v_a25_cases.csv
+ M tb/ego1_b/tb_ego1_b_bank.v
+ M tb/ego1_b/tb_ego1_b_pins.v
+ M tb/ego1_b/tb_ego1_g31v_b25_v0.v
+ M tb/personal_b/v0/cases.csv
+ M tb/personal_b/v0/events.txt
+?? rtl/fpga/ego1_b/g31v_golden_bases.vh
+?? rtl/fpga/ego1_b/g31v_golden_branch.mem
+?? rtl/fpga/ego1_b/g31v_golden_fault.mem
+?? rtl/fpga/ego1_b/g31v_golden_layout.vh
+?? rtl/fpga/ego1_b/g31v_golden_store.mem
+?? rtl/fpga/ego1_b/g31v_golden_wb.mem
+?? scripts/ego1_b/b25_variants.py
+?? tb/personal_b/v12/
